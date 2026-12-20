@@ -36,6 +36,8 @@ data class NovelFormState(
     /** The novel as last loaded or saved (settings only). */
     val novel: ManuscriptDto? = null,
     val form: NovelForm = NovelForm(),
+    /** A tag typed but not added yet; Save and leaving the field add it. */
+    val tagInput: String = "",
     /** What the form started from; the leave guard compares against it. */
     val original: NovelForm = NovelForm(),
     val errors: FormErrors<NovelField> = FormErrors(),
@@ -51,7 +53,8 @@ data class NovelFormState(
     val isNew: Boolean get() = novelId == null
 
     /** Leaving now would lose what the writer typed. */
-    val dirty: Boolean get() = status == PageStatus.READY && form != original && done == null
+    val dirty: Boolean
+        get() = status == PageStatus.READY && (form != original || tagInput.isNotBlank()) && done == null
 }
 
 /**
@@ -134,7 +137,27 @@ class NovelFormController(
         }
     }
 
+    fun editTagInput(text: String) {
+        mutableState.update { it.copy(tagInput = text) }
+    }
+
+    /**
+     * Adds the typed tags (comma-separated) to the form. More than the limit stay in the form so the
+     * limit error shows instead of tags disappearing.
+     */
+    fun commitTags() {
+        val typed = mutableState.value.tagInput
+        if (typed.isBlank()) {
+            if (typed.isNotEmpty()) mutableState.update { it.copy(tagInput = "") }
+            return
+        }
+        edit { it.copy(tags = NovelForms.addTags(it.tags, typed)) }
+        mutableState.update { it.copy(tagInput = "") }
+    }
+
     fun submit() {
+        // A tag typed without pressing Done or Add is part of what the writer saves.
+        if (!mutableState.value.saving) commitTags()
         val state = mutableState.value
         if (state.saving || state.status != PageStatus.READY) return
         val errors = NovelForms.validate(state.form)

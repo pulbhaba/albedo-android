@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -96,6 +97,8 @@ fun NovelFormScreen(
     onRetryGenres: () -> Unit,
     onEdit: ((NovelForm) -> NovelForm) -> Unit,
     onSubmit: () -> Unit,
+    onTagInput: (String) -> Unit,
+    onCommitTags: () -> Unit,
     confirmsDelete: (String) -> Boolean,
     onDelete: (String) -> Unit,
     onDismissDeleteError: () -> Unit,
@@ -155,7 +158,7 @@ fun NovelFormScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    FormFields(state, onEdit, onRetryGenres)
+                    FormFields(state, onEdit, onRetryGenres, onTagInput, onCommitTags)
                     if (state.isNew) {
                         Text(
                             stringResource(R.string.novel_form_cover_later),
@@ -233,6 +236,8 @@ private fun FormFields(
     state: NovelFormState,
     onEdit: ((NovelForm) -> NovelForm) -> Unit,
     onRetryGenres: () -> Unit,
+    onTagInput: (String) -> Unit,
+    onCommitTags: () -> Unit,
 ) {
     val form = state.form
     val errors = state.errors
@@ -268,7 +273,7 @@ private fun FormFields(
         testTag = NovelFormTags.COVER_URL,
     )
     GenreField(state, onEdit, onRetryGenres)
-    TagField(form, errors[NovelField.TAGS], onEdit)
+    TagField(form, state.tagInput, errors[NovelField.TAGS], onEdit, onTagInput, onCommitTags)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.novel_form_completion), style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -393,18 +398,14 @@ private fun GenreField(
 @Composable
 private fun TagField(
     form: NovelForm,
+    input: String,
     error: FormMessage?,
     onEdit: ((NovelForm) -> NovelForm) -> Unit,
+    onInput: (String) -> Unit,
+    onCommit: () -> Unit,
 ) {
-    var input by rememberSaveable { mutableStateOf("") }
     val full = form.tags.size >= NovelForms.MAX_TAGS
-    val add = {
-        if (input.isNotBlank() && !full) {
-            val typed = input
-            onEdit { it.copy(tags = NovelForms.addTags(it.tags, typed).take(NovelForms.MAX_TAGS)) }
-            input = ""
-        }
-    }
+    val add = { if (input.isNotBlank() && !full) onCommit() }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.novel_form_tags), style = MaterialTheme.typography.titleSmall)
         if (form.tags.isNotEmpty()) {
@@ -424,7 +425,7 @@ private fun TagField(
         val errorText = error?.text()
         OutlinedTextField(
             value = input,
-            onValueChange = { input = it },
+            onValueChange = onInput,
             label = { Text(stringResource(R.string.novel_form_tag_input)) },
             enabled = !full,
             singleLine = true,
@@ -451,6 +452,8 @@ private fun TagField(
                 Modifier
                     .fillMaxWidth()
                     .testTag(NovelFormTags.TAG_INPUT)
+                    // Leaving the field adds what was typed, like the web form.
+                    .onFocusChanged { if (!it.isFocused && input.isNotBlank()) onCommit() }
                     .then(if (errorText != null) Modifier.semantics { error(errorText) } else Modifier),
         )
     }

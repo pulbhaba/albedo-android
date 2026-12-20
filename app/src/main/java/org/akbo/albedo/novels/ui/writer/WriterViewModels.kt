@@ -178,6 +178,10 @@ class NovelFormViewModel(
 
     fun submit() = controller.submit()
 
+    fun editTagInput(text: String) = controller.editTagInput(text)
+
+    fun commitTags() = controller.commitTags()
+
     fun confirmsDelete(typed: String): Boolean = controller.confirmsDelete(typed)
 
     fun delete(typed: String) = controller.delete(typed)

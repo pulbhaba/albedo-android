@@ -51,7 +51,7 @@ class ChaptersTest {
     }
 
     @Test
-    fun `a reorder answer is used only when it holds the chapters sent`() {
+    fun `a reorder answer gives only the order, and only when it holds the current chapters`() {
         assertTrue(Chapters.isPermutation(listOf("b", "a"), listOf("a", "b")))
         assertFalse(Chapters.isPermutation(listOf("a", "a"), listOf("a", "b")))
         assertFalse(Chapters.isPermutation(listOf("a"), listOf("a", "b")))
@@ -59,9 +59,14 @@ class ChaptersTest {
         val sent = listOf(b.copy(displayOrder = 1), a.copy(displayOrder = 2))
         assertEquals(sent, Chapters.afterReorder(emptyList(), sent))
         assertEquals(sent, Chapters.afterReorder(listOf(a), sent))
-        val reply = listOf(a.copy(displayOrder = 2, wordCount = 9), b.copy(displayOrder = 1))
+        val reply = listOf(a.copy(displayOrder = 2), b.copy(displayOrder = 1))
         assertEquals(listOf("b", "a"), Chapters.afterReorder(reply, sent).map { it.chapterId })
-        assertEquals(9, Chapters.afterReorder(reply, sent)[1].wordCount)
+        // A chapter published while the reorder was on its way keeps its newer state.
+        val current = listOf(a.copy(status = ManuscriptChapterDto.PUBLISHED), b)
+        val merged = Chapters.afterReorder(reply, current)
+        assertEquals(listOf("b", "a"), merged.map { it.chapterId })
+        assertTrue(merged[1].isPublished)
+        assertEquals(listOf(1, 2), merged.map { it.displayOrder })
     }
 
     @Test
