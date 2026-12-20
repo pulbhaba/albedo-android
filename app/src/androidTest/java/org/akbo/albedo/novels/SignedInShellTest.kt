@@ -45,7 +45,7 @@ class SignedInShellTest {
 
         composeRule.onNodeWithText("content:NOVELS").assertIsDisplayed()
         composeRule.onNodeWithText(context.getString(R.string.area_library)).assertIsDisplayed()
-        composeRule.onNodeWithText(context.getString(R.string.area_become_writer)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.area_become_writer_short)).assertIsDisplayed()
         composeRule.onNodeWithText(context.getString(R.string.area_account)).assertIsDisplayed()
         composeRule.onNodeWithText(context.getString(R.string.area_my_novels)).assertDoesNotExist()
         composeRule.onNodeWithText(context.getString(R.string.area_admin)).assertDoesNotExist()

@@ -79,6 +79,8 @@
     <string name="area_novels">Novels</string>
     <string name="area_library">Library</string>
     <string name="area_become_writer">Become a writer</string>
+    <!-- Bottom bar label; the full name does not fit. -->
+    <string name="area_become_writer_short">Write</string>
     <string name="area_my_novels">My novels</string>
     <string name="area_admin">Admin</string>
     <string name="area_account">Account</string>

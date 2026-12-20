@@ -64,6 +64,12 @@ class ScreenshotCapture {
     }
 
     @Test
+    fun signedOut() =
+        capture("signed-out") {
+            SignedOutScreen(signInState = SignInState.Idle, onSignIn = {}, onCreateAccount = {}, onForgotPassword = {})
+        }
+
+    @Test
     fun signedOutAfterPasswordChange() =
         capture("signed-out-password-changed") {
             SignedOutScreen(

@@ -80,7 +80,7 @@ jobs:
             for name in $(adb shell run-as org.akbo.albedo.novels ls files/screenshots | tr -d '\r'); do adb exec-out run-as org.akbo.albedo.novels cat "files/screenshots/$name" > "app/build/screenshots/$name"; done
             adb shell am start -W -n org.akbo.albedo.novels/.MainActivity
             sleep 5
-            adb exec-out screencap -p > app/build/screenshots/signed-out.png
+            adb exec-out screencap -p > app/build/screenshots/launch.png
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: emulator-screenshots

@@ -130,7 +130,7 @@ private fun SignedInApp(
     var requestedArea by rememberSaveable { mutableStateOf<AppArea?>(null) }
     key(roles) {
         val start = requestedArea?.takeIf { it.isAllowed(roles) } ?: AppArea.start(roles)
-        SignedInShell(roles = roles, startArea = start, modifier = modifier) { area, openArea ->
+        SignedInShell(roles = roles, startArea = start, modifier = modifier) { area, _ ->
             when (area) {
                 AppArea.ACCOUNT -> {
                     val viewModel = viewModel { AccountViewModel(container.accountApi, container.session) }
@@ -153,10 +153,9 @@ private fun SignedInApp(
                         onRetry = viewModel::load,
                         onRequest = viewModel::requestWriterAccess,
                         onRefreshAccess = {
-                            viewModel.refreshAccess {
-                                requestedArea = AppArea.MY_NOVELS
-                                openArea(AppArea.MY_NOVELS)
-                            }
+                            // New roles rebuild the shell; it then opens on My novels if the writer role arrived.
+                            requestedArea = AppArea.MY_NOVELS
+                            viewModel.refreshAccess()
                         },
                     )
                 }

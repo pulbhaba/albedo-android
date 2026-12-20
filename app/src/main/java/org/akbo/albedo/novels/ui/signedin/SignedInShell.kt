@@ -45,6 +45,11 @@ val AppArea.label: Int
             AppArea.ACCOUNT -> R.string.area_account
         }
 
+/** The bottom bar label, short enough to fit five tabs. */
+@get:StringRes
+private val AppArea.tabLabel: Int
+    get() = if (this == AppArea.BECOME_WRITER) R.string.area_become_writer_short else label
+
 @get:DrawableRes
 private val AppArea.icon: Int
     get() =
@@ -95,7 +100,7 @@ fun SignedInShell(
                         selected = currentRoute == area.route,
                         onClick = { openArea(area) },
                         icon = { Icon(painterResource(area.icon), contentDescription = null) },
-                        label = { Text(stringResource(area.label), maxLines = 1) },
+                        label = { Text(stringResource(area.tabLabel), maxLines = 1) },
                     )
                 }
             }

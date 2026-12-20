@@ -123,8 +123,11 @@ class BecomeWriterViewModel(
         }
     }
 
-    /** A token refresh loads the account's current roles, including an approved writer role. */
-    fun refreshAccess(onWriter: () -> Unit) {
+    /**
+     * A token refresh loads the account's current roles, including an approved writer role. With the
+     * writer role the signed-in shell is rebuilt for the new roles, so this screen goes away.
+     */
+    fun refreshAccess() {
         if (mutableState.value.refreshing) return
         mutableState.update { it.copy(refreshing = true, notice = null) }
         viewModelScope.launch {
@@ -141,7 +144,6 @@ class BecomeWriterViewModel(
                         },
                 )
             }
-            if (isWriter) onWriter()
         }
     }
 

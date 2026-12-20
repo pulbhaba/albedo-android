@@ -79,6 +79,8 @@
     <string name="area_novels">නවකතා</string>
     <string name="area_library">පුස්තකාලය</string>
     <string name="area_become_writer">ලේඛකයෙකු වන්න</string>
+    <!-- Bottom bar label; the full name does not fit. -->
+    <string name="area_become_writer_short">ලියන්න</string>
     <string name="area_my_novels">මගේ නවකතා</string>
     <string name="area_admin">පරිපාලනය</string>
     <string name="area_account">ගිණුම</string>
