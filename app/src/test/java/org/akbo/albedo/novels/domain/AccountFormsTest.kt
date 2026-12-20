@@ -112,6 +112,21 @@ class AccountFormsTest {
     }
 
     @Test
+    fun `password reset sends only names that fit one path segment`() {
+        listOf("nimali_reads", "Old.Name", "old@example.org").forEach { assertTrue(it, PasswordReset.isSendable(it)) }
+        listOf("", ".", "..", "a/b", "a\\b", "a b", "a\nb", "x".repeat(255)).forEach {
+            assertFalse(it, PasswordReset.isSendable(it))
+        }
+    }
+
+    @Test
+    fun `forms never print passwords`() {
+        assertFalse("Correct-Horse-9" in validRegistration.toString())
+        assertFalse("Correct-Horse-9" in validRegistration.toRequest().toString())
+        assertFalse("secret-1" in PasswordForm("secret-1", "secret-1", "secret-1").toString())
+    }
+
+    @Test
     fun `profile changes send only changed fields, trimmed, with null to clear`() {
         val changes =
             ProfileValidation.changes(

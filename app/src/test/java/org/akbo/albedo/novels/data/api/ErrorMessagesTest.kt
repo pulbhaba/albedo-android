@@ -43,9 +43,17 @@ class ErrorMessagesTest {
                 }
             val network = apiCall<Unit> { throw IOException("offline") }
             val malformed = apiCall { ApiClients.json.decodeFromString(HealthResponse.serializer(), "<html>") }
+            val unbuildable =
+                apiCall<Unit> { throw IllegalArgumentException("@Path parameters shouldn't perform path traversal") }
 
             assertEquals(ApiResult.Failure(ApiFailure.Http(429, "Too many requests")), http)
             assertEquals(ApiResult.Failure(ApiFailure.Network), network)
             assertEquals(ApiResult.Failure(ApiFailure.Malformed), malformed)
+            assertEquals(ApiResult.Failure(ApiFailure.Malformed), unbuildable)
         }
+
+    @Test(expected = kotlinx.coroutines.CancellationException::class)
+    fun `apiCall lets cancellation through`() {
+        runBlocking { apiCall<Unit> { throw kotlinx.coroutines.CancellationException("stop") } }
+    }
 }

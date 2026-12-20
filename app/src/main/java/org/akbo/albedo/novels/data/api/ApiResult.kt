@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import retrofit2.HttpException
 import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 
 /** Why a call failed, in the terms screens need. */
 sealed interface ApiFailure {
@@ -18,7 +19,10 @@ sealed interface ApiFailure {
         val message: String,
     ) : ApiFailure
 
-    /** The service answered with a body the app cannot read. */
+    /**
+     * The service answered with a body the app cannot read, or the request could not be built
+     * (for example a path segment Retrofit refuses).
+     */
     data object Malformed : ApiFailure
 }
 
@@ -32,7 +36,10 @@ sealed interface ApiResult<out T> {
     ) : ApiResult<Nothing>
 }
 
-/** Runs a Retrofit call and maps its failures; coroutine cancellation still propagates. */
+/**
+ * Runs a Retrofit call and maps its failures, so no call can crash a screen; coroutine
+ * cancellation still propagates.
+ */
 suspend fun <T> apiCall(block: suspend () -> T): ApiResult<T> =
     try {
         ApiResult.Success(block())
@@ -42,6 +49,10 @@ suspend fun <T> apiCall(block: suspend () -> T): ApiResult<T> =
     } catch (_: IOException) {
         ApiResult.Failure(ApiFailure.Network)
     } catch (_: SerializationException) {
+        ApiResult.Failure(ApiFailure.Malformed)
+    } catch (error: RuntimeException) {
+        // CancellationException is a RuntimeException too and must keep cancelling.
+        if (error is CancellationException) throw error
         ApiResult.Failure(ApiFailure.Malformed)
     }
 

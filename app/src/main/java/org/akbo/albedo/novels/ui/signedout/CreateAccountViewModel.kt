@@ -84,6 +84,11 @@ class ForgotPasswordViewModel(
             mutableState.update { it.copy(usernameMissing = true) }
             return
         }
+        if (!PasswordReset.isSendable(username)) {
+            // Never a valid username: nothing to send, and the answer must not differ.
+            mutableState.update { it.copy(outcome = ResetOutcome.SENT) }
+            return
+        }
         mutableState.update { it.copy(sending = true, outcome = null) }
         viewModelScope.launch {
             val result = apiCall { api.requestPasswordReset(username).successOrThrow() }

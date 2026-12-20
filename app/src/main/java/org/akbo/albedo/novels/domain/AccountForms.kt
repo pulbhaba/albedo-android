@@ -29,6 +29,9 @@ data class RegistrationForm(
     val password: String = "",
     val confirmPassword: String = "",
 ) {
+    override fun toString(): String =
+        "RegistrationForm(username=$username, emailAddress=$emailAddress, password=<redacted>)"
+
     fun toRequest(): RegistrationRequest =
         RegistrationRequest(
             username = username.trim(),
@@ -119,6 +122,21 @@ object RegistrationValidation {
 enum class ResetOutcome { SENT, RATE_LIMITED, UNREACHABLE, FAILED }
 
 object PasswordReset {
+    private const val MAX_USERNAME_LENGTH = 254
+
+    /**
+     * Whether [username] can be sent as one URL path segment. Accounts created before the username
+     * rule keep their names, so this is looser than [AccountRules.validateUsername]: it refuses only
+     * what can never be a username or would change the path (`.`, `..`, slashes, control
+     * characters). For refused input the app sends nothing and shows the same confirmation.
+     */
+    fun isSendable(username: String): Boolean =
+        username.isNotEmpty() &&
+            username.length <= MAX_USERNAME_LENGTH &&
+            username != "." &&
+            username != ".." &&
+            username.none { it == '/' || it == '\\' || it.isISOControl() || it.isWhitespace() }
+
     /**
      * The service answers the same way whether or not the account exists, and the app shows the
      * same confirmation for every answer that is not a rate limit or a server failure.
@@ -266,7 +284,9 @@ data class PasswordForm(
     val currentPassword: String = "",
     val newPassword: String = "",
     val confirmPassword: String = "",
-)
+) {
+    override fun toString(): String = "PasswordForm(<redacted>)"
+}
 
 object PasswordChangeValidation {
     fun validate(form: PasswordForm): FormErrors<PasswordField> {
