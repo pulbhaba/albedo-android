@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">සිත්තරා</string>
+    <string name="signed_out_body">අඛණ්ඩ නවකතා කියවන්න, නව පරිච්ඡේද පළ වූ වහාම ඒවා අනුගමනය කරන්න.</string>
+    <string name="sign_in">ඇතුලු වන්න</string>
+</resources>

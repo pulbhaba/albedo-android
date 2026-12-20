@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Siththara</string>
+    <string name="signed_out_body">Read serial novels and follow new chapters as soon as they are published.</string>
+    <string name="sign_in">Sign in</string>
+</resources>
