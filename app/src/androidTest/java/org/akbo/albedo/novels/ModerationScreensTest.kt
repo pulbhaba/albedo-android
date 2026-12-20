@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -175,7 +176,9 @@ class ModerationScreensTest {
     fun aRefusedTakedownKeepsTheDialogWithTheMessage() {
         show { Novel(ModerationFixtures.takedownRefused) }
         composeRule.onNodeWithTag(ModerationTags.ACTION_ERROR).assertIsDisplayed()
-        composeRule.onNodeWithText("reason must not contain control characters.").assertIsDisplayed()
+        // The service's English message is not shown; the refusal reads in the app's language.
+        composeRule.onNodeWithText(string(R.string.admin_reason_refused)).assertExists()
+        composeRule.onAllNodesWithText("reason must not contain control characters.").assertCountEquals(0)
         composeRule.onNodeWithTag(ModerationTags.CONFIRM).assertIsEnabled()
     }
 
