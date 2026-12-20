@@ -156,8 +156,10 @@ class ModerationScreensTest {
     @Test
     fun publishedChaptersOpenAndNoDraftNoteIsShown() {
         show { Novel(ModerationFixtures.novel) }
+        val note = string(R.string.admin_novel_chapters_note)
+        composeRule.onNodeWithTag(ModerationTags.DETAIL).performScrollToNode(hasText(note))
+        composeRule.onNodeWithText(note).assertExists()
         composeRule.onNodeWithTag(ModerationTags.DETAIL).performScrollToNode(hasText("2. Monsoon roads"))
-        composeRule.onNodeWithText(string(R.string.admin_novel_chapters_note)).assertExists()
         composeRule.onNode(hasTestTag(ModerationTags.CHAPTER) and hasText("2. Monsoon roads")).performClick()
         assertEquals(listOf("chapter:c2"), events)
     }
