@@ -14,14 +14,30 @@ fun setting(
     default: String,
 ): String = providers.gradleProperty("albedo.$name").getOrElse(default)
 
+/** Release builds must never ship a plain-HTTP endpoint: their network security config blocks cleartext. */
+fun requireHttps(
+    name: String,
+    url: String,
+): String {
+    if (!url.startsWith("https://")) {
+        throw GradleException("albedo.$name must be an https:// URL for release builds, got '$url'")
+    }
+    return url
+}
+
 fun quoted(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 val oauthClientId = setting("oauthClientId", "albedo-mobile")
 val oauthRedirectScheme = "org.akbo.albedo.novels"
 val debugAuthBaseUrl = setting("debug.authBaseUrl", "http://10.0.2.2:8080")
 val debugNovelsBaseUrl = setting("debug.novelsBaseUrl", "http://10.0.2.2:8000")
-val releaseAuthBaseUrl = setting("release.authBaseUrl", "https://auth.albedo.invalid")
-val releaseNovelsBaseUrl = setting("release.novelsBaseUrl", "https://novels.albedo.invalid")
+val releaseAuthBaseUrl =
+    requireHttps("release.authBaseUrl", setting("release.authBaseUrl", "https://auth.albedo.invalid"))
+val releaseNovelsBaseUrl =
+    requireHttps("release.novelsBaseUrl", setting("release.novelsBaseUrl", "https://novels.albedo.invalid"))
+val usesDefaultDebugEndpoints =
+    listOf("debug.authBaseUrl", "debug.novelsBaseUrl", "oauthClientId")
+        .none { providers.gradleProperty("albedo.$it").isPresent }
 
 android {
     namespace = "org.akbo.albedo.novels"
@@ -35,6 +51,7 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "OAUTH_CLIENT_ID", quoted(oauthClientId))
         buildConfigField("String", "OAUTH_REDIRECT_URI", quoted("$oauthRedirectScheme:/oauth2redirect"))
@@ -64,6 +81,16 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    testOptions {
+        unitTests.all {
+            // Lets AppConfigTest check the configured values, and the documented defaults only when nothing is overridden.
+            it.systemProperty("albedo.test.debugAuthBaseUrl", debugAuthBaseUrl)
+            it.systemProperty("albedo.test.debugNovelsBaseUrl", debugNovelsBaseUrl)
+            it.systemProperty("albedo.test.oauthClientId", oauthClientId)
+            it.systemProperty("albedo.test.defaultEndpoints", usesDefaultDebugEndpoints.toString())
+        }
+    }
+
     lint {
         abortOnError = true
         // New library releases are tracked by hand, not by failing the build.
@@ -83,5 +110,10 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
     debugImplementation(libs.compose.ui.tooling)
+    debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(libs.junit)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
 }

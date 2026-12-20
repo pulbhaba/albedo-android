@@ -63,7 +63,21 @@ section). The emulator reaches the host through `10.0.2.2`:
 
 Cleartext HTTP is allowed only in debug builds and only to `10.0.2.2`,
 `localhost` and `127.0.0.1` (`app/src/debug/res/xml/network_security_config.xml`).
-Release builds use HTTPS only.
+Release builds use HTTPS only: the Gradle configuration fails if
+`albedo.release.authBaseUrl` or `albedo.release.novelsBaseUrl` is not an
+`https://` URL.
+
+On a physical device, do not point the app at the host's LAN address (the
+debug config blocks cleartext to it). Forward the ports over USB instead and
+use `localhost`:
+
+```sh
+adb reverse tcp:8080 tcp:8080
+adb reverse tcp:8000 tcp:8000
+./gradlew installDebug \
+  -Palbedo.debug.authBaseUrl=http://localhost:8080 \
+  -Palbedo.debug.novelsBaseUrl=http://localhost:8000
+```
 
 ## Validation
 
@@ -71,9 +85,15 @@ Release builds use HTTPS only.
 ./gradlew ktlintCheck lint testDebugUnitTest assembleDebug
 ```
 
-`./gradlew ktlintFormat` fixes formatting. GitHub Actions
-(`.github/workflows/ci.yml`) runs the same command on pull requests and on
-pushes to `dev` and `main`, and uploads the debug APK.
+With a device or emulator attached, `./gradlew connectedDebugAndroidTest`
+runs the instrumented UI tests. `./gradlew ktlintFormat` fixes formatting.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the validation command on
+pull requests and on pushes to `dev` and `main`, and uploads the debug APK. A
+second job boots an emulator, runs the instrumented tests and uploads a
+screenshot of the launch screen (`emulator-screenshot`).
+
+![Signed-out screen on the emulator](docs/screenshots/signed-out.png)
 
 ## Project layout
 
