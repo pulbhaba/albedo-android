@@ -3,8 +3,10 @@ package org.akbo.albedo.novels
 import android.graphics.Bitmap
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.navigation.NavHostController
@@ -21,6 +23,8 @@ import org.akbo.albedo.novels.domain.Message
 import org.akbo.albedo.novels.domain.RegistrationField
 import org.akbo.albedo.novels.domain.RegistrationForm
 import org.akbo.albedo.novels.domain.ResetOutcome
+import org.akbo.albedo.novels.domain.admin.GenresState
+import org.akbo.albedo.novels.domain.admin.ModeratedNovelState
 import org.akbo.albedo.novels.domain.admin.PagedListState
 import org.akbo.albedo.novels.domain.admin.UserDetailState
 import org.akbo.albedo.novels.domain.admin.WriterRequestsState
@@ -36,11 +40,16 @@ import org.akbo.albedo.novels.ui.admin.AdminHome
 import org.akbo.albedo.novels.ui.admin.AdminSection
 import org.akbo.albedo.novels.ui.admin.AdminUserScreen
 import org.akbo.albedo.novels.ui.admin.AdminUsersSection
+import org.akbo.albedo.novels.ui.admin.GenresSection
+import org.akbo.albedo.novels.ui.admin.ModeratedChapterScreen
+import org.akbo.albedo.novels.ui.admin.ModeratedNovelScreen
+import org.akbo.albedo.novels.ui.admin.ModeratedNovelsSection
 import org.akbo.albedo.novels.ui.admin.WriterRequestsSection
 import org.akbo.albedo.novels.ui.library.LibraryScreen
 import org.akbo.albedo.novels.ui.novels.CatalogScreen
 import org.akbo.albedo.novels.ui.novels.CatalogState
 import org.akbo.albedo.novels.ui.novels.ContentsPanel
+import org.akbo.albedo.novels.ui.novels.LocalNovelsBaseUrl
 import org.akbo.albedo.novels.ui.novels.NovelScreen
 import org.akbo.albedo.novels.ui.novels.NovelState
 import org.akbo.albedo.novels.ui.novels.ReaderScreen
@@ -85,9 +94,22 @@ class ScreenshotCapture {
         save(name)
     }
 
-    private fun save(name: String) {
+    /** Like [capture], but saves the open dialog, which lives in its own window. */
+    private fun captureDialog(
+        name: String,
+        content: @Composable () -> Unit,
+    ) {
+        composeRule.setContent { AlbedoTheme { content() } }
+        save(name, dialog = true)
+    }
+
+    private fun save(
+        name: String,
+        dialog: Boolean = false,
+    ) {
         composeRule.waitForIdle()
-        val bitmap = composeRule.onRoot().captureToImage().asAndroidBitmap()
+        val node = if (dialog) composeRule.onNode(isDialog()) else composeRule.onRoot()
+        val bitmap = node.captureToImage().asAndroidBitmap()
         val directory =
             File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "screenshots").apply {
                 mkdirs()
@@ -507,7 +529,9 @@ class ScreenshotCapture {
 
     @Test
     fun adminUserConfirmDisable() =
-        capture("admin-user-confirm-disable") { AdminShell(section = null) { AdminUser(AdminFixtures.confirmDisable) } }
+        captureDialog(
+            "admin-user-confirm-disable",
+        ) { AdminShell(section = null) { AdminUser(AdminFixtures.confirmDisable) } }
 
     @Test
     fun adminRequests() =
@@ -515,5 +539,105 @@ class ScreenshotCapture {
 
     @Test
     fun adminRequestReject() =
-        capture("admin-request-reject") { AdminShell(AdminSection.REQUESTS) { Requests(AdminFixtures.rejectDialog) } }
+        captureDialog(
+            "admin-request-reject",
+        ) { AdminShell(AdminSection.REQUESTS) { Requests(AdminFixtures.rejectDialog) } }
+
+    @Composable
+    private fun Moderated(content: @Composable () -> Unit) =
+        CompositionLocalProvider(LocalNovelsBaseUrl provides "http://10.0.2.2:8000") { content() }
+
+    @Test
+    fun adminNovels() =
+        capture("admin-novels") {
+            AdminShell(AdminSection.NOVELS) {
+                Moderated {
+                    ModeratedNovelsSection(
+                        state = ModerationFixtures.novels,
+                        onFilters = {},
+                        onRetry = {},
+                        onRefresh = {},
+                        onLoadMore = {},
+                        onDismissRefreshError = {},
+                        onOpenNovel = {},
+                    )
+                }
+            }
+        }
+
+    @Composable
+    private fun ModeratedNovel(state: ModeratedNovelState) =
+        Moderated {
+            ModeratedNovelScreen(
+                state = state,
+                onBack = {},
+                onRetry = {},
+                onRefresh = {},
+                onTakedown = {},
+                onRestore = {},
+                onReason = {},
+                onConfirm = {},
+                onDismissDialog = {},
+                onDoneShown = {},
+                onDismissRefreshError = {},
+                onOpenChapter = {},
+            )
+        }
+
+    @Test
+    fun adminNovelTakenDown() =
+        capture(
+            "admin-novel-taken-down",
+        ) { AdminShell(section = null) { ModeratedNovel(ModerationFixtures.novelTakenDown) } }
+
+    @Test
+    fun adminNovelTakedownDialog() =
+        captureDialog("admin-novel-takedown") {
+            AdminShell(section = null) { ModeratedNovel(ModerationFixtures.takedownDialog) }
+        }
+
+    @Test
+    fun adminChapter() =
+        capture("admin-chapter") {
+            AdminShell(section = null) {
+                ModeratedChapterScreen(
+                    state = ModerationFixtures.chapter,
+                    onBack = {},
+                    onRetry = {},
+                    onPrevious = {},
+                    onNext = {},
+                )
+            }
+        }
+
+    @Composable
+    private fun Genres(state: GenresState) =
+        GenresSection(
+            state = state,
+            onName = {},
+            onSlug = {},
+            onAdd = {},
+            onStartRename = {},
+            onRename = {},
+            onSaveRename = {},
+            onCancelRename = {},
+            onRetired = { _, _ -> },
+            onConfirmRetire = {},
+            onDismissRetire = {},
+            onRetry = {},
+            onRefresh = {},
+            onDismissDone = {},
+            onDismissRowError = {},
+            onDismissRefreshError = {},
+        )
+
+    @Test
+    fun adminGenres() =
+        capture("admin-genres") { AdminShell(AdminSection.GENRES) { Genres(ModerationFixtures.genresSlugTaken) } }
+
+    @Test
+    fun adminGenreRetire() =
+        captureDialog("admin-genre-retire") {
+            AdminShell(AdminSection.GENRES) { Genres(ModerationFixtures.genresConfirmRetire) }
+        }
 }

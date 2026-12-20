@@ -281,6 +281,19 @@ confirms it.
   most 1024 characters) that the requester sees; the request leaves Pending
   only when the service confirms. Approval adds `ROLE_EDITOR` and keeps the
   other roles.
+- **Novels** (novels `/moderation/novels`): every novel published at least
+  once, searchable by title, author, or exact novel or author ID, filtered by
+  state, 20 per page with the total. A novel shows its state with the reason,
+  time and acting administrator, its published chapters (readable, with
+  Previous and Next; drafts are never shown) and details. Take down asks for a
+  reason (1–500 characters, line breaks allowed, other control or format
+  characters refused, as the service does); Change reason and Restore are
+  confirmed too. A refusal stays in the dialog with the service's message.
+- **Genres** (novels `/moderation/genres`): retired genres included, with
+  novel counts. Add a genre with a name (1–60 characters) and a permanent slug
+  (lower-case words with single hyphens, at most 40) suggested from the name;
+  an existing slug (`409`) is shown on the slug field. Rename in place; the
+  Retired switch asks first when novels use the genre.
 
 ![Users](docs/screenshots/admin-users.png)
 
@@ -351,8 +364,9 @@ app/src/main/java/org/akbo/albedo/novels/
   OAuthRedirectActivity.kt  receives the OAuth redirect, forwards it
   config/       AppConfig from BuildConfig
   data/api/     OkHttp + Retrofit setup, error mapping, strict body readers,
-                NovelsApi, ManuscriptsApi, AdminApi
-  data/admin/   administration models and AdminRepository (strict bodies)
+                NovelsApi, ManuscriptsApi, AdminApi, ModerationApi
+  data/admin/   administration models, AdminRepository and ModerationRepository
+                (strict bodies)
   data/auth/    PKCE, authorize URL and redirect, token client, JWT claims,
                 SessionManager, interceptor and authenticator, sign-in flow
   data/account/ account, role request, registration and reset endpoints
@@ -360,7 +374,8 @@ app/src/main/java/org/akbo/albedo/novels/
                 ManuscriptsRepository (strict bodies), progress queue
   domain/       roles, areas, account validation and error messages
   domain/novels/ catalog paging, covers, reader rules, progress saver, library
-  domain/admin/ admin rules, paged lists, user, writer request controllers
+  domain/admin/ admin and moderation rules, paged lists, controllers for users,
+                writer requests, moderated novels and chapters, and genres
   domain/writer/ novel form and cover rules, chapter save queue and local copies,
                 controllers for My novels, novel page, form, editor and covers
   platform/     Keystore-encrypted storage, Custom Tabs launcher, reader settings,
@@ -369,7 +384,8 @@ app/src/main/java/org/akbo/albedo/novels/
   ui/signedout/ start, create account and forgot password screens
   ui/signedin/  area tabs, forbidden state, placeholders
   ui/account/   Account screen
-  ui/admin/     Admin area: users, account detail, writer requests
+  ui/admin/     Admin area: users, account detail, writer requests, novel
+                moderation, chapter reading and genres
   ui/writer/    Become a writer, My novels, novel page, novel form, cover upload
                 and chapter editor screens
   ui/novels/    catalog, novel page, reader and their view models
