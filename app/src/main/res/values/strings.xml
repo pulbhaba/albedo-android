@@ -588,6 +588,9 @@
         <item quantity="other">%d pending writer requests</item>
     </plurals>
     <!-- Admin: moderation and genres -->
+    <string name="admin_reason_refused">The reason was not accepted. Keep it to 500 characters and remove control or invisible characters.</string>
+    <string name="admin_genre_slug_refused">This slug was not accepted. Use lower-case letters and digits, with single hyphens between words.</string>
+    <string name="admin_genre_name_refused">This name was not accepted. Use up to 60 characters without control or invisible characters.</string>
     <string name="admin_novels_title">Novels</string>
     <string name="admin_novels_intro">Every novel that has been published. Open one to read its chapters, take it down, or restore it.</string>
     <string name="admin_novels_search">Search by title or author, or enter a novel or author ID</string>

@@ -144,6 +144,7 @@ class WriterRequestsViewModel(
 /** Moderated novels: search and state filter, paged. */
 class ModeratedNovelsViewModel(
     moderation: ModerationRepository,
+    updates: AdminUpdates,
 ) : ViewModel() {
     private val controller =
         PagedListController<ModeratedNovelDto, NovelFilters>(
@@ -156,14 +157,16 @@ class ModeratedNovelsViewModel(
 
     init {
         controller.load()
+        // A takedown or restore on the novel's page updates its row; the list is not reloaded.
+        viewModelScope.launch { updates.novels.collect { controller.replace(it) } }
     }
 
     fun retry() = controller.load()
 
     fun refresh() = controller.refresh(userRefresh = true)
 
-    /** Back from a novel: a takedown or restore there shows. */
-    fun onShown() = controller.refresh(userRefresh = false)
+    /** Back from a novel or another tab: a loaded list stays as it is (changes arrive by row). */
+    fun onShown() = controller.resume()
 
     fun setFilters(filters: NovelFilters) = controller.setFilters(filters)
 
@@ -176,6 +179,7 @@ class ModeratedNovelsViewModel(
 class ModeratedNovelViewModel(
     novelId: String,
     moderation: ModerationRepository,
+    onChanged: (ModeratedNovelDto) -> Unit = {},
 ) : ViewModel() {
     private val controller =
         ModeratedNovelController(
@@ -184,6 +188,7 @@ class ModeratedNovelViewModel(
             loadNovel = moderation::novel,
             takedown = moderation::takedown,
             restore = moderation::restore,
+            onChanged = onChanged,
         )
 
     val state: StateFlow<ModeratedNovelState> = controller.state
@@ -228,10 +233,6 @@ class ModeratedChapterViewModel(
     }
 
     fun retry() = controller.load()
-
-    fun previous() = controller.previous()
-
-    fun next() = controller.next()
 }
 
 /** Genres: add, rename, retire and bring back. */

@@ -123,7 +123,7 @@ class GenresControllerTest {
         controller.editName("Odd")
         controller.add()
         answers.last().complete(ApiResult.Failure(ApiFailure.Http(400, "Name is not allowed.", field = "name")))
-        assertEquals(GenreFieldError.Server("Name is not allowed."), state.form.nameError)
+        assertEquals(GenreFieldError.Refused("Name is not allowed."), state.form.nameError)
         controller.add()
         answers.last().complete(ApiResult.Failure(ApiFailure.Network))
         assertEquals(AdminError.Unreachable, state.form.formError)
@@ -192,5 +192,46 @@ class GenresControllerTest {
         answers.single().complete(ApiResult.Failure(ApiFailure.Http(404, "")))
         assertEquals(AdminError.NotFound, state.rowError!!.error)
         assertEquals(2, fetches.size)
+    }
+
+    @Test
+    fun `nothing is added before the list has loaded`() {
+        controller.load()
+        controller.editName("Horror")
+        controller.add()
+        assertTrue(sent.isEmpty())
+        fetches.last().complete(ApiResult.Failure(ApiFailure.Network))
+        assertEquals(ListStatus.ERROR, state.status)
+        controller.add()
+        assertTrue(sent.isEmpty())
+        assertEquals(ListStatus.ERROR, state.status)
+    }
+
+    @Test
+    fun `an add that lands after the list was replaced by an error reloads instead of showing it alone`() {
+        loaded()
+        controller.editName("Horror")
+        controller.add()
+        // A reload fails into the error state while the add is on its way.
+        controller.load()
+        fetches.last().complete(ApiResult.Failure(ApiFailure.Network))
+        assertEquals(ListStatus.ERROR, state.status)
+        answers.single().complete(ApiResult.Success(ModerationGenreDto("horror", "Horror", false, 0)))
+        assertEquals(ListStatus.LOADING, state.status)
+        assertTrue(state.items.isEmpty())
+        assertEquals(GenreDone.Added("Horror"), state.done)
+        fetches.last().complete(
+            ApiResult.Success(listOf(fantasy, poetry, ModerationGenreDto("horror", "Horror", false, 0))),
+        )
+        assertEquals(listOf("fantasy", "poetry", "horror"), state.items.map { it.slug })
+    }
+
+    @Test
+    fun `a refused slug is marked on the slug field`() {
+        loaded()
+        controller.editName("Odd")
+        controller.add()
+        answers.last().complete(ApiResult.Failure(ApiFailure.Http(400, "slug must be lower-case", field = "slug")))
+        assertEquals(GenreFieldError.Refused("slug must be lower-case"), state.form.slugError)
     }
 }

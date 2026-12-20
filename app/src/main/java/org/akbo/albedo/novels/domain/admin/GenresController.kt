@@ -24,7 +24,11 @@ sealed interface GenreFieldError {
         val slug: String,
     ) : GenreFieldError
 
-    data class Server(
+    /**
+     * `400` naming this field: the service refused the value. The screen says so in the app's
+     * language; [message] is the service's English text, kept for logs and tests.
+     */
+    data class Refused(
         val message: String,
     ) : GenreFieldError
 }
@@ -98,6 +102,7 @@ data class GenresState(
  *
  * - A change is shown only when the service confirms it; a refusal is shown on its row or field and
  *   the genre stays as it was. One change per genre at a time; Add waits while one add is running.
+ * - Add works only once the list has loaded, and a new genre is merged only into a loaded list.
  * - Retiring a genre that novels use asks first; bringing one back never does.
  * - The list is empty only for a `204` or an explicit empty list. A refresh keeps the list; answers
  *   to an older load are dropped and a load that overlapped a change is sent again.
@@ -222,7 +227,8 @@ class GenresController(
     /** Adds the genre in the form; problems are shown on their fields and nothing is sent. */
     fun add() {
         val state = mutableState.value
-        if (state.adding) return
+        // Only into a loaded list: a new genre must not stand in for a list that never loaded.
+        if (state.adding || !loaded) return
         val form = state.form
         val name = ModerationRules.genreName(form.name)
         val slug = form.slug.trim()
@@ -250,16 +256,26 @@ class GenresController(
                     mutableState.update { it.copy(adding = false) }
                 }
             when (result) {
-                is ApiResult.Success ->
+                is ApiResult.Success -> {
+                    // The list may have failed to refresh into an error meanwhile: then load it again
+                    // rather than show the new genre alone as if it were the whole list.
+                    val merge = loaded
                     mutableState.update {
-                        val items = it.items.filterNot { genre -> genre.slug == result.value.slug } + result.value
+                        val items =
+                            if (merge) {
+                                it.items.filterNot { genre -> genre.slug == result.value.slug } + result.value
+                            } else {
+                                it.items
+                            }
                         it.copy(
                             items = items,
-                            status = ListStatus.READY,
+                            status = if (merge) ListStatus.READY else it.status,
                             form = GenreForm(),
                             done = GenreDone.Added(result.value.name),
                         )
                     }
+                    if (!merge) load()
+                }
                 is ApiResult.Failure ->
                     mutableState.update {
                         it.copy(
@@ -278,10 +294,10 @@ class GenresController(
         val http = failure as? ApiFailure.Http
         return when {
             http?.status == CONFLICT -> form.copy(slugError = GenreFieldError.SlugTaken(slug))
-            http?.status == BAD_REQUEST && http.field == "slug" && http.message.isNotEmpty() ->
-                form.copy(slugError = GenreFieldError.Server(http.message))
-            http?.status == BAD_REQUEST && http.field == "name" && http.message.isNotEmpty() ->
-                form.copy(nameError = GenreFieldError.Server(http.message))
+            http?.status == BAD_REQUEST && http.field == "slug" ->
+                form.copy(slugError = GenreFieldError.Refused(http.message))
+            http?.status == BAD_REQUEST && http.field == "name" ->
+                form.copy(nameError = GenreFieldError.Refused(http.message))
             else -> form.copy(formError = AdminError.of(failure))
         }
     }
@@ -385,12 +401,8 @@ class GenresController(
                     val http = result.failure as? ApiFailure.Http
                     mutableState.update { state ->
                         val renaming = state.renaming
-                        if (name != null &&
-                            renaming?.slug == slug &&
-                            http?.status == BAD_REQUEST &&
-                            http.message.isNotEmpty()
-                        ) {
-                            state.copy(renaming = renaming.copy(error = GenreFieldError.Server(http.message)))
+                        if (name != null && renaming?.slug == slug && http?.status == BAD_REQUEST) {
+                            state.copy(renaming = renaming.copy(error = GenreFieldError.Refused(http.message)))
                         } else {
                             state.copy(rowError = GenreRowError(slug, AdminError.of(result.failure)))
                         }

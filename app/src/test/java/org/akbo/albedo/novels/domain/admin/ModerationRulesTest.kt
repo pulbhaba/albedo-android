@@ -41,6 +41,8 @@ class ModerationRulesTest {
     @Test
     fun `genre names collapse whitespace and are 1 to 60 characters`() {
         assertEquals("Slice of Life", ModerationRules.genreName("  Slice \n of   Life "))
+        // No-break and other Unicode spaces collapse too, as the service's str.split() does.
+        assertEquals("Slice of Life", ModerationRules.genreName("Slice\u00A0of\u2003Life\u3000"))
         assertNull(ModerationRules.nameProblem("Slice of Life"))
         assertEquals(ModerationProblem.NAME_REQUIRED, ModerationRules.nameProblem("   "))
         assertNull(ModerationRules.nameProblem("a".repeat(60)))

@@ -28,6 +28,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -133,7 +134,7 @@ fun AdminArea(
                             )
                         }
                         AdminSection.NOVELS -> {
-                            val viewModel = viewModel { ModeratedNovelsViewModel(container.moderation()) }
+                            val viewModel = viewModel { ModeratedNovelsViewModel(container.moderation(), updates) }
                             val state by viewModel.state.collectAsStateWithLifecycle()
                             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
                             ModeratedNovelsSection(
@@ -198,7 +199,8 @@ fun AdminArea(
             }
             composable<ModeratedNovelRoute> { entry ->
                 val novelId = entry.toRoute<ModeratedNovelRoute>().novelId
-                val viewModel = viewModel { ModeratedNovelViewModel(novelId, container.moderation()) }
+                val viewModel =
+                    viewModel { ModeratedNovelViewModel(novelId, container.moderation(), updates::novelChanged) }
                 val state by viewModel.state.collectAsStateWithLifecycle()
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
                 ModeratedNovelScreen(
@@ -225,12 +227,23 @@ fun AdminArea(
                     state = state,
                     onBack = { navController.popBackStack() },
                     onRetry = viewModel::retry,
-                    onPrevious = viewModel::previous,
-                    onNext = viewModel::next,
+                    // The route names the chapter shown, so it is restored after process death.
+                    onPrevious = {
+                        state.chapter?.previousChapterId?.let { navController.openChapter(route.novelId, it) }
+                    },
+                    onNext = { state.chapter?.nextChapterId?.let { navController.openChapter(route.novelId, it) } },
                 )
             }
         }
     }
+}
+
+/** Replaces the chapter on screen with another one of the same novel (Previous, Next). */
+private fun NavHostController.openChapter(
+    novelId: String,
+    chapterId: String,
+) = navigate(ModeratedChapterRoute(novelId, chapterId)) {
+    popUpTo<ModeratedChapterRoute> { inclusive = true }
 }
 
 /** The section tabs over the selected section. Writer requests shows the pending count. */

@@ -24,6 +24,7 @@ class ModeratedNovelControllerTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private val loads = mutableListOf<CompletableDeferred<ApiResult<ModeratedNovelDto>>>()
     private val actions = mutableListOf<Pair<String, CompletableDeferred<ApiResult<ModeratedNovelDto>>>>()
+    private val changed = mutableListOf<ModeratedNovelDto>()
 
     private val controller =
         ModeratedNovelController(
@@ -44,6 +45,7 @@ class ModeratedNovelControllerTest {
                 actions += "restore" to answer
                 answer.await()
             },
+            onChanged = { changed += it },
         )
 
     private val state get() = controller.state.value
@@ -112,6 +114,7 @@ class ModeratedNovelControllerTest {
         assertEquals(chapters, state.novel!!.chapters)
         assertNull(state.dialog)
         assertEquals(ModerationDone.TAKEN_DOWN, state.done)
+        assertTrue(changed.single().isTakenDown)
     }
 
     @Test
@@ -127,6 +130,7 @@ class ModeratedNovelControllerTest {
         assertTrue(state.dialog is ModerationDialog.Takedown)
         assertEquals(AdminError.Refused(400, "Reason is invalid."), state.actionError)
         assertFalse(state.acting)
+        assertTrue(changed.isEmpty())
     }
 
     @Test

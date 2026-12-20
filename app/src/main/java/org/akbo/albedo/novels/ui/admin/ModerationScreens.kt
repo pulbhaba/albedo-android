@@ -757,10 +757,11 @@ private fun ActionError(
 ) {
     val error = state.actionError ?: return
     val text =
-        if (error == AdminError.NotFound) {
-            stringResource(R.string.admin_novel_gone)
-        } else {
-            error.message(stringResource(fallback))
+        when {
+            error == AdminError.NotFound -> stringResource(R.string.admin_novel_gone)
+            // The service refused the reason (length or characters); said in the app's language.
+            (error as? AdminError.Refused)?.status == BAD_REQUEST -> stringResource(R.string.admin_reason_refused)
+            else -> error.message(stringResource(fallback))
         }
     Text(
         text,
@@ -869,3 +870,5 @@ fun ModeratedChapterScreen(
         }
     }
 }
+
+private const val BAD_REQUEST = 400

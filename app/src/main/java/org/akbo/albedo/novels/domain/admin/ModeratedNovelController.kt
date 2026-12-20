@@ -59,6 +59,8 @@ class ModeratedNovelController(
     private val loadNovel: suspend (String) -> ApiResult<ModeratedNovelDto>,
     private val takedown: suspend (String, String) -> ApiResult<ModeratedNovelDto>,
     private val restore: suspend (String) -> ApiResult<ModeratedNovelDto>,
+    /** The service confirmed an action; lists showing this novel can update its row. */
+    private val onChanged: (ModeratedNovelDto) -> Unit = {},
 ) {
     private val mutableState = MutableStateFlow(ModeratedNovelState())
     val state: StateFlow<ModeratedNovelState> = mutableState.asStateFlow()
@@ -190,7 +192,7 @@ class ModeratedNovelController(
                     mutableState.update { it.copy(acting = false) }
                 }
             when (result) {
-                is ApiResult.Success ->
+                is ApiResult.Success -> {
                     mutableState.update { current ->
                         // The action's answer has no chapter list; the chapters do not change with it.
                         val chapters = result.value.chapters ?: current.novel?.chapters
@@ -200,6 +202,8 @@ class ModeratedNovelController(
                             done = done,
                         )
                     }
+                    onChanged(result.value)
+                }
                 is ApiResult.Failure -> {
                     val error = AdminError.of(result.failure)
                     mutableState.update { it.copy(actionError = error) }

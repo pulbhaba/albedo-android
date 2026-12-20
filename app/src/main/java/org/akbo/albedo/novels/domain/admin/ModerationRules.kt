@@ -25,7 +25,9 @@ object ModerationRules {
     const val MAX_NOVEL_QUERY = 100
 
     private val SLUG = Regex("^[a-z0-9]+(-[a-z0-9]+)*$")
-    private val WHITESPACE = Regex("\\s+")
+
+    // Any Unicode whitespace (no-break space too), like Python's str.split() on the service.
+    private val WHITESPACE = Regex("(?U)\\s+")
     private val NOT_SLUG = Regex("[^a-z0-9]+")
     private val MARKS = Regex("\\p{M}+")
 

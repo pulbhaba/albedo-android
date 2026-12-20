@@ -588,6 +588,9 @@
         <item quantity="other">පොරොත්තු ලේඛක ඉල්ලීම් %d</item>
     </plurals>
     <!-- Admin: moderation and genres -->
+    <string name="admin_reason_refused">හේතුව පිළිගත්තේ නැත. එය අක්ෂර 500 කට සීමා කර පාලන හෝ අදෘශ්‍යමාන අක්ෂර ඉවත් කරන්න.</string>
+    <string name="admin_genre_slug_refused">මෙම ස්ලග් එක පිළිගත්තේ නැත. කුඩා අකුරු සහ ඉලක්කම් භාවිත කරන්න, වචන අතර තනි හයිෆන් සමඟ.</string>
+    <string name="admin_genre_name_refused">මෙම නම පිළිගත්තේ නැත. පාලන හෝ අදෘශ්‍යමාන අක්ෂර නොමැතිව අක්ෂර 60 ක් දක්වා භාවිත කරන්න.</string>
     <string name="admin_novels_title">නවකතා</string>
     <string name="admin_novels_intro">පළ කර ඇති සෑම නවකතාවක්ම. පරිච්ඡේද කියවීමට, ඉවත් කිරීමට හෝ ප්‍රතිසාධනය කිරීමට එකක් විවෘත කරන්න.</string>
     <string name="admin_novels_search">මාතෘකාව හෝ කතෘ අනුව සොයන්න, නැතහොත් නවකතා හෝ කතෘ හැඳුනුම්පතක් ඇතුළත් කරන්න</string>

@@ -189,12 +189,14 @@ private fun doneText(done: GenreDone): String =
         is GenreDone.Restored -> stringResource(R.string.admin_genre_restored_done, done.name)
     }
 
+/** [slugField] picks the wording of a refusal: the slug, or the name. */
 @Composable
-private fun GenreFieldError.text(): String =
+private fun GenreFieldError.text(slugField: Boolean = false): String =
     when (this) {
         is GenreFieldError.Rule -> moderationProblemText(problem)
         is GenreFieldError.SlugTaken -> stringResource(R.string.admin_genre_slug_taken, slug)
-        is GenreFieldError.Server -> message
+        is GenreFieldError.Refused ->
+            stringResource(if (slugField) R.string.admin_genre_slug_refused else R.string.admin_genre_name_refused)
     }
 
 @Composable
@@ -210,7 +212,7 @@ private fun AddGenre(
         subtitle = stringResource(R.string.admin_genre_add_subtitle),
     ) {
         val nameError = form.nameError?.text()
-        val slugError = form.slugError?.text()
+        val slugError = form.slugError?.text(slugField = true)
         OutlinedTextField(
             value = form.name,
             onValueChange = onName,
@@ -254,6 +256,8 @@ private fun AddGenre(
             busyLabel = stringResource(R.string.admin_saving),
             busy = state.adding,
             onClick = onAdd,
+            // Genres are added to a loaded list only.
+            enabled = state.status == ListStatus.READY || state.status == ListStatus.EMPTY,
             modifier = Modifier.testTag(GenresTags.ADD),
         )
     }

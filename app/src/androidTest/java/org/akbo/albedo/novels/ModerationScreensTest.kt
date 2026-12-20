@@ -265,4 +265,10 @@ class ModerationScreensTest {
         composeRule.onNodeWithTag(GenresTags.CONFIRM_RETIRE).performClick()
         assertEquals(listOf("confirm-retire"), events)
     }
+
+    @Test
+    fun addGenreWaitsForTheList() {
+        show { Genres(GenresState(status = ListStatus.ERROR)) }
+        composeRule.onNodeWithTag(GenresTags.ADD).assertIsNotEnabled()
+    }
 }
