@@ -10,6 +10,6 @@ class AlbedoApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        container = AppContainer(AppConfig.fromBuildConfig())
+        container = AppContainer(this, AppConfig.fromBuildConfig())
     }
 }

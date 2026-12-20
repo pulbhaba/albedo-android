@@ -8,6 +8,10 @@
 - Sign in only through OAuth 2.0 Authorization Code + PKCE with the public
   mobile client. Never embed a client secret or use the password grant.
 - Store tokens only in Keystore-backed encrypted storage. Never log tokens.
+- Request `scope=read write` only; never `openid`. Refresh tokens rotate:
+  refresh only through `SessionManager`, which stores the new one.
+- Keep protocol, session and validation code in `data/` and `domain/` free
+  of Android imports so it stays JVM-testable.
 - Allow cleartext HTTP only in the debug network security config.
 - Keep base URLs and the OAuth client ID in build configuration, not code.
 - Keep user-facing strings in `strings.xml` with English and Sinhala

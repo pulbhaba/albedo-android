@@ -55,6 +55,8 @@ android {
 
         buildConfigField("String", "OAUTH_CLIENT_ID", quoted(oauthClientId))
         buildConfigField("String", "OAUTH_REDIRECT_URI", quoted("$oauthRedirectScheme:/oauth2redirect"))
+        // The redirect activity's intent filter uses the same scheme.
+        manifestPlaceholders["oauthRedirectScheme"] = oauthRedirectScheme
     }
 
     buildTypes {
@@ -104,6 +106,9 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
+    implementation(libs.browser)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.lifecycle.runtime.compose)
     implementation(libs.navigation.compose)
     implementation(libs.retrofit)
     implementation(libs.retrofit.kotlinx.serialization)
@@ -112,6 +117,7 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.ext.junit)
