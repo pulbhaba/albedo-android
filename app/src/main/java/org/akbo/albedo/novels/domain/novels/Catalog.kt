@@ -99,7 +99,14 @@ data class CatalogFeedState(
             }
 
     val canLoadMore: Boolean
-        get() = loaded && !loading && !loadingMore && loadMoreError == null && !endReached && error == null
+        get() =
+            loaded &&
+                items.isNotEmpty() &&
+                !loading &&
+                !loadingMore &&
+                loadMoreError == null &&
+                !endReached &&
+                error == null
 }
 
 /** The feed after an answer, and a follow-up request when a rejected filter was dropped. */

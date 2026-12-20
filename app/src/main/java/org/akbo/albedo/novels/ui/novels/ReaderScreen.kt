@@ -27,6 +27,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -207,8 +208,12 @@ private fun ChapterBody(
             }
         }
     val target = state.scrollTarget
+    // Applied once per opened chapter; after rotation the saved scroll position stays.
+    var appliedToken by rememberSaveable { mutableIntStateOf(-1) }
     LaunchedEffect(target?.token) {
-        val fraction = target?.fraction
+        if (target == null || target.token == appliedToken) return@LaunchedEffect
+        appliedToken = target.token
+        val fraction = target.fraction
         if (fraction == null || fraction <= 0.0) {
             scrollState.scrollTo(0)
             return@LaunchedEffect
@@ -216,10 +221,7 @@ private fun ChapterBody(
         // Wait for the chapter to be laid out so the saved fraction maps to the right place.
         val max =
             withTimeoutOrNull(RESTORE_LAYOUT_TIMEOUT_MILLIS) {
-                snapshotFlow { scrollState.maxValue }.first {
-                    it >
-                        0
-                }
+                snapshotFlow { scrollState.maxValue }.first { it > 0 }
             }
         if (max != null) {
             scrollState.scrollTo(Reader.offsetFor(fraction, max))

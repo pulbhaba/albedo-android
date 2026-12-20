@@ -131,6 +131,8 @@ class CatalogTest {
 
         assertEquals(ListStatus.EMPTY, empty.status)
         assertTrue(empty.filters.isFiltered)
+        assertFalse(empty.canLoadMore)
+        assertFalse("even if the total disagrees", empty.copy(endReached = false).canLoadMore)
     }
 
     @Test

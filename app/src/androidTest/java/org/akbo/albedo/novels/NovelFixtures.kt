@@ -106,12 +106,19 @@ object NovelFixtures {
 
     val catalogNoMatch =
         CatalogState(
-            feed = CatalogFeedState(filters = CatalogFilters(query = "dragons"), loaded = true, generation = 2),
+            feed =
+                CatalogFeedState(
+                    filters = CatalogFilters(query = "dragons"),
+                    loaded = true,
+                    endReached = true,
+                    generation = 2,
+                ),
             searchText = "dragons",
             genres = genres,
         )
 
-    val catalogEmpty = CatalogState(feed = CatalogFeedState(loaded = true, generation = 1), genres = genres)
+    val catalogEmpty =
+        CatalogState(feed = CatalogFeedState(loaded = true, endReached = true, generation = 1), genres = genres)
 
     val catalogError =
         CatalogState(

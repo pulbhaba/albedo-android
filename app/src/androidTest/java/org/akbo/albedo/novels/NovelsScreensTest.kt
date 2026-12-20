@@ -121,7 +121,25 @@ class NovelsScreensTest {
     @Test
     fun catalogSearchAndFiltersReportChanges() {
         // No rows, so the menu entries are the only matching texts.
-        showCatalog(NovelFixtures.catalogEmpty)
+        var state by mutableStateOf(NovelFixtures.catalogEmpty)
+        show {
+            CatalogScreen(
+                state = state,
+                onSearchChange = {
+                    events += "search:$it"
+                    state = state.copy(searchText = it)
+                },
+                onSearch = { events += "apply" },
+                onGenre = { events += "genre:$it" },
+                onStatus = { events += "status:$it" },
+                onSort = { events += "sort:$it" },
+                onClearFilters = {},
+                onRetry = {},
+                onLoadMore = { events += "more" },
+                onRetryLoadMore = {},
+                onOpenNovel = {},
+            )
+        }
 
         composeRule.onNodeWithTag(CatalogTags.SEARCH).performTextInput("road")
         composeRule.onNodeWithTag(CatalogTags.STATUS).performScrollTo().performClick()

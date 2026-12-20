@@ -176,7 +176,7 @@
     </plurals>
     <string name="novel_updated">%1$s යාවත්කාලීන විය</string>
     <string name="unknown_author">නොදන්නා කතුවරයා</string>
-    <string name="by_author">%1$s විසිනි</string>
+    <string name="by_author">%1$s විසින්</string>
     <string name="cover_description">%1$s හි කවරය</string>
 
     <!-- Reader content errors -->

@@ -5,13 +5,15 @@ feature parity with the web frontend (`albedo-fe`): browsing and reading
 novels, the personal library and reading progress, writing novels and
 chapters, and administration.
 
-> Status: sign-in, session, account and role-based navigation. Reader,
-> writer and admin screens arrive through the open issues.
+> Status: sign-in, session, account, role-based navigation, and browsing and
+> reading novels with server-side reading progress. Library, writer and admin
+> screens arrive through the open issues.
 
 ## Stack
 
 - Kotlin, Jetpack Compose (Material 3), Navigation Compose, single activity
 - Retrofit, OkHttp, kotlinx.serialization
+- Coil 3 (`coil-compose`, `coil-network-okhttp`) for cover images
 - Custom Tabs (`androidx.browser`) for sign-in, Lifecycle ViewModels for screen state
 - Gradle Kotlin DSL with the Gradle wrapper and a version catalog
   (`gradle/libs.versions.toml`), ktlint
@@ -96,6 +98,48 @@ client secret.
   switch accounts there, sign out of the auth site in the browser (or clear
   its cookies for the auth host) first.
 
+## Browse and read
+
+Readers (`ROLE_USER`) get the Novels tab: the catalog, a novel page and the
+chapter reader. The screens live inside the guarded Novels area, so an
+editor-only or admin-only account never reaches them.
+
+- **Catalog:** `GET /novels` with search (`q`, trimmed, at most 100
+  characters, applied after a short pause or the keyboard's search key),
+  genre, status and sort, 20 per page, loading more near the end of the list.
+  A `400` naming `genre` drops the genre and asks again; one naming `offset`
+  stops paging. The genre filter is hidden when `GET /genres` fails or returns
+  none. Loading, "No novels match", "No novels yet" and error (with Try again)
+  are separate states.
+- **Strict lists:** a list endpoint that answers `204` or no body is an empty
+  list; any other body without an `items` array (an HTML proxy page, a
+  different shape) is an error, never an empty list.
+- **Covers:** `coverImageUrl` (`/covers/...`) is loaded from the novels base
+  URL, else an `http`/`https` `coverUrl`; otherwise, while loading or on
+  failure, a generated cover with the title's initials (same hue as the web
+  app). Images load through a client that never sends the session's token.
+- **Novel page:** metadata, synopsis as plain text, tags, the table of
+  contents, "Start reading" or "Continue reading · Chapter N", and the
+  library toggle (`PUT`/`DELETE /library/{id}/favorite`, then the library count
+  is read again). `404` shows "Novel not found".
+- **Reader:** "Chapter N of M", the body split into plain-text paragraphs at
+  blank lines (never HTML), previous/next, a contents sheet, the end message on
+  the latest chapter, and reader settings (theme dark/light/sepia, text size,
+  serif/sans, line spacing) stored on the device only.
+- **Reading progress:** the reader restores the saved scroll position when it
+  opens the saved chapter (`GET /novels/{id}/progress`; `204` or `404` mean
+  none) and saves `{"chapterId", "position"}` with `PUT`: position 0 when
+  another chapter opens, at most every 15 seconds while the reader scrolls,
+  and when moving to another chapter, leaving the reader or sending the app to
+  the background. Only the reader's own scrolling saves, so reopening a
+  chapter never resets the saved place. Saves are sent in order on an
+  application-wide queue, dropped if another account signs in before they are
+  sent, and failures are ignored (the next save repeats the place). Within one
+  app session the last save on this device decides "Continue reading", even
+  before the server has answered.
+
+![Catalog](docs/screenshots/catalog.png)
+
 ## Roles and areas
 
 Roles come from the access token's `roles` claim and are independent.
@@ -166,14 +210,17 @@ app/src/main/java/org/akbo/albedo/novels/
   data/auth/    PKCE, authorize URL and redirect, token client, JWT claims,
                 SessionManager, interceptor and authenticator, sign-in flow
   data/account/ account, role request, registration and reset endpoints
+  data/novels/  reader models, NovelsRepository (strict lists), progress queue
   domain/       roles, areas, account validation and error messages
-  platform/     Keystore-encrypted storage, Custom Tabs launcher
+  domain/novels/ catalog paging, covers, reader rules, progress saver
+  platform/     Keystore-encrypted storage, Custom Tabs launcher, reader settings
   ui/nav/       top-level navigation (signed out / signed in)
   ui/signedout/ start, create account and forgot password screens
   ui/signedin/  area tabs, forbidden state, placeholders
   ui/account/   Account screen
   ui/writer/    Become a writer screen
-  ui/components/ form fields and notices
+  ui/novels/    catalog, novel page, reader and their view models
+  ui/components/ form fields, notices, loading/empty/error states
   ui/theme/     colours ported from albedo-fe tailwind.config.js
 app/src/debug/res/xml/  debug-only network security config
 ```
