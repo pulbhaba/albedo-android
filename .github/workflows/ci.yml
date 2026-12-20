@@ -28,12 +28,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: Lint, test and build
         run: ./gradlew --no-daemon ktlintCheck lint testDebugUnitTest assembleDebug
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: albedo-android-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: reports
