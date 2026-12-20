@@ -101,6 +101,8 @@ fun ReadingTheme(
                 primary = Blue1,
                 onPrimary = Color.White,
                 secondary = Blue1,
+                secondaryContainer = palette.border,
+                onSecondaryContainer = palette.text,
                 background = palette.background,
                 onBackground = palette.text,
                 surface = palette.background,

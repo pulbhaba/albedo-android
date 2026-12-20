@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 
 /** The app is dark-only, like the web frontend. */
 internal val AlbedoColorScheme =
@@ -14,6 +15,9 @@ internal val AlbedoColorScheme =
         onPrimaryContainer = Color.White,
         secondary = Blue3,
         onSecondary = Black1,
+        // Selected chips and toggles: a dark blue instead of the default purple.
+        secondaryContainer = Blue1.copy(alpha = 0.35f).compositeOver(Black2),
+        onSecondaryContainer = Gray1,
         tertiary = Green1,
         onTertiary = Black1,
         background = Black1,
