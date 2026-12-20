@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -123,11 +124,11 @@ class NovelsScreensTest {
         showCatalog(NovelFixtures.catalogEmpty)
 
         composeRule.onNodeWithTag(CatalogTags.SEARCH).performTextInput("road")
-        composeRule.onNodeWithTag(CatalogTags.STATUS).performClick()
+        composeRule.onNodeWithTag(CatalogTags.STATUS).performScrollTo().performClick()
         composeRule.onNodeWithText(string(R.string.status_completed)).performClick()
-        composeRule.onNodeWithTag(CatalogTags.GENRE).performClick()
+        composeRule.onNodeWithTag(CatalogTags.GENRE).performScrollTo().performClick()
         composeRule.onNodeWithText("Mystery").performClick()
-        composeRule.onNodeWithTag(CatalogTags.SORT).performClick()
+        composeRule.onNodeWithTag(CatalogTags.SORT).performScrollTo().performClick()
         composeRule.onNodeWithText(string(R.string.sort_popular)).performClick()
 
         assertEquals(listOf("search:road", "status:COMPLETED", "genre:mystery", "sort:POPULAR"), events)
@@ -176,6 +177,7 @@ class NovelsScreensTest {
 
         composeRule.onNodeWithTag(NovelTags.PRIMARY_ACTION).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.continue_reading, 2)).assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag(NovelTags.LIST).performScrollToNode(hasTestTag(NovelTags.LIBRARY_TOGGLE))
         composeRule.onNodeWithText(string(R.string.in_library)).assertIsDisplayed()
         composeRule.onNodeWithTag(NovelTags.LIBRARY_TOGGLE).performClick()
         composeRule.onNodeWithTag(NovelTags.LIST).performScrollToNode(hasText("A Memory Not Mine"))
@@ -189,6 +191,7 @@ class NovelsScreensTest {
         showNovel(NovelFixtures.novelUnstarted)
 
         composeRule.onNodeWithText(string(R.string.start_reading)).assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag(NovelTags.LIST).performScrollToNode(hasTestTag(NovelTags.LIBRARY_TOGGLE))
         composeRule.onNodeWithText(string(R.string.add_to_library)).assertIsDisplayed()
 
         assertEquals(listOf("chapter:c1"), events)

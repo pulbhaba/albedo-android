@@ -1,5 +1,6 @@
 package org.akbo.albedo.novels.ui.novels
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,7 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AssistChip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -119,35 +120,48 @@ private fun NovelContent(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item(key = "cover") {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                NovelCover(novel, large = true, described = true, modifier = Modifier.width(180.dp))
+        item(key = "header") {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                NovelCover(novel, large = true, described = true, modifier = Modifier.width(112.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    CompletionBadge(novel.completion)
+                    Text(
+                        novel.title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        stringResource(R.string.by_author, novel.authorLabel()),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
-        item(key = "title") {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    CompletionBadge(novel.completion, Modifier.align(Alignment.CenterVertically))
-                    novel.genres.forEach { slug ->
-                        AssistChip(onClick = {}, label = { Text(state.genres.nameFor(slug)) })
+        item(key = "stats") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                NovelStats(state, novel)
+                if (novel.genres.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        novel.genres.forEach { slug ->
+                            // A label, not a control: genres are not links on mobile.
+                            Text(
+                                state.genres.nameFor(slug),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier =
+                                    Modifier
+                                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(50))
+                                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                            )
+                        }
                     }
                 }
-                Text(
-                    novel.title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Text(
-                    stringResource(R.string.by_author, novel.authorLabel()),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
-        item(key = "stats") { NovelStats(state, novel) }
         item(key = "actions") { NovelActions(state, onOpenChapter, onToggleLibrary) }
         item(key = "synopsis") {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
