@@ -78,6 +78,17 @@ data class EditorState(
     val save: SaveState = SaveState(),
     /** Unsaved text from an earlier session, offered for restoring. */
     val offered: LocalDraft? = null,
+    /**
+     * The offered copy was made from an older version than the one on the server (saved elsewhere
+     * since): restoring it leads to the conflict choice instead of overwriting.
+     */
+    val offeredStale: Boolean = false,
+    /** A copy kept on the device cannot be opened now; it is kept and tried again. */
+    val copyUnreadable: Boolean = false,
+    /** Bumped when the text is replaced from outside the fields (load, restore, saved version). */
+    val textVersion: Int = 0,
+    /** The service refused the title; its message. The body is still saved. */
+    val titleError: String? = null,
     val conflict: ConflictState? = null,
     val confirm: EditorConfirm? = null,
     /** A publish or unpublish (or the save before it) is running. */
@@ -111,6 +122,11 @@ class ChapterEditorController(
     private val autosaveDelay: Long = ChapterSaver.AUTOSAVE_DELAY,
     private val retryDelay: (Int) -> Long = ChapterSaver::backoff,
     private val localCopyDelay: Long = LOCAL_COPY_DELAY,
+    /** Longest time typing can go on without a copy on the device. */
+    private val localCopyMaxWait: Long = LOCAL_COPY_MAX_WAIT,
+    private val sleep: suspend (Long) -> Unit = { delay(it) },
+    /** The chapter is gone or no longer this writer's (`404`): its copies are removed. */
+    private val onChapterGone: () -> Unit = {},
 ) {
     private val mutableState = MutableStateFlow(EditorState())
     val state: StateFlow<EditorState> = mutableState.asStateFlow()
@@ -119,6 +135,7 @@ class ChapterEditorController(
     private var titleFocused = false
     private var copyJob: Job? = null
     private var loadSequence = 0L
+    private var lastCopyAt = 0L
 
     fun load() {
         val current = ++loadSequence
@@ -132,10 +149,11 @@ class ChapterEditorController(
                 }
             if (current != loadSequence) return@launch
             when (chapter) {
-                is ApiResult.Failure ->
-                    mutableState.update {
-                        it.copy(status = PageStatus.ERROR, loadError = ContentError.of(chapter.failure))
-                    }
+                is ApiResult.Failure -> {
+                    val error = ContentError.of(chapter.failure)
+                    if (error == ContentError.NotFound) onChapterGone()
+                    mutableState.update { it.copy(status = PageStatus.ERROR, loadError = error) }
+                }
                 is ApiResult.Success -> {
                     val draft = chapter.value
                     val saver = saver ?: newSaver(draft).also { saver = it }
@@ -145,15 +163,39 @@ class ChapterEditorController(
                             status = PageStatus.READY,
                             title = draft.title,
                             body = draft.body,
+                            textVersion = it.textVersion + 1,
+                            titleError = null,
                             chapter = draft,
                             novel = (novel as? ApiResult.Success)?.value ?: it.novel,
                         )
                     }
-                    val offered = saver.takeOfferedCopy(EditorText(draft.title, draft.body))
-                    mutableState.update { it.copy(offered = offered) }
+                    offerCopies(saver, draft)
                 }
             }
         }
+    }
+
+    private suspend fun offerCopies(
+        saver: ChapterSaver,
+        draft: ChapterDraftDto,
+    ) {
+        val found = saver.takeOfferedCopy(EditorText(draft.title, draft.body))
+        val copy = found.copy
+        mutableState.update {
+            it.copy(
+                offered = copy,
+                offeredStale = copy != null && copy.baseUpdatedAt != null && copy.baseUpdatedAt != draft.updatedAt,
+                copyUnreadable = found.unreadable,
+            )
+        }
+    }
+
+    /** Tries again to open a copy that could not be opened. */
+    fun retryCopies() {
+        val saver = saver ?: return
+        val draft = mutableState.value.chapter ?: return
+        if (mutableState.value.offered != null) return
+        scope.launch { offerCopies(saver, draft) }
     }
 
     private fun newSaver(draft: ChapterDraftDto): ChapterSaver =
@@ -171,27 +213,42 @@ class ChapterEditorController(
             now = now,
             autosaveDelay = autosaveDelay,
             retryDelay = retryDelay,
+            onTitleRefused = { message -> mutableState.update { it.copy(titleError = message) } },
+            sleep = sleep,
         )
 
     fun editTitle(title: String) {
-        mutableState.update { it.copy(title = title, titleBlank = false) }
+        val limited = title.take(MAX_TITLE_LENGTH)
+        if (limited == mutableState.value.title) return
+        mutableState.update { it.copy(title = limited, titleBlank = false, titleError = null) }
         edited()
     }
 
     fun editBody(body: String) {
+        if (body == mutableState.value.body) return
         mutableState.update { it.copy(body = body) }
         edited()
     }
 
     private fun edited() {
-        saver?.edit()
-        // Keep a copy on the device shortly after typing stops, so a crash or a killed process loses nothing.
+        val saver = saver ?: return
+        saver.edit()
+        // Keep a copy on the device shortly after typing stops, and at least every few seconds while
+        // typing goes on, so a crash or a killed process loses little.
+        if (now() - lastCopyAt >= localCopyMaxWait) {
+            persistCopy()
+        }
         copyJob?.cancel()
         copyJob =
             scope.launch {
-                delay(localCopyDelay)
-                saver?.persistLocal()
+                sleep(localCopyDelay)
+                persistCopy()
             }
+    }
+
+    private fun persistCopy() {
+        lastCopyAt = now()
+        saver?.persistLocal()
     }
 
     /** The title field gained or lost focus; leaving it saves the title (readers see titles at once). */
@@ -213,13 +270,25 @@ class ChapterEditorController(
 
     fun restoreOffered() {
         val copy = mutableState.value.offered ?: return
-        mutableState.update { it.copy(title = copy.title.ifBlank { it.title }, body = copy.body, offered = null) }
+        mutableState.update {
+            it.copy(
+                title = copy.title.ifBlank { it.title }.take(MAX_TITLE_LENGTH),
+                body = copy.body,
+                offered = null,
+                offeredStale = false,
+                textVersion = it.textVersion + 1,
+            )
+        }
+        // Saved against the version the copy was made from: newer text elsewhere means a conflict.
+        saver?.restoreFrom(copy)
+        // The restored text is written as the current copy before the offered one is removed.
+        persistCopy()
         saver?.settleOfferedCopy()
         edited()
     }
 
     fun discardOffered() {
-        mutableState.update { it.copy(offered = null) }
+        mutableState.update { it.copy(offered = null, offeredStale = false) }
         saver?.settleOfferedCopy()
     }
 
@@ -263,9 +332,11 @@ class ChapterEditorController(
             it.copy(
                 title = server.title,
                 body = server.body,
+                textVersion = it.textVersion + 1,
                 chapter = server,
                 conflict = null,
                 offered = copy,
+                offeredStale = copy != null,
                 message = if (copy != null) EditorMessage.LoadedSaved else null,
             )
         }
@@ -425,6 +496,8 @@ class ChapterEditorController(
 
     companion object {
         const val LOCAL_COPY_DELAY = 750L
+        const val LOCAL_COPY_MAX_WAIT = 2_000L
+        const val MAX_TITLE_LENGTH = 255
         private const val BAD_REQUEST = 400
         private const val CONFLICT = 409
     }

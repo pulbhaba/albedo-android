@@ -212,6 +212,7 @@ class WriterScreensTest {
             onRetrySave = { events += "retry-save" },
             onRestore = { events += "restore" },
             onDiscardCopy = { events += "discard" },
+            onRetryCopies = {},
             onKeepMine = { events += "keep-mine" },
             onLoadSaved = { events += "load-saved" },
             onPublish = { events += "publish" },
@@ -282,5 +283,13 @@ class WriterScreensTest {
             )
         }
         composeRule.onNodeWithText(string(R.string.cover_too_small, 150, 220, 200)).assertIsDisplayed()
+    }
+
+    @Test
+    fun anOlderDeviceCopyWarnsBeforeRestoring() {
+        show { Editor(WriterFixtures.editorOffline.copy(offeredStale = true)) }
+        composeRule
+            .onNodeWithText(string(R.string.editor_copy_stale), substring = true)
+            .assertExists()
     }
 }

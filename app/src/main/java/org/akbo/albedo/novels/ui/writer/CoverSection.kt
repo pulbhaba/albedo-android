@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -107,10 +109,16 @@ fun CoverSection(
                 )
             CoverPhase.UPLOADING -> {
                 val percent = (state.progress * 100).roundToInt()
+                // Screen readers hear the progress in steps of 25%, not on every chunk sent.
+                val announced = stringResource(R.string.cover_uploading, percent / ANNOUNCE_STEP * ANNOUNCE_STEP)
                 Text(
                     stringResource(R.string.cover_uploading, percent),
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    modifier =
+                        Modifier.clearAndSetSemantics {
+                            contentDescription = announced
+                            liveRegion = LiveRegionMode.Polite
+                        },
                 )
                 LinearProgressIndicator(
                     progress = { state.progress },
@@ -226,3 +234,4 @@ fun CoverMessage.text(): String =
     )
 
 private const val PAYLOAD_TOO_LARGE = 413
+private const val ANNOUNCE_STEP = 25

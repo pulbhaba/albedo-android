@@ -52,11 +52,15 @@ class ChapterEditorControllerTest {
         body = body,
     )
 
-    private fun controller(): ChapterEditorController {
+    private var clock = 5L
+    private var missing = false
+    private var gone = 0
+
+    private fun controller(timers: ManualTimers? = null): ChapterEditorController {
         val scope = CoroutineScope(SupervisorJob() + dispatcher).also { scopes += it }
         return ChapterEditorController(
             scope = scope,
-            loadChapter = { ApiResult.Success(server) },
+            loadChapter = { if (missing) ApiResult.Failure(ApiFailure.Http(404, "")) else ApiResult.Success(server) },
             loadNovel = { ApiResult.Success(novel) },
             save = { request ->
                 saves += request
@@ -77,10 +81,12 @@ class ChapterEditorControllerTest {
             },
             copies = LocalCopies(store, scope, dispatcher),
             storageKey = key,
-            now = { 5L },
+            now = { clock },
             autosaveDelay = 30,
             retryDelay = { 20 },
             localCopyDelay = 10,
+            sleep = timers?.let { it::sleep } ?: { kotlinx.coroutines.delay(it) },
+            onChapterGone = { gone++ },
         )
     }
 
@@ -97,8 +103,8 @@ class ChapterEditorControllerTest {
         while (!condition()) delay(5)
     }
 
-    private suspend fun loaded(): ChapterEditorController =
-        controller().also { editor ->
+    private suspend fun loaded(timers: ManualTimers? = null): ChapterEditorController =
+        controller(timers).also { editor ->
             editor.load()
             until { editor.state.value.status == PageStatus.READY }
         }
@@ -239,17 +245,112 @@ class ChapterEditorControllerTest {
     @Test
     fun `a blank title is not saved and the previous title stays`() =
         test {
-            val editor = loaded()
+            val timers = ManualTimers()
+            val editor = loaded(timers)
             editor.titleFocus(true)
             editor.editTitle("  ")
             editor.titleFocus(false)
             assertTrue(editor.state.value.titleBlank)
-            delay(80)
+            // Fire every pending timer and let everything run: still nothing with a title is sent.
+            repeat(3) {
+                repeat(50) { kotlinx.coroutines.yield() }
+                timers.fireAll()
+            }
+            repeat(50) { kotlinx.coroutines.yield() }
             assertTrue(saves.none { it.title != null })
 
             editor.titleFocus(true)
             editor.editTitle("A new title")
             editor.titleFocus(false)
             until { saves.any { it.title == "A new title" } }
+        }
+
+    @Test
+    fun `titles stop at 255 characters`() =
+        test {
+            val editor = loaded()
+            editor.editTitle("x".repeat(300))
+            assertEquals(255, editor.state.value.title.length)
+            editor.close()
+        }
+
+    @Test
+    fun `a refused title is shown and the body is still saved`() =
+        test {
+            val editor = loaded()
+            saveAnswers += ApiResult.Failure(ApiFailure.Http(400, "Title not allowed.", "title"))
+            editor.editTitle("Bad")
+            editor.editBody("Server text, saved anyway")
+            until { editor.state.value.titleError == "Title not allowed." }
+            until { saves.any { it.title == null && it.body == "Server text, saved anyway" } }
+            until { server.body == "Server text, saved anyway" }
+            editor.close()
+        }
+
+    @Test
+    fun `an older copy is offered with a warning and restoring it leads to the conflict choice`() =
+        test {
+            store.write(key, LocalDraft("Opening", "My offline text", "t-old", 1))
+            val editor = loaded()
+            until { editor.state.value.offered != null }
+            assertTrue(editor.state.value.offeredStale)
+            saveAnswers += ApiResult.Failure(ApiFailure.Http(409, "conflict"))
+            editor.restoreOffered()
+            assertEquals("My offline text", editor.state.value.body)
+            until { editor.state.value.conflict != null }
+            assertEquals("saved against the copy's version", "t-old", saves.last().baseUpdatedAt)
+            assertEquals("Server text", server.body)
+            editor.close()
+        }
+
+    @Test
+    fun `a copy that cannot be opened is reported and kept`() =
+        test {
+            store.write(key, LocalDraft("Opening", "Kept text", "t0", 1))
+            store.unreadable += key
+            val editor = loaded()
+            until { editor.state.value.copyUnreadable }
+            assertEquals(
+                "Kept text",
+                store.aside[key]
+                    ?.values
+                    ?.single()
+                    ?.body,
+            )
+            store.asideReadable = true
+            editor.retryCopies()
+            until {
+                editor.state.value.offered
+                    ?.body == "Kept text"
+            }
+            editor.close()
+        }
+
+    @Test
+    fun `continuous typing still writes a copy every few seconds`() =
+        test {
+            val timers = ManualTimers()
+            val editor = loaded(timers)
+            clock = 10_000
+            editor.editBody("a")
+            until { store.drafts[key]?.body == "a" }
+            clock = 10_500
+            editor.editBody("ab")
+            repeat(50) { kotlinx.coroutines.yield() }
+            assertEquals("not yet: the pause timer is still waiting", "a", store.drafts[key]?.body)
+            clock = 12_100
+            editor.editBody("abc")
+            until { store.drafts[key]?.body == "abc" }
+            editor.close()
+        }
+
+    @Test
+    fun `a chapter that is gone removes its copies`() =
+        test {
+            val editor = controller()
+            missing = true
+            editor.load()
+            until { editor.state.value.status == PageStatus.ERROR }
+            assertEquals(1, gone)
         }
 }

@@ -54,6 +54,8 @@ class MyNovelsViewModel(
 class NovelDashboardViewModel(
     novelId: String,
     manuscripts: ManuscriptsRepository,
+    copies: LocalCopies? = null,
+    username: String? = null,
 ) : ViewModel() {
     private val controller =
         NovelDashboardController(
@@ -66,6 +68,9 @@ class NovelDashboardViewModel(
             publish = manuscripts::publish,
             unpublish = manuscripts::unpublish,
             deleteChapter = manuscripts::deleteChapter,
+            onChapterDeleted = { chapterId ->
+                if (copies != null && username != null) copies.clearChapter(DraftKeys.of(username, novelId, chapterId))
+            },
         )
 
     val state: StateFlow<DashboardState> = controller.state
@@ -203,6 +208,7 @@ class ChapterEditorViewModel(
         ChapterEditorController(
             scope = viewModelScope,
             loadChapter = { manuscripts.chapter(novelId, chapterId) },
+            onChapterGone = { copies.clearChapter(DraftKeys.of(username, novelId, chapterId)) },
             loadNovel = { manuscripts.novel(novelId) },
             save = { manuscripts.saveChapter(novelId, chapterId, it.body, it.title, it.baseUpdatedAt) },
             publishChapter = { manuscripts.publish(novelId, chapterId) },
@@ -230,6 +236,8 @@ class ChapterEditorViewModel(
     fun restore() = controller.restoreOffered()
 
     fun discardCopy() = controller.discardOffered()
+
+    fun retryCopies() = controller.retryCopies()
 
     fun keepMine() = controller.keepMine()
 

@@ -487,4 +487,8 @@
     <string name="editor_unpublished">Unpublished. Readers can no longer open this chapter.</string>
     <string name="editor_publish_failed">Could not publish this chapter.</string>
     <string name="editor_unpublish_failed">Could not unpublish this chapter.</string>
+    <string name="editor_copy_stale">The chapter was saved somewhere else after this copy was made. If you restore it, the next save asks which version to keep; nothing is overwritten without your choice.</string>
+    <string name="editor_copy_unreadable_title">Could not open a saved copy</string>
+    <string name="editor_copy_unreadable_body">A copy of unsaved text on this device could not be opened right now. It is kept, and the editor tries again next time.</string>
+    <string name="editor_title_refused">This title was not accepted. The chapter text is still saved.</string>
 </resources>

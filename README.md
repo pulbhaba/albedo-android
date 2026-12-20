@@ -222,19 +222,30 @@ and the service answers `404` for another writer's novel.
   body autosaves 2 seconds after typing stops (`PUT` with the whole body and
   `baseUpdatedAt` from the last load or save); at most one save is in flight
   and later edits are merged into the next one. The title is sent with the
-  next save when the title field loses focus (readers see titles at once); a
-  blank title is not saved. The status line shows Saving…, Saved hh:mm,
+  next save when the title field loses focus (readers see titles at once),
+  through the same queue rather than a separate `PATCH`, so a rename never
+  makes the next body save stale; a blank title is not saved, titles stop at
+  255 characters, and a refused title shows its message while the body is
+  still saved. The fields keep their own text (`TextFieldState`), so typing
+  and IME composition never wait on the view model. The status line shows Saving…, Saved hh:mm,
   Offline – retrying (2 s doubling to 30 s), Conflict or Not saved, with the
   word count. A `409` shows both versions: "Keep my text" saves again without
   `baseUpdatedAt`, "Load the saved version" keeps the writer's text as a copy
   to restore. Publish / Publish changes save first, then ask; Unpublish asks.
   Leaving with unsaved text saves first and asks only if that fails.
 - **Local copies:** unsaved text is written to the device shortly after typing
-  stops, after every failed save, when the app goes to the background and when
+  stops and at least every 2 seconds while it goes on, after every failed save, when the app goes to the background and when
   the editor closes; it is cleared once the server has everything. Copies are
   AES-GCM encrypted with a Keystore key in `noBackupFilesDir/drafts`, one file
   per account, novel and chapter (hashed names). After a restart the editor
   offers a copy that differs from the server ("Restore it" / "Discard copy").
+  A copy made before the chapter was saved elsewhere carries a warning, and
+  restoring it is saved against the version it came from, so the service
+  answers `409` and the writer chooses; newer text is never overwritten
+  silently. A copy the Keystore cannot open now is never deleted: it is set
+  aside, reported, and tried again. Copies go only when the writer discards
+  them, the server has the text, or the chapter or novel is deleted (or no
+  longer found).
 - **Covers:** in the novel settings, the Android photo picker chooses an image;
   JPEG, PNG or WebP, at most 2 MB, each side 200–4000 pixels are checked
   first, then `PUT /manuscripts/{id}/cover` sends the raw bytes with the image

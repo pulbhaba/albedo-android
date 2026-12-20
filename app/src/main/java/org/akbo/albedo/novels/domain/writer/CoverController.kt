@@ -143,6 +143,14 @@ class CoverController(
         job.cancel()
         uploadJob = null
         mutableState.update { it.copy(phase = CoverPhase.IDLE, progress = 0f, message = CoverMessage.Cancelled) }
+        // The whole image may have reached the service before the cancel: show what it has now.
+        scope.launch {
+            val novel = reloadNovel()
+            if (novel is ApiResult.Success) {
+                onNovel(novel.value)
+                refreshPreview(novel.value)
+            }
+        }
     }
 
     /** "Remove uploaded cover", after the writer confirmed. */

@@ -248,6 +248,7 @@ class ScreenshotCapture {
             onRetrySave = {},
             onRestore = {},
             onDiscardCopy = {},
+            onRetryCopies = {},
             onKeepMine = {},
             onLoadSaved = {},
             onPublish = {},

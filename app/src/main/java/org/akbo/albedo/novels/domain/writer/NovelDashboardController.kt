@@ -105,6 +105,8 @@ class NovelDashboardController(
     private val publish: suspend (String, String) -> ApiResult<ManuscriptChapterDto>,
     private val unpublish: suspend (String, String) -> ApiResult<ManuscriptChapterDto>,
     private val deleteChapter: suspend (String, String) -> ApiResult<Unit>,
+    /** A chapter delete was confirmed: its unsaved copies on the device can go. */
+    private val onChapterDeleted: (String) -> Unit = {},
 ) {
     private val mutableState = MutableStateFlow(DashboardState())
     val state: StateFlow<DashboardState> = mutableState.asStateFlow()
@@ -325,6 +327,7 @@ class NovelDashboardController(
                 }
             when (result) {
                 is ApiResult.Success -> {
+                    if (action == ChapterAction.DELETE) onChapterDeleted(chapterId)
                     mutableState.update { current ->
                         val updated = result.value
                         val chapters =

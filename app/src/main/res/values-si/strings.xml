@@ -487,4 +487,8 @@
     <string name="editor_unpublished">පළ කිරීම ඉවත් කළා. පාඨකයන්ට තවදුරටත් මෙම පරිච්ඡේදය විවෘත කළ නොහැක.</string>
     <string name="editor_publish_failed">මෙම පරිච්ඡේදය පළ කළ නොහැකි විය.</string>
     <string name="editor_unpublish_failed">මෙම පරිච්ඡේදයේ පළ කිරීම ඉවත් කළ නොහැකි විය.</string>
+    <string name="editor_copy_stale">මෙම පිටපත සෑදූ පසු පරිච්ඡේදය වෙනත් තැනක සුරැකී ඇත. ඔබ එය ප්‍රතිසාධනය කළහොත්, ඊළඟ සුරැකීමේදී තබා ගත යුතු අනුවාදය අසයි; ඔබගේ තේරීමකින් තොරව කිසිවක් උඩින් ලියැවෙන්නේ නැත.</string>
+    <string name="editor_copy_unreadable_title">සුරැකි පිටපතක් විවෘත කළ නොහැකි විය</string>
+    <string name="editor_copy_unreadable_body">මෙම උපාංගයේ ඇති නොසුරැකි පාඨයක පිටපතක් දැන් විවෘත කළ නොහැකි විය. එය තබා ගන්නා අතර, සංස්කාරකය ඊළඟ වතාවේ නැවත උත්සාහ කරයි.</string>
+    <string name="editor_title_refused">මෙම මාතෘකාව පිළිගත්තේ නැත. පරිච්ඡේදයේ පාඨය තවමත් සුරැකේ.</string>
 </resources>

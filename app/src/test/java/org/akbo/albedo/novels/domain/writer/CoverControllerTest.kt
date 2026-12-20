@@ -113,8 +113,10 @@ class CoverControllerTest {
         controller.cancel()
         assertEquals(CoverPhase.IDLE, state.phase)
         assertEquals(CoverMessage.Cancelled, state.message)
+        // The screen shows what the service has after the cancel, not the late upload answer.
+        assertEquals(listOf(draft), novels)
         uploadAnswers.single().complete(ApiResult.Success(draft.copy(coverImageUrl = "/covers/n1/x.png")))
-        assertTrue(novels.isEmpty())
+        assertEquals(listOf(draft), novels)
     }
 
     @Test

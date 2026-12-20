@@ -78,7 +78,15 @@ fun WriterArea(
             composable<NewManuscriptRoute> { NovelForm(container, navController, novelId = null) }
             composable<ManuscriptRoute> { entry ->
                 val novelId = entry.toRoute<ManuscriptRoute>().novelId
-                val viewModel = viewModel { NovelDashboardViewModel(novelId, container.manuscripts()) }
+                val viewModel =
+                    viewModel {
+                        NovelDashboardViewModel(
+                            novelId,
+                            container.manuscripts(),
+                            container.draftCopies,
+                            container.username(),
+                        )
+                    }
                 val state by viewModel.state.collectAsStateWithLifecycle()
                 val cover by viewModel.cover.collectAsStateWithLifecycle()
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
@@ -135,6 +143,7 @@ fun WriterArea(
                     onRetrySave = viewModel::retrySave,
                     onRestore = viewModel::restore,
                     onDiscardCopy = viewModel::discardCopy,
+                    onRetryCopies = viewModel::retryCopies,
                     onKeepMine = viewModel::keepMine,
                     onLoadSaved = viewModel::loadSaved,
                     onPublish = viewModel::publish,
@@ -185,7 +194,12 @@ private fun NovelForm(
                 navController.navigate(ManuscriptRoute(done.novelId)) {
                     popUpTo<NewManuscriptRoute> { inclusive = true }
                 }
-            NovelFormDone.Deleted -> navController.popBackStack<MyNovelsRoute>(inclusive = false)
+            NovelFormDone.Deleted -> {
+                // The novel is gone: so are its unsaved chapter copies on this device.
+                val username = container.username()
+                if (novelId != null && username != null) container.draftCopies.clearNovel(username, novelId)
+                navController.popBackStack<MyNovelsRoute>(inclusive = false)
+            }
             NovelFormDone.Saved -> {
                 viewModel.doneHandled()
                 snackbar.showSnackbar(savedText, withDismissAction = true)

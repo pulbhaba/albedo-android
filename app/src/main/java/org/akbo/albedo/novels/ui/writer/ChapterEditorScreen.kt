@@ -13,6 +13,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -30,7 +35,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
@@ -39,11 +47,16 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withContext
 import org.akbo.albedo.novels.R
 import org.akbo.albedo.novels.domain.writer.ChapterState
 import org.akbo.albedo.novels.domain.writer.Chapters
@@ -60,6 +73,7 @@ import org.akbo.albedo.novels.ui.components.ErrorState
 import org.akbo.albedo.novels.ui.components.LoadingState
 import org.akbo.albedo.novels.ui.components.Notice
 import org.akbo.albedo.novels.ui.components.NoticeTone
+import org.akbo.albedo.novels.ui.theme.Amber1
 import java.text.DateFormat
 import java.util.Date
 
@@ -76,6 +90,7 @@ object EditorTags {
     const val LOAD_SAVED = "editor-load-saved"
     const val LEAVE_ANYWAY = "editor-leave-anyway"
     const val RETRY = "editor-retry"
+    const val COPY = "editor-copy"
 }
 
 /**
@@ -95,6 +110,7 @@ fun ChapterEditorScreen(
     onRetrySave: () -> Unit,
     onRestore: () -> Unit,
     onDiscardCopy: () -> Unit,
+    onRetryCopies: () -> Unit,
     onKeepMine: () -> Unit,
     onLoadSaved: () -> Unit,
     onPublish: () -> Unit,
@@ -148,6 +164,7 @@ fun ChapterEditorScreen(
                     onRetrySave = onRetrySave,
                     onRestore = onRestore,
                     onDiscardCopy = onDiscardCopy,
+                    onRetryCopies = onRetryCopies,
                     onPublish = onPublish,
                     onUnpublish = onUnpublish,
                 )
@@ -183,14 +200,34 @@ private fun EditorContent(
     onRetrySave: () -> Unit,
     onRestore: () -> Unit,
     onDiscardCopy: () -> Unit,
+    onRetryCopies: () -> Unit,
     onPublish: () -> Unit,
     onUnpublish: () -> Unit,
 ) {
+    // The fields own their text, so typing and IME composition (Sinhala and other complex scripts)
+    // never wait for a round trip through the view model; changes are reported to it as they happen.
+    val titleState = rememberTextFieldState(state.title)
+    val bodyState = rememberTextFieldState(state.body)
+    LaunchedEffect(state.textVersion) {
+        // The text was replaced from outside the fields (load, restore, the saved version).
+        if (titleState.text.toString() != state.title) titleState.setTextAndPlaceCursorAtEnd(state.title)
+        if (bodyState.text.toString() != state.body) bodyState.setTextAndPlaceCursorAtEnd(state.body)
+    }
+    LaunchedEffect(titleState) { snapshotFlow { titleState.text.toString() }.collect { onTitle(it) } }
+    LaunchedEffect(bodyState) { snapshotFlow { bodyState.text.toString() }.collect { onBody(it) } }
+    val words by produceState(Words.count(state.body), bodyState) {
+        snapshotFlow { bodyState.text }.collectLatest { text ->
+            // Counted after typing pauses, off the main thread.
+            delay(WORD_COUNT_DELAY)
+            val snapshot = text.toString()
+            value = withContext(Dispatchers.Default) { Words.count(snapshot) }
+        }
+    }
     Column(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        StatusLine(state, onRetrySave)
+        StatusLine(state, words, onRetrySave)
         val chapterState = state.chapterState
         if (chapterState != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -210,10 +247,12 @@ private fun EditorContent(
         }
         state.novel?.takeIf { it.isTakenDown }?.let { TakedownNotice(it) }
         state.offered?.let { copy ->
+            val body = stringResource(R.string.editor_copy_body, clock(copy.storedAt))
             Notice(
                 title = stringResource(R.string.editor_copy_title),
-                text = stringResource(R.string.editor_copy_body, clock(copy.storedAt)),
+                text = if (state.offeredStale) body + "\n\n" + stringResource(R.string.editor_copy_stale) else body,
                 tone = NoticeTone.WARNING,
+                modifier = Modifier.testTag(EditorTags.COPY),
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = onRestore, modifier = Modifier.testTag(EditorTags.RESTORE)) {
@@ -225,28 +264,46 @@ private fun EditorContent(
                 }
             }
         }
+        if (state.copyUnreadable && state.offered == null) {
+            Notice(
+                title = stringResource(R.string.editor_copy_unreadable_title),
+                text = stringResource(R.string.editor_copy_unreadable_body),
+                tone = NoticeTone.WARNING,
+            ) {
+                TextButton(onClick = onRetryCopies) { Text(stringResource(R.string.action_try_again)) }
+            }
+        }
+        val titleError =
+            when {
+                state.titleError != null -> state.titleError.ifBlank { stringResource(R.string.editor_title_refused) }
+                state.titleBlank -> stringResource(R.string.editor_title_blank)
+                else -> null
+            }
         OutlinedTextField(
-            value = state.title,
-            onValueChange = onTitle,
+            state = titleState,
             label = { Text(stringResource(R.string.editor_title_label)) },
-            singleLine = true,
-            isError = state.titleBlank,
+            lineLimits = TextFieldLineLimits.SingleLine,
+            inputTransformation = InputTransformation.maxLength(MAX_TITLE),
+            isError = titleError != null,
             supportingText = {
-                Text(stringResource(if (state.titleBlank) R.string.editor_title_blank else R.string.editor_title_hint))
+                Text(
+                    titleError ?: stringResource(R.string.editor_title_hint) + " " +
+                        stringResource(R.string.novel_form_count, titleState.text.length, MAX_TITLE),
+                )
             },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .testTag(EditorTags.TITLE)
+                    .then(if (titleError != null) Modifier.semantics { error(titleError) } else Modifier)
                     .onFocusChanged { onTitleFocus(it.isFocused) },
         )
         OutlinedTextField(
-            value = state.body,
-            onValueChange = onBody,
+            state = bodyState,
             label = { Text(stringResource(R.string.editor_body_label)) },
             placeholder = { Text(stringResource(R.string.editor_body_placeholder)) },
-            minLines = 12,
+            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 12),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.fillMaxWidth().heightIn(min = 240.dp).testTag(EditorTags.BODY),
         )
@@ -254,14 +311,17 @@ private fun EditorContent(
     }
 }
 
+private const val MAX_TITLE = 255
+private const val WORD_COUNT_DELAY = 300L
+
 /** Saving…, Saved hh:mm, Offline – retrying, Conflict, Not saved; and the word count. */
 @Composable
 private fun StatusLine(
     state: EditorState,
+    words: Int,
     onRetrySave: () -> Unit,
 ) {
     val save = state.save
-    val words = Words.count(state.body)
     val label = saveLabel(save)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         if (save.status == SaveStatus.SAVING) {
@@ -273,7 +333,8 @@ private fun StatusLine(
             color =
                 when (save.status) {
                     SaveStatus.ERROR, SaveStatus.CONFLICT -> MaterialTheme.colorScheme.error
-                    SaveStatus.OFFLINE -> MaterialTheme.colorScheme.tertiary
+                    // A warning colour: green would read as "saved".
+                    SaveStatus.OFFLINE -> Amber1
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 },
             modifier =
@@ -291,8 +352,7 @@ private fun StatusLine(
     if (save.status == SaveStatus.ERROR || save.status == SaveStatus.OFFLINE) {
         val detail = save.error?.writerMessage()
         Notice(
-            text =
-                listOfNotNull(detail, stringResource(R.string.editor_kept_on_device)).joinToString(" "),
+            text = listOfNotNull(detail, stringResource(R.string.editor_kept_on_device)).joinToString(" "),
             tone = if (save.status == SaveStatus.ERROR) NoticeTone.ERROR else NoticeTone.WARNING,
         ) {
             TextButton(onClick = onRetrySave, modifier = Modifier.testTag(EditorTags.RETRY)) {
