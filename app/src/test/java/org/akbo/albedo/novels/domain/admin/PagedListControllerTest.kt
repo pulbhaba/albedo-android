@@ -124,4 +124,35 @@ class PagedListControllerTest {
         controller.replace("b")
         assertEquals(listOf("a", "b"), state.items)
     }
+
+    @Test
+    fun `coming back keeps a loaded list with its pages and reloads only after a failed first load`() {
+        controller.load()
+        answer("a", total = 3)
+        controller.loadMore()
+        answer("b", total = 3)
+        controller.resume()
+        assertEquals(2, fetches.size)
+        assertEquals(listOf("a", "b"), state.items)
+        assertEquals(2, state.pages)
+
+        controller.setFilters("x")
+        fetches.last().third.complete(ApiResult.Failure(ApiFailure.Network))
+        assertEquals(ListStatus.ERROR, state.status)
+        controller.resume()
+        assertEquals(4, fetches.size)
+        controller.resume()
+        assertEquals(4, fetches.size)
+    }
+
+    @Test
+    fun `a changed item is updated in place without a reload`() {
+        val keyed =
+            PagedListController<Pair<String, Int>, String>(scope, "", keyOf = { it.first }) { _, _ ->
+                ApiResult.Success(Paged(listOf("a" to 1, "b" to 1), 2))
+            }
+        keyed.load()
+        keyed.replace("b" to 2)
+        assertEquals(listOf("a" to 1, "b" to 2), keyed.state.value.items)
+    }
 }

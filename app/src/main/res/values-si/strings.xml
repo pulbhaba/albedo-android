@@ -492,6 +492,9 @@
     <string name="editor_copy_unreadable_body">මෙම උපාංගයේ ඇති නොසුරැකි පාඨයක පිටපතක් දැන් විවෘත කළ නොහැකි විය. එය තබා ගන්නා අතර, සංස්කාරකය ඊළඟ වතාවේ නැවත උත්සාහ කරයි.</string>
     <string name="editor_title_refused">මෙම මාතෘකාව පිළිගත්තේ නැත. පරිච්ඡේදයේ පාඨය තවමත් සුරැකේ.</string>
     <!-- Admin -->
+    <string name="admin_last_admin_role">අවසන් සක්‍රිය පරිපාලකට පරිපාලක භූමිකාව අහිමි කළ නොහැක. පළමුව වෙනත් ගිණුමකට එම භූමිකාව දෙන්න.</string>
+    <string name="admin_last_admin_disable">අවසන් සක්‍රිය පරිපාලක අක්‍රිය කළ නොහැක. පළමුව වෙනත් ගිණුමකට පරිපාලක භූමිකාව දෙන්න.</string>
+    <string name="admin_request_not_pending">එයට දැනටමත් පිළිතුරු දී ඇත. ලැයිස්තුව නැවත පූරණය කළා.</string>
     <string name="admin_users_title">පරිශීලකයින්</string>
     <string name="admin_users_intro">ගිණුම් සොයා, ඒවායේ භූමිකා බලා, භූමිකා වෙනස් කිරීමට හෝ අක්‍රිය කිරීමට ගිණුමක් විවෘත කරන්න.</string>
     <string name="admin_users_search">පරිශීලක නාමය, නම හෝ ඊමේල් අනුව සොයන්න</string>

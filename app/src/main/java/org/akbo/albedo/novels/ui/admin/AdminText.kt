@@ -20,6 +20,9 @@ import androidx.compose.ui.unit.dp
 import org.akbo.albedo.novels.R
 import org.akbo.albedo.novels.domain.admin.AdminError
 import org.akbo.albedo.novels.domain.admin.AdminRole
+import org.akbo.albedo.novels.domain.admin.AdminRules
+import org.akbo.albedo.novels.domain.admin.UserChange
+import org.akbo.albedo.novels.domain.admin.UserChangeError
 import org.akbo.albedo.novels.domain.novels.ContentError
 import org.akbo.albedo.novels.ui.novels.message
 import org.akbo.albedo.novels.ui.theme.Amber1
@@ -63,7 +66,11 @@ fun ContentError.adminMessage(): String =
         else -> message()
     }
 
-/** A refused change: the service's own explanation (for example the last-admin `409`) when it sent one. */
+/**
+ * A refused change in the app's language. The expected refusals (`400`, `409`) read as [fallback],
+ * which the caller words for the action; the service's own message, which is English, is shown only
+ * for unexpected statuses that have no translation.
+ */
 @Composable
 fun AdminError.message(fallback: String): String =
     when (this) {
@@ -71,8 +78,21 @@ fun AdminError.message(fallback: String): String =
         AdminError.Forbidden -> stringResource(R.string.admin_error_forbidden)
         AdminError.Unreachable -> stringResource(R.string.error_content_unreachable)
         AdminError.Malformed -> stringResource(R.string.error_unexpected_response)
-        is AdminError.Refused -> message.ifEmpty { fallback }
+        is AdminError.Refused ->
+            if (status == BAD_REQUEST || status == CONFLICT) fallback else message.ifEmpty { fallback }
     }
+
+/** A refused role or enabled change; the last-admin `409` has its own translated sentence. */
+@Composable
+fun UserChangeError.text(): String =
+    when {
+        AdminRules.isLastAdmin(error) && change is UserChange.Role -> stringResource(R.string.admin_last_admin_role)
+        AdminRules.isLastAdmin(error) -> stringResource(R.string.admin_last_admin_disable)
+        else -> error.message(stringResource(R.string.admin_change_failed))
+    }
+
+private const val BAD_REQUEST = 400
+private const val CONFLICT = 409
 
 /**
  * A date and time such as "Dec 20, 2026, 10:15 AM" in the device language. Auth times have no zone

@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import org.akbo.albedo.novels.R
 import org.akbo.albedo.novels.data.account.RoleRequestStatus
 import org.akbo.albedo.novels.data.admin.WriterRequestDto
+import org.akbo.albedo.novels.domain.admin.AdminError
 import org.akbo.albedo.novels.domain.admin.AdminRules
 import org.akbo.albedo.novels.domain.admin.RequestFilter
 import org.akbo.albedo.novels.domain.admin.RequestMessage
@@ -196,9 +197,19 @@ private fun requestMessageText(message: RequestMessage): String =
                 stringResource(R.string.admin_request_rejected_done, message.username)
             }
         is RequestMessage.Failed ->
-            message.error.message(stringResource(R.string.admin_request_failed)).let { reason ->
-                stringResource(R.string.admin_request_failed_for, message.username) + " " + reason
-            }
+            message.error
+                .message(
+                    stringResource(
+                        // A 400 means it was answered meanwhile (the list reloads).
+                        if ((message.error as? AdminError.Refused)?.status == 400) {
+                            R.string.admin_request_not_pending
+                        } else {
+                            R.string.admin_request_failed
+                        },
+                    ),
+                ).let { reason ->
+                    stringResource(R.string.admin_request_failed_for, message.username) + " " + reason
+                }
     }
 
 @Composable

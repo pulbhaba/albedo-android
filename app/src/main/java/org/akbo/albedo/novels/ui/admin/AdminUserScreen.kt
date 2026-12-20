@@ -42,7 +42,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.akbo.albedo.novels.R
 import org.akbo.albedo.novels.data.admin.AdminUserDto
-import org.akbo.albedo.novels.domain.admin.AdminError
 import org.akbo.albedo.novels.domain.admin.AdminRole
 import org.akbo.albedo.novels.domain.admin.UserChange
 import org.akbo.albedo.novels.domain.admin.UserDetailState
@@ -187,7 +186,7 @@ private fun UserDetail(
                     checked = state.hasRole(role),
                     saving = (state.saving as? UserChange.Role)?.role == role,
                     enabled = state.saving == null && state.confirming == null,
-                    error = state.changeError?.takeIf { (it.change as? UserChange.Role)?.role == role }?.error,
+                    error = state.changeError?.takeIf { (it.change as? UserChange.Role)?.role == role }?.text(),
                     onToggle = { onChange(change) },
                     testTag = AdminUserTags.role(role),
                 )
@@ -208,7 +207,7 @@ private fun UserDetail(
                 checked = user.enabled,
                 saving = state.saving is UserChange.Enabled,
                 enabled = state.saving == null && state.confirming == null,
-                error = state.changeError?.takeIf { it.change is UserChange.Enabled }?.error,
+                error = state.changeError?.takeIf { it.change is UserChange.Enabled }?.text(),
                 onToggle = { onChange(UserChange.Enabled(!user.enabled)) },
                 testTag = AdminUserTags.ENABLED,
             )
@@ -270,7 +269,7 @@ private fun ChangeSwitch(
     checked: Boolean,
     saving: Boolean,
     enabled: Boolean,
-    error: AdminError?,
+    error: String?,
     onToggle: () -> Unit,
     testTag: String,
 ) {
@@ -305,7 +304,7 @@ private fun ChangeSwitch(
         }
         error?.let {
             Text(
-                it.message(stringResource(R.string.admin_change_failed)),
+                it,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
                 modifier =
