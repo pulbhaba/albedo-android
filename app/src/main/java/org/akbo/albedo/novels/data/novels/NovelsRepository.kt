@@ -49,6 +49,10 @@ class NovelsRepository(
     suspend fun chapters(novelId: String): ApiResult<List<PublishedChapterDto>> =
         apiCall { StrictBodies.page(bodyOf(api.chapters(novelId)), PublishedChapterDto.serializer(), json).items }
 
+    /** The reader's library, newest first as the service orders it; read strictly like every list. */
+    suspend fun library(session: SessionScope? = null): ApiResult<List<LibraryItemDto>> =
+        apiCall { StrictBodies.page(bodyOf(api.library(session)), LibraryItemDto.serializer(), json).items }
+
     suspend fun chapter(
         novelId: String,
         chapterId: String,
@@ -84,13 +88,18 @@ class NovelsRepository(
             Unit
         }
 
-    /** Adds the novel to the library or removes it; both are idempotent. */
+    /**
+     * Adds the novel to the library or removes it; both are idempotent. [session] ties the request
+     * to the session that asked for it (see [SessionScope]).
+     */
     suspend fun setInLibrary(
         novelId: String,
         inLibrary: Boolean,
+        session: SessionScope? = null,
     ): ApiResult<Unit> =
         apiCall {
-            val response = if (inLibrary) api.addToLibrary(novelId) else api.removeFromLibrary(novelId)
+            val response =
+                if (inLibrary) api.addToLibrary(novelId, session) else api.removeFromLibrary(novelId, session)
             response.successOrThrow().body()?.close()
             Unit
         }

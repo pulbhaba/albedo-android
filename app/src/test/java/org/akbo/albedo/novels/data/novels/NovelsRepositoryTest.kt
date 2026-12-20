@@ -267,6 +267,53 @@ class NovelsRepositoryTest {
         }
 
     @Test
+    fun `library items read with and without progress`() =
+        runBlocking {
+            respond(
+                200,
+                """
+                {"items":[
+                  {"novel":$novelJson,"favoritedAt":"2026-12-01T09:00:00Z",
+                   "progress":{"novelId":"n1","chapterId":"c2","chapterNumber":2,"position":0.5,"updatedAt":"2026-12-10T08:00:00Z"},
+                   "latestChapter":{"chapterId":"c3","number":3,"title":"The Ferry","publishedAt":"2026-12-18T10:00:00Z"},
+                   "unreadChapterCount":1},
+                  {"novel":{"id":7,"title":"Quiet Harbour","publishedChapterCount":0},"progress":null,
+                   "latestChapter":null,"unreadChapterCount":0}
+                ]}
+                """.trimIndent(),
+            )
+
+            val items = success(repository.library())
+
+            assertEquals("GET /library", server.takeRequest().let { "${it.method} ${it.url.encodedPath}" })
+            val reading = items[0]
+            assertEquals("n1", reading.novel.id)
+            assertEquals("c2", reading.progress!!.chapterId)
+            assertEquals(2, reading.progress!!.chapterNumber)
+            assertEquals(LatestChapterDto("c3", 3, "The Ferry", "2026-12-18T10:00:00Z"), reading.latestChapter)
+            assertEquals(1, reading.unreadChapterCount)
+            val unstarted = items[1]
+            assertEquals("7", unstarted.novel.id)
+            assertNull(unstarted.progress)
+            assertNull(unstarted.latestChapter)
+        }
+
+    @Test
+    fun `an empty library is only a 204 or an explicit empty list`() =
+        runBlocking {
+            respond(204)
+            respond(200, """{"items":[]}""")
+            respond(200, "")
+            respond(200, "null")
+            respond(200, """{"novels":[]}""")
+            respond(200, """{"items":[{"progress":null}]}""")
+
+            assertEquals(emptyList<LibraryItemDto>(), success(repository.library()))
+            assertEquals(emptyList<LibraryItemDto>(), success(repository.library()))
+            repeat(4) { assertEquals(ApiResult.Failure(ApiFailure.Malformed), repository.library()) }
+        }
+
+    @Test
     fun `an unreachable service is a network failure`() =
         runBlocking {
             server.close()

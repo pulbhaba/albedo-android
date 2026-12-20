@@ -141,3 +141,29 @@ data class SaveProgressRequest(
     val chapterId: String,
     val position: Double?,
 )
+
+/** The last published chapter of a novel in the library; its [number] is the published chapter count. */
+@Serializable
+data class LatestChapterDto(
+    @Serializable(with = FlexibleIdSerializer::class)
+    val chapterId: String,
+    val number: Int,
+    val title: String = "",
+    val publishedAt: String? = null,
+)
+
+/**
+ * A novel in the reader's library (`GET /library`). The UI says "Library"; the service calls the
+ * relation a favorite. Taken-down or unpublished novels are left out by the service.
+ */
+@Serializable
+data class LibraryItemDto(
+    val novel: NovelDto,
+    val favoritedAt: String? = null,
+    /** The reader's place, or null before they start. */
+    val progress: ReadingProgressDto? = null,
+    /** Null while the novel has no published chapter. */
+    val latestChapter: LatestChapterDto? = null,
+    /** Published chapters after the progress chapter, or all of them without progress. */
+    val unreadChapterCount: Int = 0,
+)
