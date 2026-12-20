@@ -46,13 +46,37 @@ fun NovelCover(
     modifier: Modifier = Modifier,
     large: Boolean = false,
     described: Boolean = false,
+) = NovelCover(
+    id = novel.id,
+    title = novel.title,
+    coverImageUrl = novel.coverImageUrl,
+    coverUrl = novel.coverUrl,
+    modifier = modifier,
+    large = large,
+    described = described,
+)
+
+/**
+ * A cover from its parts. [image] replaces the URL-based image (for example an author's cover
+ * fetched with their token); without it the uploaded cover, else the external URL, is loaded.
+ */
+@Composable
+fun NovelCover(
+    id: String,
+    title: String,
+    coverImageUrl: String?,
+    coverUrl: String?,
+    modifier: Modifier = Modifier,
+    large: Boolean = false,
+    described: Boolean = false,
+    image: Any? = null,
 ) {
     val baseUrl = LocalNovelsBaseUrl.current
     val art =
-        remember(novel.id, novel.title, novel.coverImageUrl, novel.coverUrl, baseUrl) {
-            Covers.art(novel.id, novel.title, novel.coverImageUrl, novel.coverUrl, baseUrl)
+        remember(id, title, coverImageUrl, coverUrl, baseUrl) {
+            Covers.art(id, title, coverImageUrl, coverUrl, baseUrl)
         }
-    val description = if (described) stringResource(R.string.cover_description, novel.title) else null
+    val description = if (described) stringResource(R.string.cover_description, title) else null
     Box(
         modifier =
             modifier
@@ -70,9 +94,9 @@ fun NovelCover(
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(8.dp),
         )
-        art.imageUrl?.let { url ->
+        (image ?: art.imageUrl)?.let { model ->
             AsyncImage(
-                model = url,
+                model = model,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

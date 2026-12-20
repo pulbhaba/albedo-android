@@ -9,14 +9,17 @@ import org.akbo.albedo.novels.config.AppConfig
 import org.akbo.albedo.novels.data.account.AccountApi
 import org.akbo.albedo.novels.data.account.PublicAccountApi
 import org.akbo.albedo.novels.data.api.ApiClients
+import org.akbo.albedo.novels.data.api.ManuscriptsApi
 import org.akbo.albedo.novels.data.api.NovelsApi
 import org.akbo.albedo.novels.data.auth.AuthService
 import org.akbo.albedo.novels.data.auth.BearerTokenInterceptor
 import org.akbo.albedo.novels.data.auth.OAuthConfig
 import org.akbo.albedo.novels.data.auth.SessionManager
+import org.akbo.albedo.novels.data.auth.SessionScope
 import org.akbo.albedo.novels.data.auth.SignInCoordinator
 import org.akbo.albedo.novels.data.auth.TokenRefreshAuthenticator
 import org.akbo.albedo.novels.data.novels.GenreCache
+import org.akbo.albedo.novels.data.novels.ManuscriptsRepository
 import org.akbo.albedo.novels.data.novels.NovelsRepository
 import org.akbo.albedo.novels.data.novels.ProgressSync
 import org.akbo.albedo.novels.platform.KeystorePendingAuthorizationStore
@@ -95,6 +98,18 @@ class AppContainer(
 
     val genres: GenreCache by lazy { GenreCache(novels::genres) }
 
+    private val manuscriptsApi: ManuscriptsApi by lazy {
+        ApiClients.retrofit(config.novelsBaseUrl, authenticatedClient).create(ManuscriptsApi::class.java)
+    }
+
+    /**
+     * The writer's calls for the current session: every request carries its generation, so one still
+     * on its way after a sign-out is never sent with the next account's token. Without a session,
+     * a generation no token has makes every request fail.
+     */
+    fun manuscripts(): ManuscriptsRepository =
+        ManuscriptsRepository(manuscriptsApi, SessionScope(session.currentGeneration() ?: NO_SESSION))
+
     /**
      * Reading progress saves; they finish even when the reader closes or the app goes to the
      * background, and failed ones are sent again on the next trigger.
@@ -104,4 +119,8 @@ class AppContainer(
     }
 
     val readerSettings: ReaderSettingsStore by lazy { ReaderSettingsStore(appContext) }
+
+    private companion object {
+        const val NO_SESSION = -1L
+    }
 }

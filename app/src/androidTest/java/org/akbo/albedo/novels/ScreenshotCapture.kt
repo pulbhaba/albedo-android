@@ -22,6 +22,9 @@ import org.akbo.albedo.novels.domain.ResetOutcome
 import org.akbo.albedo.novels.domain.asForm
 import org.akbo.albedo.novels.domain.novels.LibraryState
 import org.akbo.albedo.novels.domain.novels.RemovedNovel
+import org.akbo.albedo.novels.domain.writer.DashboardState
+import org.akbo.albedo.novels.domain.writer.MyNovelsState
+import org.akbo.albedo.novels.domain.writer.NovelFormState
 import org.akbo.albedo.novels.ui.account.AccountScreen
 import org.akbo.albedo.novels.ui.library.LibraryScreen
 import org.akbo.albedo.novels.ui.novels.CatalogScreen
@@ -44,6 +47,9 @@ import org.akbo.albedo.novels.ui.signedout.SignedOutNotice
 import org.akbo.albedo.novels.ui.signedout.SignedOutScreen
 import org.akbo.albedo.novels.ui.theme.AlbedoTheme
 import org.akbo.albedo.novels.ui.writer.BecomeWriterScreen
+import org.akbo.albedo.novels.ui.writer.MyNovelsScreen
+import org.akbo.albedo.novels.ui.writer.NovelDashboardScreen
+import org.akbo.albedo.novels.ui.writer.NovelFormScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -158,11 +164,77 @@ class ScreenshotCapture {
             }
         }
 
+    @Composable
+    private fun WriterShell(content: @Composable () -> Unit) =
+        SignedInShell(roles = Fixtures.editor, startArea = AppArea.MY_NOVELS) { _, _ -> content() }
+
+    @Composable
+    private fun MyNovels(state: MyNovelsState) =
+        MyNovelsScreen(
+            state = state,
+            onRetry = {},
+            onRefresh = {},
+            onLoadMore = {},
+            onDismissRefreshError = {},
+            onNewNovel = {},
+            onOpenNovel = {},
+        )
+
+    @Composable
+    private fun Dashboard(state: DashboardState) =
+        NovelDashboardScreen(
+            state = state,
+            onBack = {},
+            onRetry = {},
+            onRefresh = {},
+            onSettings = {},
+            onNewChapter = {},
+            onMove = { _, _ -> },
+            onAction = { _, _ -> },
+            onMessageShown = {},
+            onDismissRefreshError = {},
+        )
+
+    @Composable
+    private fun Form(state: NovelFormState) =
+        NovelFormScreen(
+            state = state,
+            onBack = {},
+            onRetry = {},
+            onRetryGenres = {},
+            onEdit = {},
+            onSubmit = {},
+            onTagInput = {},
+            onCommitTags = {},
+            confirmsDelete = { false },
+            onDelete = {},
+            onDismissDeleteError = {},
+        )
+
     @Test
-    fun editorHome() =
-        capture("editor-home") {
-            SignedInShell(roles = Fixtures.editor) { area, _ -> PlaceholderScreen(area) }
+    fun editorHome() = capture("editor-home") { WriterShell { MyNovels(WriterFixtures.myNovels) } }
+
+    @Test
+    fun myNovelsEmpty() = capture("my-novels-empty") { WriterShell { MyNovels(WriterFixtures.myNovelsEmpty) } }
+
+    @Test
+    fun novelDashboard() = capture("novel-dashboard") { WriterShell { Dashboard(WriterFixtures.dashboard) } }
+
+    @Test
+    fun novelDashboardTakenDown() =
+        capture("novel-dashboard-taken-down") { WriterShell { Dashboard(WriterFixtures.dashboardTakenDown) } }
+
+    @Test
+    fun novelDashboardEmpty() =
+        capture("novel-dashboard-empty") {
+            WriterShell { Dashboard(WriterFixtures.dashboardEmpty) }
         }
+
+    @Test
+    fun newNovelWithErrors() = capture("novel-form-errors") { WriterShell { Form(WriterFixtures.newNovelWithErrors) } }
+
+    @Test
+    fun novelSettings() = capture("novel-settings") { WriterShell { Form(WriterFixtures.settingsIsbnTaken) } }
 
     @Test
     fun readerOpensAdmin() {

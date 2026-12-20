@@ -31,6 +31,18 @@ enum class Message {
     UNEXPECTED_RESPONSE,
     RESET_FAILED,
     RESET_USERNAME_REQUIRED,
+    NOVEL_TITLE_REQUIRED,
+    COVER_URL_INVALID,
+
+    /** "Choose up to %d genres." */
+    GENRES_LIMIT,
+
+    /** "Use up to %d tags." */
+    TAGS_LIMIT,
+
+    /** "Each tag must be %d characters or fewer." */
+    TAG_TOO_LONG,
+    ISBN_IN_USE,
 }
 
 /** A message for a field or a form: one the app wrote, or the service's own text. */

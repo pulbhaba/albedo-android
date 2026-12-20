@@ -6,8 +6,9 @@ novels, the personal library and reading progress, writing novels and
 chapters, and administration.
 
 > Status: sign-in, session, account, role-based navigation, browsing and
-> reading novels with server-side reading progress, and the reader's library.
-> Writer and admin screens arrive through the open issues.
+> reading novels with server-side reading progress, the reader's library, and
+> the writer's novels, chapter list and publishing. The chapter editor, covers
+> and admin screens arrive through the open issues.
 
 ## Stack
 
@@ -184,6 +185,46 @@ relation a favorite.
 
 ![Library](docs/screenshots/library.png)
 
+## Writing
+
+Writers (`ROLE_EDITOR`) get the My novels tab. It lives inside the guarded
+area, so reader-only and admin-only accounts never reach it, and an
+editor-only account has My novels and Account but no reader screens. Every
+`/manuscripts` request carries the session generation, like progress saves,
+and the service answers `404` for another writer's novel.
+
+- **My novels:** `GET /manuscripts` (50 per page, Load more): cover, title,
+  Draft/Published, published and draft chapter counts, last update and a
+  "Taken down" badge. Loading, empty (how writing works, with "Create your
+  first novel") and error states are separate; only a `204` or
+  `{"items": []}` is empty. Pull to refresh and every return to the screen load
+  the list again; a failed refresh keeps the list with a notice.
+- **New novel and settings:** one form (title required, synopsis up to 5000
+  characters, cover URL, up to 3 genres from `GET /genres`, up to 10 tags,
+  completion status, ISBN under More), checked with the service's rules before
+  saving. Create sends `POST /manuscripts`; settings send `PATCH` with only the
+  changed fields (`null` clears synopsis, cover URL and ISBN). A `400` naming a
+  field shows its message under that field; `409` means another novel uses the
+  ISBN. The Draft/Published state is not editable: a novel becomes Published
+  with its first published chapter. Leaving with unsaved changes asks first.
+  Delete (`DELETE /manuscripts/{id}`) needs the novel's title typed exactly.
+- **Chapters:** `GET /manuscripts/{id}/chapters`: number, title, Draft,
+  Published or "Changes not published", word count and dates. New chapter
+  appends one (`POST .../chapters`). Up and down buttons reorder and save
+  every chapter ID with `PUT .../chapters/order`; a refused order rolls back
+  with a message. Publish, Publish changes, Unpublish and Delete each ask
+  first with a sentence saying what readers will see, and show the result
+  only after the service confirms it.
+- **Takedown:** a taken-down novel shows the administrator's reason and time,
+  and every Publish action is disabled; editing and unpublishing still work. A
+  `409` on publish reloads the novel and explains why.
+- **Covers in lists:** an uploaded cover's public URL answers `404` until the
+  novel is publicly visible, so it is loaded only for published novels that
+  are not taken down; an external cover URL is shown when no cover was
+  uploaded.
+
+![My novels](docs/screenshots/editor-home.png)
+
 ## Roles and areas
 
 Roles come from the access token's `roles` claim and are independent.
@@ -250,20 +291,22 @@ app/src/main/java/org/akbo/albedo/novels/
   AlbedoApplication.kt, AppContainer.kt, MainActivity.kt
   OAuthRedirectActivity.kt  receives the OAuth redirect, forwards it
   config/       AppConfig from BuildConfig
-  data/api/     OkHttp + Retrofit setup, error mapping, NovelsApi
+  data/api/     OkHttp + Retrofit setup, error mapping, NovelsApi, ManuscriptsApi
   data/auth/    PKCE, authorize URL and redirect, token client, JWT claims,
                 SessionManager, interceptor and authenticator, sign-in flow
   data/account/ account, role request, registration and reset endpoints
-  data/novels/  reader models, NovelsRepository (strict lists), progress queue
+  data/novels/  reader and writer models, NovelsRepository and
+                ManuscriptsRepository (strict bodies), progress queue
   domain/       roles, areas, account validation and error messages
   domain/novels/ catalog paging, covers, reader rules, progress saver, library
+  domain/writer/ novel form rules, chapter rules, My novels, novel page and form controllers
   platform/     Keystore-encrypted storage, Custom Tabs launcher, reader settings,
                 login prompt flag
   ui/nav/       top-level navigation (signed out / signed in)
   ui/signedout/ start, create account and forgot password screens
   ui/signedin/  area tabs, forbidden state, placeholders
   ui/account/   Account screen
-  ui/writer/    Become a writer screen
+  ui/writer/    Become a writer, My novels, novel page and novel form screens
   ui/novels/    catalog, novel page, reader and their view models
   ui/library/   Library screen, its area and view model
   ui/components/ form fields, notices, loading/empty/error states

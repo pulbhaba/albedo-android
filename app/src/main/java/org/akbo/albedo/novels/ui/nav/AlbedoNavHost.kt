@@ -31,6 +31,7 @@ import org.akbo.albedo.novels.ui.signedout.SignedOutNotice
 import org.akbo.albedo.novels.ui.signedout.SignedOutScreen
 import org.akbo.albedo.novels.ui.writer.BecomeWriterScreen
 import org.akbo.albedo.novels.ui.writer.BecomeWriterViewModel
+import org.akbo.albedo.novels.ui.writer.WriterArea
 
 @Serializable
 object SignedOutRoute
@@ -163,6 +164,7 @@ private fun SignedInApp(
                 }
                 AppArea.NOVELS -> NovelsArea(container)
                 AppArea.LIBRARY -> LibraryArea(container, onBrowseNovels = { openArea(AppArea.NOVELS) })
+                AppArea.MY_NOVELS -> WriterArea(container)
                 else -> PlaceholderScreen(area)
             }
         }
