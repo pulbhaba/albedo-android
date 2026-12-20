@@ -23,6 +23,7 @@ import org.akbo.albedo.novels.domain.asForm
 import org.akbo.albedo.novels.domain.novels.LibraryState
 import org.akbo.albedo.novels.domain.novels.RemovedNovel
 import org.akbo.albedo.novels.domain.writer.DashboardState
+import org.akbo.albedo.novels.domain.writer.EditorState
 import org.akbo.albedo.novels.domain.writer.MyNovelsState
 import org.akbo.albedo.novels.domain.writer.NovelFormState
 import org.akbo.albedo.novels.ui.account.AccountScreen
@@ -47,6 +48,8 @@ import org.akbo.albedo.novels.ui.signedout.SignedOutNotice
 import org.akbo.albedo.novels.ui.signedout.SignedOutScreen
 import org.akbo.albedo.novels.ui.theme.AlbedoTheme
 import org.akbo.albedo.novels.ui.writer.BecomeWriterScreen
+import org.akbo.albedo.novels.ui.writer.ChapterEditorScreen
+import org.akbo.albedo.novels.ui.writer.CoverSection
 import org.akbo.albedo.novels.ui.writer.MyNovelsScreen
 import org.akbo.albedo.novels.ui.writer.NovelDashboardScreen
 import org.akbo.albedo.novels.ui.writer.NovelFormScreen
@@ -232,6 +235,53 @@ class ScreenshotCapture {
 
     @Test
     fun newNovelWithErrors() = capture("novel-form-errors") { WriterShell { Form(WriterFixtures.newNovelWithErrors) } }
+
+    @Composable
+    private fun Editor(state: EditorState) =
+        ChapterEditorScreen(
+            state = state,
+            onBack = {},
+            onRetryLoad = {},
+            onTitle = {},
+            onTitleFocus = {},
+            onBody = {},
+            onRetrySave = {},
+            onRestore = {},
+            onDiscardCopy = {},
+            onRetryCopies = {},
+            onKeepMine = {},
+            onLoadSaved = {},
+            onPublish = {},
+            onUnpublish = {},
+            onConfirm = {},
+            onDismissConfirm = {},
+            onLeaveAnyway = {},
+            onStay = {},
+            onMessageShown = {},
+        )
+
+    @Test
+    fun chapterEditor() = capture("chapter-editor") { WriterShell { Editor(WriterFixtures.editor) } }
+
+    @Test
+    fun chapterEditorOffline() =
+        capture("chapter-editor-offline") { WriterShell { Editor(WriterFixtures.editorOffline) } }
+
+    @Test
+    fun coverUploading() =
+        capture("cover-uploading") {
+            WriterShell {
+                androidx.compose.material3.Surface {
+                    CoverSection(
+                        novel = WriterFixtures.saltAndSilk,
+                        state = WriterFixtures.coverUploading,
+                        onPick = {},
+                        onCancel = {},
+                        onRemove = {},
+                    )
+                }
+            }
+        }
 
     @Test
     fun novelSettings() = capture("novel-settings") { WriterShell { Form(WriterFixtures.settingsIsbnTaken) } }

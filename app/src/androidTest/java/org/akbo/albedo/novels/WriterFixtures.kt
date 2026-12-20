@@ -1,5 +1,6 @@
 package org.akbo.albedo.novels
 
+import org.akbo.albedo.novels.data.novels.ChapterDraftDto
 import org.akbo.albedo.novels.data.novels.GenreDto
 import org.akbo.albedo.novels.data.novels.ManuscriptChapterDto
 import org.akbo.albedo.novels.data.novels.ManuscriptDto
@@ -10,13 +11,21 @@ import org.akbo.albedo.novels.domain.Message
 import org.akbo.albedo.novels.domain.asForm
 import org.akbo.albedo.novels.domain.novels.ContentError
 import org.akbo.albedo.novels.domain.novels.ListStatus
+import org.akbo.albedo.novels.domain.writer.ConflictState
+import org.akbo.albedo.novels.domain.writer.CoverPhase
+import org.akbo.albedo.novels.domain.writer.CoverProblem
+import org.akbo.albedo.novels.domain.writer.CoverState
 import org.akbo.albedo.novels.domain.writer.DashboardState
+import org.akbo.albedo.novels.domain.writer.EditorState
 import org.akbo.albedo.novels.domain.writer.GenreStatus
+import org.akbo.albedo.novels.domain.writer.LocalDraft
 import org.akbo.albedo.novels.domain.writer.MyNovelsState
 import org.akbo.albedo.novels.domain.writer.NovelField
 import org.akbo.albedo.novels.domain.writer.NovelForm
 import org.akbo.albedo.novels.domain.writer.NovelFormState
 import org.akbo.albedo.novels.domain.writer.PageStatus
+import org.akbo.albedo.novels.domain.writer.SaveState
+import org.akbo.albedo.novels.domain.writer.SaveStatus
 
 /** Writer screen states for UI tests and screenshots; no server involved. */
 object WriterFixtures {
@@ -160,4 +169,60 @@ object WriterFixtures {
         )
 
     val serverFieldError: FormMessage = FormMessage.Server("Genre fantasy is retired.")
+
+    private val draftChapter =
+        ChapterDraftDto(
+            chapterId = "c2",
+            title = "Lanterns at low tide",
+            displayOrder = 2,
+            status = ManuscriptChapterDto.PUBLISHED,
+            hasUnpublishedChanges = true,
+            wordCount = 1875,
+            updatedAt = "2026-12-19T18:30:00Z",
+            body = "The tide went out at dusk.\n\nMira counted the lanterns twice, then a third time.",
+        )
+
+    val editor =
+        EditorState(
+            status = PageStatus.READY,
+            title = draftChapter.title,
+            body = draftChapter.body,
+            chapter = draftChapter,
+            novel = lanternRoad,
+            save = SaveState(status = SaveStatus.SAVED, savedAt = 1_766_250_000_000L),
+        )
+
+    val editorOffline =
+        editor.copy(
+            body = draftChapter.body + "\n\nThe ferryman did not look up.",
+            save = SaveState(status = SaveStatus.OFFLINE, dirty = true, attempts = 2),
+            offered =
+                LocalDraft(
+                    title = draftChapter.title,
+                    body = "An older unsaved version.",
+                    baseUpdatedAt = "2026-12-18T10:00:00Z",
+                    storedAt = 1_766_200_000_000L,
+                ),
+        )
+
+    val editorConflict =
+        editor.copy(
+            body = "My version of the chapter, typed on this phone.",
+            save = SaveState(status = SaveStatus.CONFLICT, dirty = true),
+            conflict =
+                ConflictState(
+                    server = draftChapter.copy(body = "The version saved on another device."),
+                    loading = false,
+                ),
+        )
+
+    val editorTakenDown =
+        editor.copy(
+            novel = takenDown,
+            chapter = draftChapter.copy(status = ManuscriptChapterDto.DRAFT, hasUnpublishedChanges = false),
+        )
+
+    val coverUploading = CoverState(phase = CoverPhase.UPLOADING, progress = 0.45f)
+
+    val coverTooSmall = CoverState(problem = CoverProblem.TooSmall(150, 220))
 }

@@ -7,8 +7,8 @@ chapters, and administration.
 
 > Status: sign-in, session, account, role-based navigation, browsing and
 > reading novels with server-side reading progress, the reader's library, and
-> the writer's novels, chapter list and publishing. The chapter editor, covers
-> and admin screens arrive through the open issues.
+> writing (novels, chapter editor with autosave, publishing, covers). Admin
+> screens arrive through the open issues.
 
 ## Stack
 
@@ -218,10 +218,43 @@ and the service answers `404` for another writer's novel.
 - **Takedown:** a taken-down novel shows the administrator's reason and time,
   and every Publish action is disabled; editing and unpublishing still work. A
   `409` on publish reloads the novel and explains why.
-- **Covers in lists:** an uploaded cover's public URL answers `404` until the
-  novel is publicly visible, so it is loaded only for published novels that
-  are not taken down; an external cover URL is shown when no cover was
-  uploaded.
+- **Chapter editor:** `GET .../chapters/{cid}` loads the working draft. The
+  body autosaves 2 seconds after typing stops (`PUT` with the whole body and
+  `baseUpdatedAt` from the last load or save); at most one save is in flight
+  and later edits are merged into the next one. The title is sent with the
+  next save when the title field loses focus (readers see titles at once),
+  through the same queue rather than a separate `PATCH`, so a rename never
+  makes the next body save stale; a blank title is not saved, titles stop at
+  255 characters, and a refused title shows its message while the body is
+  still saved. The fields keep their own text (`TextFieldState`), so typing
+  and IME composition never wait on the view model. The status line shows Saving…, Saved hh:mm,
+  Offline – retrying (2 s doubling to 30 s), Conflict or Not saved, with the
+  word count. A `409` shows both versions: "Keep my text" saves again without
+  `baseUpdatedAt`, "Load the saved version" keeps the writer's text as a copy
+  to restore. Publish / Publish changes save first, then ask; Unpublish asks.
+  Leaving with unsaved text saves first and asks only if that fails.
+- **Local copies:** unsaved text is written to the device shortly after typing
+  stops and at least every 2 seconds while it goes on, after every failed save, when the app goes to the background and when
+  the editor closes; it is cleared once the server has everything. Copies are
+  AES-GCM encrypted with a Keystore key in `noBackupFilesDir/drafts`, one file
+  per account, novel and chapter (hashed names). After a restart the editor
+  offers a copy that differs from the server ("Restore it" / "Discard copy").
+  A copy made before the chapter was saved elsewhere carries a warning, and
+  restoring it is saved against the version it came from, so the service
+  answers `409` and the writer chooses; newer text is never overwritten
+  silently. A copy the Keystore cannot open now is never deleted: it is set
+  aside, reported, and tried again. Copies go only when the writer discards
+  them, the server has the text, or the chapter or novel is deleted (or no
+  longer found).
+- **Covers:** in the novel settings, the Android photo picker chooses an image;
+  JPEG, PNG or WebP, at most 2 MB, each side 200–4000 pixels are checked
+  first, then `PUT /manuscripts/{id}/cover` sends the raw bytes with the image
+  type, with progress and Cancel. `413`, `415` and `400` have their own
+  messages. "Remove uploaded cover" asks, then sends `DELETE`. The public
+  `/covers/...` URL answers `404` until the novel is publicly visible, so the
+  author's preview of an unpublished or taken-down novel comes from
+  `GET /manuscripts/{id}/cover` with the bearer token; public cover requests
+  never carry it. An uploaded cover wins over the cover URL.
 
 ![My novels](docs/screenshots/editor-home.png)
 
@@ -299,14 +332,16 @@ app/src/main/java/org/akbo/albedo/novels/
                 ManuscriptsRepository (strict bodies), progress queue
   domain/       roles, areas, account validation and error messages
   domain/novels/ catalog paging, covers, reader rules, progress saver, library
-  domain/writer/ novel form rules, chapter rules, My novels, novel page and form controllers
+  domain/writer/ novel form and cover rules, chapter save queue and local copies,
+                controllers for My novels, novel page, form, editor and covers
   platform/     Keystore-encrypted storage, Custom Tabs launcher, reader settings,
                 login prompt flag
   ui/nav/       top-level navigation (signed out / signed in)
   ui/signedout/ start, create account and forgot password screens
   ui/signedin/  area tabs, forbidden state, placeholders
   ui/account/   Account screen
-  ui/writer/    Become a writer, My novels, novel page and novel form screens
+  ui/writer/    Become a writer, My novels, novel page, novel form, cover upload
+                and chapter editor screens
   ui/novels/    catalog, novel page, reader and their view models
   ui/library/   Library screen, its area and view model
   ui/components/ form fields, notices, loading/empty/error states

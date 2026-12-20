@@ -119,4 +119,26 @@ interface ManuscriptsApi {
         @Path("chapterId") chapterId: String,
         @Tag session: SessionScope?,
     ): Response<ResponseBody>
+
+    /** Raw image body with its own `Content-Type`; `200` manuscript novel; `413`, `415`, `400`. */
+    @PUT("manuscripts/{novelId}/cover")
+    suspend fun uploadCover(
+        @Path("novelId") novelId: String,
+        @Body image: RequestBody,
+        @Tag session: SessionScope?,
+    ): Response<ResponseBody>
+
+    /** `204`, also when there is no cover. */
+    @DELETE("manuscripts/{novelId}/cover")
+    suspend fun removeCover(
+        @Path("novelId") novelId: String,
+        @Tag session: SessionScope?,
+    ): Response<ResponseBody>
+
+    /** The author's uploaded cover as image bytes (bearer token); `404` without one. */
+    @GET("manuscripts/{novelId}/cover")
+    suspend fun cover(
+        @Path("novelId") novelId: String,
+        @Tag session: SessionScope?,
+    ): Response<ResponseBody>
 }

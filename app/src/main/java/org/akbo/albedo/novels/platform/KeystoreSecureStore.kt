@@ -10,9 +10,15 @@ import org.akbo.albedo.novels.data.auth.PendingAuthorization
 import org.akbo.albedo.novels.data.auth.PendingAuthorizationStore
 import org.akbo.albedo.novels.data.auth.StoredTokens
 import org.akbo.albedo.novels.data.auth.TokenStore
+import org.akbo.albedo.novels.domain.writer.DraftKeys
+import org.akbo.albedo.novels.domain.writer.DraftRead
+import org.akbo.albedo.novels.domain.writer.DraftStore
+import org.akbo.albedo.novels.domain.writer.LocalDraft
+import org.akbo.albedo.novels.domain.writer.SetAsideCopy
 import java.io.File
 import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.MessageDigest
 import java.security.ProviderException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -28,6 +34,8 @@ import javax.crypto.spec.GCMParameterSpec
 class KeystoreSecureFile(
     context: Context,
     name: String,
+    /** Session files are deleted when they cannot be decrypted; unsaved chapter text never is. */
+    private val deleteUnreadable: Boolean = true,
 ) {
     private val file = AtomicFile(File(context.noBackupFilesDir, name))
 
@@ -43,15 +51,12 @@ class KeystoreSecureFile(
             cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(TAG_BITS, bytes, 0, IV_BYTES))
             cipher.doFinal(bytes, IV_BYTES, bytes.size - IV_BYTES)
         } catch (_: GeneralSecurityException) {
-            delete()
-            null
+            unreadable()
         } catch (_: IllegalArgumentException) {
-            delete()
-            null
+            unreadable()
         } catch (_: ProviderException) {
             // Some devices report Keystore failures as this RuntimeException.
-            delete()
-            null
+            unreadable()
         }
     }
 
@@ -67,6 +72,11 @@ class KeystoreSecureFile(
             file.failWrite(stream)
             throw error
         }
+    }
+
+    private fun unreadable(): ByteArray? {
+        if (deleteUnreadable) delete()
+        return null
     }
 
     fun delete() {
@@ -167,4 +177,96 @@ class KeystorePendingAuthorizationStore(
     override fun save(pending: PendingAuthorization) = stored.save(pending)
 
     override fun clear() = stored.clear()
+}
+
+/**
+ * Unsaved chapter text, one encrypted file per account, novel and chapter under
+ * `noBackupFilesDir/drafts` (excluded from backups and device transfer). File names are hashes, so
+ * they reveal nothing about the account or the novel; they start with a hash of the account and
+ * novel so a deleted novel's copies can be removed. A copy that cannot be decrypted (a busy or
+ * locked Keystore) is never deleted: it is renamed aside and tried again on the next open.
+ */
+class KeystoreDraftStore(
+    private val context: Context,
+) : DraftStore {
+    private val directory = File(context.noBackupFilesDir, DIRECTORY)
+
+    init {
+        directory.mkdirs()
+    }
+
+    private fun name(key: String): String = novelPrefix(DraftKeys.novelOf(key)) + "-" + sha(key)
+
+    private fun novelPrefix(novel: String): String = sha(novel).take(PREFIX_LENGTH)
+
+    private fun json(fileName: String) =
+        EncryptedJson(
+            KeystoreSecureFile(context, "$DIRECTORY/$fileName", deleteUnreadable = false),
+            LocalDraft.serializer(),
+        )
+
+    private fun readFile(fileName: String): DraftRead {
+        if (!File(directory, fileName).exists()) return DraftRead.Missing
+        return json(fileName).load()?.let { DraftRead.Found(it) } ?: DraftRead.Unreadable
+    }
+
+    override fun read(key: String): DraftRead {
+        val fileName = name(key) + EXTENSION
+        val result = readFile(fileName)
+        if (result == DraftRead.Unreadable) {
+            // Keep it out of the way of new copies, and try it again later.
+            File(directory, fileName).renameTo(
+                File(
+                    directory,
+                    name(key) + ASIDE + System.currentTimeMillis() + EXTENSION,
+                ),
+            )
+        }
+        return result
+    }
+
+    override fun write(
+        key: String,
+        draft: LocalDraft,
+    ) = json(name(key) + EXTENSION).save(draft)
+
+    override fun clear(key: String) {
+        File(directory, name(key) + EXTENSION).delete()
+    }
+
+    override fun setAside(key: String): List<SetAsideCopy> {
+        val prefix = name(key) + ASIDE
+        return directory
+            .listFiles { file -> file.name.startsWith(prefix) }
+            .orEmpty()
+            .map { file -> SetAsideCopy(file.name.removePrefix(prefix).removeSuffix(EXTENSION), readFile(file.name)) }
+    }
+
+    override fun dropSetAside(
+        key: String,
+        id: String,
+    ) {
+        File(directory, name(key) + ASIDE + id + EXTENSION).delete()
+    }
+
+    override fun clearNovel(
+        username: String,
+        novelId: String,
+    ) {
+        val prefix = novelPrefix(DraftKeys.novel(username, novelId)) + "-"
+        directory.listFiles { file -> file.name.startsWith(prefix) }.orEmpty().forEach { it.delete() }
+    }
+
+    private fun sha(text: String): String =
+        MessageDigest
+            .getInstance("SHA-256")
+            .digest(text.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+
+    private companion object {
+        const val DIRECTORY = "drafts"
+        const val EXTENSION = ".bin"
+        const val ASIDE = ".aside-"
+        const val PREFIX_LENGTH = 16
+    }
 }

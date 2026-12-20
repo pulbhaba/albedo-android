@@ -16,12 +16,15 @@ import org.akbo.albedo.novels.data.auth.BearerTokenInterceptor
 import org.akbo.albedo.novels.data.auth.OAuthConfig
 import org.akbo.albedo.novels.data.auth.SessionManager
 import org.akbo.albedo.novels.data.auth.SessionScope
+import org.akbo.albedo.novels.data.auth.SessionState
 import org.akbo.albedo.novels.data.auth.SignInCoordinator
 import org.akbo.albedo.novels.data.auth.TokenRefreshAuthenticator
 import org.akbo.albedo.novels.data.novels.GenreCache
 import org.akbo.albedo.novels.data.novels.ManuscriptsRepository
 import org.akbo.albedo.novels.data.novels.NovelsRepository
 import org.akbo.albedo.novels.data.novels.ProgressSync
+import org.akbo.albedo.novels.domain.writer.LocalCopies
+import org.akbo.albedo.novels.platform.KeystoreDraftStore
 import org.akbo.albedo.novels.platform.KeystorePendingAuthorizationStore
 import org.akbo.albedo.novels.platform.KeystoreTokenStore
 import org.akbo.albedo.novels.platform.LoginPromptPreferences
@@ -109,6 +112,17 @@ class AppContainer(
      */
     fun manuscripts(): ManuscriptsRepository =
         ManuscriptsRepository(manuscriptsApi, SessionScope(session.currentGeneration() ?: NO_SESSION))
+
+    /**
+     * Unsaved chapter text kept on the device (Keystore-encrypted, no backup) until a save succeeds.
+     * Writes run on the application scope, so a copy written while the editor closes still lands.
+     */
+    val draftCopies: LocalCopies by lazy {
+        LocalCopies(KeystoreDraftStore(appContext), applicationScope, Dispatchers.IO)
+    }
+
+    /** The signed-in account's username, which keys its local chapter copies; null when signed out. */
+    fun username(): String? = (session.state.value as? SessionState.SignedIn)?.claims?.username
 
     /**
      * Reading progress saves; they finish even when the reader closes or the app goes to the

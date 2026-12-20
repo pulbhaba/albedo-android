@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -21,11 +22,16 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.akbo.albedo.novels.domain.writer.ChapterAction
 import org.akbo.albedo.novels.domain.writer.DashboardState
+import org.akbo.albedo.novels.domain.writer.EditorState
 import org.akbo.albedo.novels.domain.writer.MyNovelsState
 import org.akbo.albedo.novels.domain.writer.NovelFormState
 import org.akbo.albedo.novels.ui.components.StateTags
 import org.akbo.albedo.novels.ui.theme.AlbedoTheme
+import org.akbo.albedo.novels.ui.writer.ChapterEditorScreen
+import org.akbo.albedo.novels.ui.writer.CoverSection
+import org.akbo.albedo.novels.ui.writer.CoverTags
 import org.akbo.albedo.novels.ui.writer.DashboardTags
+import org.akbo.albedo.novels.ui.writer.EditorTags
 import org.akbo.albedo.novels.ui.writer.MyNovelsScreen
 import org.akbo.albedo.novels.ui.writer.MyNovelsTags
 import org.akbo.albedo.novels.ui.writer.NovelDashboardScreen
@@ -192,5 +198,98 @@ class WriterScreensTest {
         composeRule.onNodeWithTag(NovelFormTags.DELETE_CONFIRM_TEXT).performTextInput("The Lantern Road")
         composeRule.onNodeWithTag(NovelFormTags.DELETE_CONFIRM).assertIsEnabled().performClick()
         assertEquals(listOf("delete:The Lantern Road"), events)
+    }
+
+    @Composable
+    private fun Editor(state: EditorState) =
+        ChapterEditorScreen(
+            state = state,
+            onBack = { events += "back" },
+            onRetryLoad = {},
+            onTitle = {},
+            onTitleFocus = {},
+            onBody = {},
+            onRetrySave = { events += "retry-save" },
+            onRestore = { events += "restore" },
+            onDiscardCopy = { events += "discard" },
+            onRetryCopies = {},
+            onKeepMine = { events += "keep-mine" },
+            onLoadSaved = { events += "load-saved" },
+            onPublish = { events += "publish" },
+            onUnpublish = { events += "unpublish" },
+            onConfirm = {},
+            onDismissConfirm = {},
+            onLeaveAnyway = {},
+            onStay = {},
+            onMessageShown = {},
+        )
+
+    @Test
+    fun editorShowsTheSaveStatusAndOffersTheDeviceCopy() {
+        show { Editor(WriterFixtures.editorOffline) }
+        composeRule.onNodeWithText(string(R.string.editor_offline)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.editor_copy_title)).assertIsDisplayed()
+        composeRule.onNodeWithTag(EditorTags.RESTORE).performClick()
+        composeRule.onNodeWithTag(EditorTags.RETRY).performClick()
+        assertEquals(listOf("restore", "retry-save"), events)
+    }
+
+    @Test
+    fun conflictShowsBothVersionsAndBothChoices() {
+        show { Editor(WriterFixtures.editorConflict) }
+        composeRule.onNodeWithText("The version saved on another device.").assertIsDisplayed()
+        composeRule
+            .onAllNodesWithText("My version of the chapter, typed on this phone.")
+            .onFirst()
+            .assertExists()
+        composeRule.onNodeWithTag(EditorTags.KEEP_MINE).performClick()
+        composeRule.onNodeWithTag(EditorTags.LOAD_SAVED).performClick()
+        assertEquals(listOf("keep-mine", "load-saved"), events)
+    }
+
+    @Test
+    fun editorCannotPublishWhileTakenDown() {
+        show { Editor(WriterFixtures.editorTakenDown) }
+        composeRule.onNodeWithTag(WriterTags.TAKEDOWN).assertExists()
+        composeRule.onNodeWithTag(EditorTags.PUBLISH).performScrollTo().assertIsNotEnabled()
+    }
+
+    @Test
+    fun coverUploadShowsProgressAndCancel() {
+        show {
+            CoverSection(
+                novel = WriterFixtures.saltAndSilk,
+                state = WriterFixtures.coverUploading,
+                onPick = {},
+                onCancel = { events += "cancel" },
+                onRemove = {},
+            )
+        }
+        composeRule.onNodeWithTag(CoverTags.PROGRESS).assertIsDisplayed()
+        composeRule.onNodeWithTag(CoverTags.CANCEL).performClick()
+        assertEquals(listOf("cancel"), events)
+        composeRule.onNodeWithTag(CoverTags.UPLOAD).assertDoesNotExist()
+    }
+
+    @Test
+    fun coverProblemsAreExplained() {
+        show {
+            CoverSection(
+                novel = WriterFixtures.saltAndSilk,
+                state = WriterFixtures.coverTooSmall,
+                onPick = {},
+                onCancel = {},
+                onRemove = {},
+            )
+        }
+        composeRule.onNodeWithText(string(R.string.cover_too_small, 150, 220, 200)).assertIsDisplayed()
+    }
+
+    @Test
+    fun anOlderDeviceCopyWarnsBeforeRestoring() {
+        show { Editor(WriterFixtures.editorOffline.copy(offeredStale = true)) }
+        composeRule
+            .onNodeWithText(string(R.string.editor_copy_stale), substring = true)
+            .assertExists()
     }
 }

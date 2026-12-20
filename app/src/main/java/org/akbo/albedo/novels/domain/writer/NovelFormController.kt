@@ -242,6 +242,11 @@ class NovelFormController(
         }
     }
 
+    /** The novel changed outside the form (a cover upload or removal); the form fields stay as typed. */
+    fun novelChanged(novel: ManuscriptDto) {
+        mutableState.update { it.copy(novel = novel) }
+    }
+
     fun dismissDeleteError() {
         mutableState.update { it.copy(deleteError = null) }
     }
