@@ -345,7 +345,12 @@ internal fun fieldMessage(
     name: String,
     field: FieldName,
 ): FormMessage {
-    val limit = AT_MOST_CHARACTERS.find(message)?.groupValues?.get(1)?.toIntOrNull()
+    val limit =
+        AT_MOST_CHARACTERS
+            .find(message)
+            ?.groupValues
+            ?.get(1)
+            ?.toIntOrNull()
     if (limit != null) return Message.TOO_LONG.asForm(limit)
     val rest = message.removePrefix(name).trim()
     return if (rest.isEmpty() || rest == message) FormMessage.Server(message) else FormMessage.ServerField(field, rest)
