@@ -493,6 +493,9 @@ class ScreenshotCapture {
     fun reader() = capture("reader") { ChapterReader(NovelFixtures.readerMiddle) }
 
     @Test
+    fun readerSinhalaChapter() = capture("reader-sinhala-chapter") { ChapterReader(NovelFixtures.readerSinhala) }
+
+    @Test
     fun readerLastChapter() = capture("reader-last-chapter-sepia") { ChapterReader(NovelFixtures.readerLast) }
 
     @Test
