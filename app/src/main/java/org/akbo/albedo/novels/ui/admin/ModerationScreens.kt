@@ -1,5 +1,6 @@
 package org.akbo.albedo.novels.ui.admin
 
+import androidx.annotation.PluralsRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -630,16 +631,23 @@ private fun NovelDetails(novel: ModeratedNovelDto) {
 private fun ModerationProblem.text(): String =
     when (this) {
         ModerationProblem.REASON_REQUIRED -> stringResource(R.string.admin_reason_required)
-        ModerationProblem.REASON_TOO_LONG -> stringResource(R.string.admin_reason_too_long, ModerationRules.MAX_REASON)
+        ModerationProblem.REASON_TOO_LONG -> limitText(R.plurals.admin_reason_too_long, ModerationRules.MAX_REASON)
         ModerationProblem.REASON_INVISIBLE -> stringResource(R.string.admin_reason_invisible)
         ModerationProblem.NAME_REQUIRED -> stringResource(R.string.admin_genre_name_required)
         ModerationProblem.NAME_TOO_LONG ->
-            stringResource(R.string.admin_genre_name_too_long, ModerationRules.MAX_GENRE_NAME)
+            limitText(R.plurals.admin_genre_name_too_long, ModerationRules.MAX_GENRE_NAME)
         ModerationProblem.NAME_INVISIBLE -> stringResource(R.string.admin_genre_name_invisible)
         ModerationProblem.SLUG_REQUIRED -> stringResource(R.string.admin_genre_slug_required)
-        ModerationProblem.SLUG_TOO_LONG -> stringResource(R.string.admin_genre_slug_too_long, ModerationRules.MAX_SLUG)
+        ModerationProblem.SLUG_TOO_LONG -> limitText(R.plurals.admin_genre_slug_too_long, ModerationRules.MAX_SLUG)
         ModerationProblem.SLUG_FORMAT -> stringResource(R.string.admin_genre_slug_format)
     }
+
+/** A limit message such as "Keep the name to 60 characters or fewer", in the plural form of [limit]. */
+@Composable
+private fun limitText(
+    @PluralsRes id: Int,
+    limit: Int,
+): String = pluralStringResource(id, limit, limit)
 
 /** The text of a moderation rule problem, shared with the genre screen. */
 @Composable

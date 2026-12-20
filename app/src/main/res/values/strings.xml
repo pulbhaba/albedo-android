@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Siththara</string>
+    <string name="locale_tag">en</string>
 
     <!-- Common -->
     <string name="action_try_again">Try again</string>
@@ -51,7 +52,10 @@
     <string name="error_username_rule">Username must be 3 to 32 characters of ASCII letters, digits, \'_\', \'-\' or \'.\', start with a letter or digit, and not contain \'..\' or end with \'.\'.</string>
     <string name="error_username_not_available">This username is not available.</string>
     <string name="error_reset_username_required">Enter your username.</string>
-    <string name="error_too_long">Use at most %1$d characters.</string>
+    <plurals name="error_too_long">
+        <item quantity="one">Use at most %1$,d character.</item>
+        <item quantity="other">Use at most %1$,d characters.</item>
+    </plurals>
     <string name="error_single_line">Use a single line of text.</string>
     <string name="error_invisible_characters">Remove line breaks and invisible formatting characters (such as direction marks or zero-width spaces).</string>
     <string name="error_email_required">Enter your email address.</string>
@@ -148,6 +152,10 @@
     <string name="filter_status">Status</string>
     <string name="filter_any_status">Any status</string>
     <string name="filter_sort">Sort</string>
+    <string name="filter_chip_label">%1$s: %2$s</string>
+    <string name="filter_with_count">%1$s (%2$,d)</string>
+    <string name="field_server_error">%1$s %2$s</string>
+    <string name="tag_label">#%1$s</string>
     <string name="sort_updated">Recently updated</string>
     <string name="sort_popular">Most popular</string>
     <string name="sort_new">Newest</string>
@@ -158,8 +166,8 @@
     <string name="clear_filters">Clear filters</string>
     <string name="clear_search">Clear search</string>
     <plurals name="catalog_result_count">
-        <item quantity="one">%d novel</item>
-        <item quantity="other">%d novels</item>
+        <item quantity="one">%1$,d novel</item>
+        <item quantity="other">%1$,d novels</item>
     </plurals>
     <string name="catalog_loading">Loading novels…</string>
     <string name="catalog_error_title">Unable to load novels</string>
@@ -171,8 +179,8 @@
     <string name="catalog_end">You have reached the end of the list.</string>
     <string name="catalog_load_more_failed">Could not load more novels.</string>
     <plurals name="chapter_count">
-        <item quantity="one">%d chapter</item>
-        <item quantity="other">%d chapters</item>
+        <item quantity="one">%1$,d chapter</item>
+        <item quantity="other">%1$,d chapters</item>
     </plurals>
     <string name="novel_updated">Updated %1$s</string>
     <string name="unknown_author">Unknown author</string>
@@ -236,6 +244,8 @@
     <string name="setting_text_size">Text size</string>
     <string name="smaller_text">Smaller text</string>
     <string name="larger_text">Larger text</string>
+    <string name="smaller_text_symbol">A−</string>
+    <string name="larger_text_symbol">A+</string>
     <string name="setting_font">Font</string>
     <string name="font_serif">Serif</string>
     <string name="font_sans">Sans</string>
@@ -261,8 +271,8 @@
     <string name="library_not_started">Not started</string>
     <string name="library_caught_up">Caught up</string>
     <plurals name="library_unread">
-        <item quantity="one">%d unread chapter</item>
-        <item quantity="other">%d unread chapters</item>
+        <item quantity="one">%1$,d unread chapter</item>
+        <item quantity="other">%1$,d unread chapters</item>
     </plurals>
     <string name="library_latest">Latest: Chapter %1$d · %2$s</string>
     <string name="library_latest_with_time">Latest: Chapter %1$d · %2$s · %3$s</string>
@@ -360,18 +370,21 @@
     <string name="novel_form_title">Title</string>
     <string name="novel_form_synopsis">Synopsis (optional)</string>
     <string name="novel_form_synopsis_hint">What is the story about? Readers see this on the novel page.</string>
-    <string name="novel_form_count">%1$d / %2$d</string>
+    <string name="novel_form_count">%1$,d / %2$,d</string>
     <string name="novel_form_cover_url">Cover image URL (optional)</string>
     <string name="novel_form_cover_url_hint">A full http:// or https:// address of an image hosted elsewhere.</string>
     <string name="novel_form_cover_url_hidden">Not shown while an uploaded image is set.</string>
     <string name="novel_form_genres">Genres</string>
-    <string name="novel_form_genres_hint">Choose up to %1$d.</string>
+    <string name="novel_form_genres_hint">Choose up to %1$,d.</string>
     <string name="novel_form_genres_loading">Loading genres…</string>
     <string name="novel_form_genres_failed">Genres could not be loaded. You can add them later in the novel settings.</string>
     <string name="novel_form_tags">Tags</string>
     <string name="novel_form_tag_input">Add a tag</string>
-    <string name="novel_form_tags_hint">Type a tag and press Done. Up to %1$d tags; separate several with commas.</string>
-    <string name="novel_form_tags_full">Tag limit reached (%1$d).</string>
+    <plurals name="novel_form_tags_hint">
+        <item quantity="one">Type a tag and press Done. Up to %1$,d tag; separate several with commas.</item>
+        <item quantity="other">Type a tag and press Done. Up to %1$,d tags; separate several with commas.</item>
+    </plurals>
+    <string name="novel_form_tags_full">Tag limit reached (%1$,d).</string>
     <string name="novel_form_remove_tag">Remove tag %1$s</string>
     <string name="novel_form_completion">Completion status</string>
     <string name="novel_form_more">More</string>
@@ -397,27 +410,39 @@
     <string name="novel_form_delete_failed">Could not delete this novel.</string>
     <string name="error_novel_title_required">Enter a title.</string>
     <string name="error_cover_url_invalid">Use a full image address starting with http:// or https://.</string>
-    <string name="error_genres_limit">Choose up to %1$d genres.</string>
-    <string name="error_tags_limit">Use up to %1$d tags.</string>
-    <string name="error_tag_too_long">Each tag must be %1$d characters or fewer.</string>
+    <plurals name="error_genres_limit">
+        <item quantity="one">Choose up to %1$,d genre.</item>
+        <item quantity="other">Choose up to %1$,d genres.</item>
+    </plurals>
+    <plurals name="error_tags_limit">
+        <item quantity="one">Use up to %1$,d tag.</item>
+        <item quantity="other">Use up to %1$,d tags.</item>
+    </plurals>
+    <plurals name="error_tag_too_long">
+        <item quantity="one">Each tag must be %1$,d character or fewer.</item>
+        <item quantity="other">Each tag must be %1$,d characters or fewer.</item>
+    </plurals>
     <string name="error_isbn_in_use">Another novel already uses this ISBN.</string>
     <plurals name="writer_published_count">
-        <item quantity="one">%d published</item>
-        <item quantity="other">%d published</item>
+        <item quantity="one">%1$,d published</item>
+        <item quantity="other">%1$,d published</item>
     </plurals>
     <plurals name="writer_draft_count">
-        <item quantity="one">%d draft</item>
-        <item quantity="other">%d drafts</item>
+        <item quantity="one">%1$,d draft</item>
+        <item quantity="other">%1$,d drafts</item>
     </plurals>
     <plurals name="writer_word_count">
-        <item quantity="one">%d word</item>
-        <item quantity="other">%d words</item>
+        <item quantity="one">%1$,d word</item>
+        <item quantity="other">%1$,d words</item>
     </plurals>
     <string name="novel_form_cover_later">You can upload a cover image in the novel settings after creating the novel.</string>
     <string name="cover_title">Cover upload</string>
     <string name="cover_uploaded_set">An uploaded cover is set. It is shown instead of the image URL.</string>
     <string name="cover_none">No cover uploaded. Readers see the image URL, or a generated cover.</string>
-    <string name="cover_rules">JPEG, PNG or WebP, up to %1$s, each side %2$d–%3$d pixels. Covers show at 2:3.</string>
+    <plurals name="cover_rules">
+        <item quantity="one">JPEG, PNG or WebP, up to %1$s, each side %2$,d–%3$,d pixel. Covers show at 2:3.</item>
+        <item quantity="other">JPEG, PNG or WebP, up to %1$s, each side %2$,d–%3$,d pixels. Covers show at 2:3.</item>
+    </plurals>
     <string name="cover_preview_failed">The uploaded cover could not be loaded for the preview.</string>
     <string name="cover_checking">Checking the image…</string>
     <string name="cover_uploading">Uploading… %1$d%%</string>
@@ -436,8 +461,14 @@
     <string name="cover_wrong_type">Choose a JPEG, PNG or WebP image.</string>
     <string name="cover_empty">This file is empty. Choose another image.</string>
     <string name="cover_too_large">This image is %1$s, larger than the %2$s limit. Choose a smaller one.</string>
-    <string name="cover_too_small">This image is %1$d × %2$d pixels. Each side must be at least %3$d pixels.</string>
-    <string name="cover_too_big">This image is %1$d × %2$d pixels. Each side must be at most %3$d pixels.</string>
+    <plurals name="cover_too_small">
+        <item quantity="one">This image is %1$,d × %2$,d pixels. Each side must be at least %3$,d pixel.</item>
+        <item quantity="other">This image is %1$,d × %2$,d pixels. Each side must be at least %3$,d pixels.</item>
+    </plurals>
+    <plurals name="cover_too_big">
+        <item quantity="one">This image is %1$,d × %2$,d pixels. Each side must be at most %3$,d pixel.</item>
+        <item quantity="other">This image is %1$,d × %2$,d pixels. Each side must be at most %3$,d pixels.</item>
+    </plurals>
     <string name="cover_unreadable">This image could not be read. It may be damaged, or saved in a format other than its name suggests.</string>
     <string name="cover_refused_too_large">The server refused this image because it is larger than %1$s.</string>
     <string name="cover_upload_failed">The cover could not be uploaded.</string>
@@ -510,7 +541,7 @@
     <string name="admin_users_no_match">No users match these filters</string>
     <string name="admin_users_no_match_body">Try other search text, or clear the filters.</string>
     <string name="admin_clear_filters">Clear filters</string>
-    <string name="admin_showing_of">Showing %1$d of %2$d</string>
+    <string name="admin_showing_of">Showing %1$,d of %2$,d</string>
     <string name="admin_users_manage">Manage %1$s</string>
     <string name="admin_none">—</string>
     <string name="admin_no_roles">No roles</string>
@@ -575,7 +606,7 @@
     <string name="admin_request_reject_body">Their roles stay as they are. They can see the reason on their Become a writer page.</string>
     <string name="admin_request_reason_optional">Reason (optional)</string>
     <string name="admin_request_reason">Reason</string>
-    <string name="admin_count_of">%1$d / %2$d</string>
+    <string name="admin_count_of">%1$,d / %2$,d</string>
     <string name="admin_request_sent">Sent %1$s</string>
     <string name="admin_request_resolved">Resolved %1$s</string>
     <string name="admin_request_resolved_by">by %1$s</string>
@@ -584,8 +615,8 @@
     <string name="admin_request_failed_for">The request from %1$s was not resolved.</string>
     <string name="admin_request_failed">Could not resolve this request.</string>
     <plurals name="admin_pending_count">
-        <item quantity="one">%d pending writer request</item>
-        <item quantity="other">%d pending writer requests</item>
+        <item quantity="one">%1$,d pending writer request</item>
+        <item quantity="other">%1$,d pending writer requests</item>
     </plurals>
     <!-- Admin: moderation and genres -->
     <string name="admin_reason_refused">The reason was not accepted. Keep it to 500 characters and remove control or invisible characters.</string>
@@ -643,7 +674,10 @@
     <string name="admin_novel_reason_changed_done">The takedown reason was updated.</string>
     <string name="admin_novel_restored_done">The novel is restored. Readers can open it again.</string>
     <string name="admin_reason_required">Give a reason. The author sees it on their novel.</string>
-    <string name="admin_reason_too_long">Keep the reason to %1$d characters or fewer.</string>
+    <plurals name="admin_reason_too_long">
+        <item quantity="one">Keep the reason to %1$,d character or fewer.</item>
+        <item quantity="other">Keep the reason to %1$,d characters or fewer.</item>
+    </plurals>
     <string name="admin_reason_invisible">Remove control or invisible formatting characters (line breaks and tabs are fine).</string>
     <string name="admin_novel_chapters">Published chapters</string>
     <string name="admin_novel_chapters_note">Only published text is shown; drafts and unpublished edits stay private to the author.</string>
@@ -687,10 +721,16 @@
     <string name="admin_genre_retired_done">“%1$s” is retired. Writers can no longer choose it.</string>
     <string name="admin_genre_restored_done">“%1$s” is back. Writers can choose it again.</string>
     <string name="admin_genre_name_required">Enter a name.</string>
-    <string name="admin_genre_name_too_long">Keep the name to %1$d characters or fewer.</string>
+    <plurals name="admin_genre_name_too_long">
+        <item quantity="one">Keep the name to %1$,d character or fewer.</item>
+        <item quantity="other">Keep the name to %1$,d characters or fewer.</item>
+    </plurals>
     <string name="admin_genre_name_invisible">Remove control or invisible formatting characters.</string>
     <string name="admin_genre_slug_required">Enter a slug.</string>
-    <string name="admin_genre_slug_too_long">Keep the slug to %1$d characters or fewer.</string>
+    <plurals name="admin_genre_slug_too_long">
+        <item quantity="one">Keep the slug to %1$,d character or fewer.</item>
+        <item quantity="other">Keep the slug to %1$,d characters or fewer.</item>
+    </plurals>
     <string name="admin_genre_slug_format">Use lower-case letters and digits, with single hyphens between words.</string>
     <string name="admin_genre_slug_taken">A genre with the slug “%1$s” already exists.</string>
     <string name="admin_genre_retired">Retired</string>
@@ -703,15 +743,15 @@
     <string name="admin_genre_retire">Retire genre</string>
     <string name="admin_genre_gone">This genre no longer exists. The list was reloaded.</string>
     <plurals name="admin_favorite_count">
-        <item quantity="one">%d favorite</item>
-        <item quantity="other">%d favorites</item>
+        <item quantity="one">%1$,d favorite</item>
+        <item quantity="other">%1$,d favorites</item>
     </plurals>
     <plurals name="admin_genre_used_by">
-        <item quantity="one">Used by %d novel</item>
-        <item quantity="other">Used by %d novels</item>
+        <item quantity="one">Used by %1$,d novel</item>
+        <item quantity="other">Used by %1$,d novels</item>
     </plurals>
     <plurals name="admin_genre_retire_body">
-        <item quantity="one">%d novel uses this genre. Existing novels keep it and readers can still filter by it, but writers can no longer choose it for a novel. You can bring it back later.</item>
-        <item quantity="other">%d novels use this genre. Existing novels keep it and readers can still filter by it, but writers can no longer choose it for a novel. You can bring it back later.</item>
+        <item quantity="one">%1$,d novel uses this genre. Existing novels keep it and readers can still filter by it, but writers can no longer choose it for a novel. You can bring it back later.</item>
+        <item quantity="other">%1$,d novels use this genre. Existing novels keep it and readers can still filter by it, but writers can no longer choose it for a novel. You can bring it back later.</item>
     </plurals>
 </resources>

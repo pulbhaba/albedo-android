@@ -61,6 +61,9 @@ android {
 
     buildTypes {
         debug {
+            // en-XA (accented, longer text) and ar-XB (mirrored) in the device language list find text that is not
+            // translated or that does not fit.
+            isPseudoLocalesEnabled = true
             // The emulator reaches the host's local stack through 10.0.2.2.
             buildConfigField("String", "AUTH_BASE_URL", quoted(debugAuthBaseUrl))
             buildConfigField("String", "NOVELS_BASE_URL", quoted(debugNovelsBaseUrl))
@@ -76,6 +79,16 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    androidResources {
+        // Lists English and Sinhala under the system's per-app language setting (Android 13+). The app
+        // otherwise follows the device language, falling back to English (`res/resources.properties`).
+        generateLocaleConfig = true
+        // Only the app's languages are packaged, so library strings (Material dialogs, sheets and
+        // accessibility labels) fall back to English with the app's own instead of following a device
+        // language the app does not have. The debug pseudo-locales stay for layout checks.
+        localeFilters += setOf("en", "si", "en-rXA", "ar-rXB")
     }
 
     compileOptions {
@@ -97,6 +110,20 @@ android {
         abortOnError = true
         // New library releases are tracked by hand, not by failing the build.
         disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+        // English and Sinhala stay complete and consistent: every string and plural in both, matching
+        // placeholders, plural forms for counts. StringResourcesTest checks the rest.
+        error +=
+            setOf(
+                "MissingTranslation",
+                "ExtraTranslation",
+                "MissingQuantity",
+                "UnusedQuantity",
+                "ImpliedQuantity",
+                "StringFormatInvalid",
+                "StringFormatMatches",
+                "StringFormatCount",
+                "PluralsCandidate",
+            )
     }
 }
 

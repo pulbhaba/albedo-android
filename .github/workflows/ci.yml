@@ -70,13 +70,15 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           # Each line runs in its own shell. connectedDebugAndroidTest uninstalls the APKs afterwards, so the
-          # screenshot capture reinstalls them and pulls the PNGs from the app's files with run-as.
+          # screenshot capture reinstalls them, renders the screens in English and then Sinhala (`-e locale si`,
+          # files named `<name>-si.png`) and pulls the PNGs from the app's files with run-as.
           script: |
             ./gradlew --no-daemon connectedDebugAndroidTest
             mkdir -p app/build/screenshots
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             adb shell am instrument -w -e class org.akbo.albedo.novels.ScreenshotCapture org.akbo.albedo.novels.test/androidx.test.runner.AndroidJUnitRunner | tee app/build/screenshots/capture.log
+            adb shell am instrument -w -e locale si -e class org.akbo.albedo.novels.ScreenshotCapture org.akbo.albedo.novels.test/androidx.test.runner.AndroidJUnitRunner | tee -a app/build/screenshots/capture.log
             for name in $(adb shell run-as org.akbo.albedo.novels ls files/screenshots | tr -d '\r'); do adb exec-out run-as org.akbo.albedo.novels cat "files/screenshots/$name" > "app/build/screenshots/$name"; done
             adb shell am start -W -n org.akbo.albedo.novels/.MainActivity
             sleep 5

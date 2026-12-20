@@ -55,7 +55,19 @@ sealed interface FormMessage {
     data class Server(
         val text: String,
     ) : FormMessage
+
+    /**
+     * The service's text about one field, with the field's name taken out: the UI puts the
+     * translated [field] label in front ("Pen name must not be blank").
+     */
+    data class ServerField(
+        val field: FieldName,
+        val text: String,
+    ) : FormMessage
 }
+
+/** Account fields named in service messages; the UI shows each with its translated label. */
+enum class FieldName { DISPLAY_NAME, PEN_NAME, FIRST_NAME, LAST_NAME, EMAIL }
 
 fun Message.asForm(limit: Int? = null): FormMessage = FormMessage.Known(this, limit)
 

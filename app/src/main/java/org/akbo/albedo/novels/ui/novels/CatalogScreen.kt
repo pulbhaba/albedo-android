@@ -283,7 +283,7 @@ private fun <T> FilterDropdown(
         FilterChip(
             selected = selected,
             onClick = { expanded = true },
-            label = { Text("$description: $selectedLabel", maxLines = 1) },
+            label = { Text(stringResource(R.string.filter_chip_label, description, selectedLabel), maxLines = 1) },
             trailingIcon = { Icon(painterResource(R.drawable.ic_expand_more), contentDescription = null) },
             modifier = Modifier.testTag(tag),
         )

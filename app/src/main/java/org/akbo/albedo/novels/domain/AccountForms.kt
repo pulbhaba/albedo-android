@@ -100,15 +100,12 @@ object RegistrationValidation {
             "displayName" in message ->
                 FormErrors.field(
                     RegistrationField.DISPLAY_NAME,
-                    FormMessage.Server(message.replaceFirst("displayName", "Display name")),
+                    fieldMessage(message, "displayName", FieldName.DISPLAY_NAME),
                 )
             message.startsWith("emailAddress must be a valid email address") ->
                 FormErrors.field(RegistrationField.EMAIL, Message.EMAIL_INVALID.asForm())
             message.contains("email", ignoreCase = true) ->
-                FormErrors.field(
-                    RegistrationField.EMAIL,
-                    FormMessage.Server(message.replaceFirst("emailAddress", "Email address")),
-                )
+                FormErrors.field(RegistrationField.EMAIL, fieldMessage(message, "emailAddress", FieldName.EMAIL))
             message.startsWith("username must be ", ignoreCase = true) ->
                 FormErrors.field(RegistrationField.USERNAME, Message.USERNAME_RULE.asForm())
             message.contains("username", ignoreCase = true) ->
@@ -182,10 +179,10 @@ object ProfileValidation {
 
     private val fieldNames =
         linkedMapOf(
-            FIELD_DISPLAY_NAME to (ProfileField.DISPLAY_NAME to "Pen name"),
-            "firstName" to (ProfileField.FIRST_NAME to "First name"),
-            "lastName" to (ProfileField.LAST_NAME to "Last name"),
-            FIELD_EMAIL to (ProfileField.EMAIL to "Email address"),
+            FIELD_DISPLAY_NAME to (ProfileField.DISPLAY_NAME to FieldName.PEN_NAME),
+            "firstName" to (ProfileField.FIRST_NAME to FieldName.FIRST_NAME),
+            "lastName" to (ProfileField.LAST_NAME to FieldName.LAST_NAME),
+            FIELD_EMAIL to (ProfileField.EMAIL to FieldName.EMAIL),
         )
 
     fun validate(form: ProfileForm): FormErrors<ProfileField> {
@@ -259,7 +256,7 @@ object ProfileValidation {
                     field,
                     Message.INVISIBLE_CHARACTERS.asForm(),
                 )
-            else -> FormErrors.field(field, FormMessage.Server(message.replaceFirst(name, label)))
+            else -> FormErrors.field(field, fieldMessage(message, name, label))
         }
     }
 
@@ -336,4 +333,26 @@ fun memberSinceDate(createdTime: String?): java.time.LocalDate? {
     val match = Regex("^(\\d{4})-(\\d{2})-(\\d{2})").find(createdTime.orEmpty()) ?: return null
     val (year, month, day) = match.destructured
     return runCatching { java.time.LocalDate.of(year.toInt(), month.toInt(), day.toInt()) }.getOrNull()
+}
+
+private val AT_MOST_CHARACTERS = Regex("must be at most (\\d+) characters", RegexOption.IGNORE_CASE)
+
+/**
+ * A service message about one field: "at most N characters" in the app's words, anything else as
+ * the service's text after the field's name, shown behind its translated label.
+ */
+internal fun fieldMessage(
+    message: String,
+    name: String,
+    field: FieldName,
+): FormMessage {
+    val limit =
+        AT_MOST_CHARACTERS
+            .find(message)
+            ?.groupValues
+            ?.get(1)
+            ?.toIntOrNull()
+    if (limit != null) return Message.TOO_LONG.asForm(limit)
+    val rest = message.removePrefix(name).trim()
+    return if (rest.isEmpty() || rest == message) FormMessage.Server(message) else FormMessage.ServerField(field, rest)
 }

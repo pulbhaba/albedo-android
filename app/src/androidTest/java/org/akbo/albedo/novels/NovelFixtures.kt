@@ -203,6 +203,24 @@ object NovelFixtures {
             ReaderSettings(theme = ReaderTheme.SEPIA, fontSize = 20),
         )
 
+    /** A Sinhala chapter, to check the reader's fonts and line height with conjuncts and vowel signs. */
+    val readerSinhala =
+        reader(
+            content(
+                2,
+                "c1",
+                "c3",
+                text =
+                    listOf(
+                        "වැස්ස නතර වුණේ නැහැ. ඉලා අන්තිම වතාවට කුළුණ නැග්ගේ දහනව වෙනි දවසේ.",
+                        "ඇයට පහළින් නගරය වීදියෙන් වීදිය වතුරට නැමුණා.",
+                        "වරාය තාප්පය දිගේ තිබුණු ලාම්පු දැනටමත් නිවී ගොස් තිබුණා.",
+                        "“පාර විතරයි,” ඇගේ තාත්තා කිව්වා. “පාරට එළිය දෙන්න, එතකොට ඒක ඔයාව මතක තියාගනී.”",
+                        "ශ්‍රී ලංකාවේ කඳුකරයෙන් ක්‍රමයෙන් පහළට බැසගත් මීදුම, ප්‍රදීපාගාරයේ ආලෝකය වසා දැමුවා.",
+                    ).joinToString("\n\n"),
+            ).copy(title = "ලුණු සහ ලාම්පු තෙල්"),
+        )
+
     val readerNotFound = ReaderState(chapterId = "gone", loading = false, error = ContentError.NotFound)
 
     val libraryItems =

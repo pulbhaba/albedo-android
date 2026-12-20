@@ -213,13 +213,13 @@ fun ReaderSettingsPanel(
                     onClick = { onChange(settings.stepFontSize(-1)) },
                     enabled = settings.canShrink,
                     modifier = Modifier.semantics { contentDescription = smaller },
-                ) { Text("A−") }
+                ) { Text(stringResource(R.string.smaller_text_symbol)) }
                 Text(settings.fontSize.toString(), style = MaterialTheme.typography.titleMedium)
                 OutlinedButton(
                     onClick = { onChange(settings.stepFontSize(1)) },
                     enabled = settings.canGrow,
                     modifier = Modifier.semantics { contentDescription = larger },
-                ) { Text("A+") }
+                ) { Text(stringResource(R.string.larger_text_symbol)) }
             }
         }
         SettingGroup(R.string.setting_font) {

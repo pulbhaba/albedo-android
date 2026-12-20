@@ -49,6 +49,7 @@ import org.akbo.albedo.novels.ui.components.ErrorState
 import org.akbo.albedo.novels.ui.components.LoadingState
 import org.akbo.albedo.novels.ui.components.Notice
 import org.akbo.albedo.novels.ui.components.NoticeTone
+import org.akbo.albedo.novels.ui.components.formatCount
 
 object NovelTags {
     const val PRIMARY_ACTION = "novel-primary-action"
@@ -188,7 +189,7 @@ private fun NovelContent(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     novel.tags.forEach { tag ->
                         Text(
-                            "#$tag",
+                            stringResource(R.string.tag_label, tag),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = 4.dp),
@@ -245,12 +246,9 @@ private fun NovelStats(
     Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         Stat(
             stringResource(R.string.novel_stat_chapters),
-            (
-                state.chapters.size.takeIf { it > 0 }
-                    ?: novel.publishedChapterCount
-            ).toString(),
+            formatCount(state.chapters.size.takeIf { it > 0 } ?: novel.publishedChapterCount),
         )
-        Stat(stringResource(R.string.novel_stat_libraries), state.favoriteCount.toString())
+        Stat(stringResource(R.string.novel_stat_libraries), formatCount(state.favoriteCount))
         novel.updatedLabel()?.let { Stat(stringResource(R.string.novel_stat_updated), it) }
     }
 }
