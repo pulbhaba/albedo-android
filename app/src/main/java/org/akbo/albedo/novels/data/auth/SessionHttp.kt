@@ -19,14 +19,22 @@ class BearerTokenInterceptor(
             return chain.proceed(request)
         }
         val token = session.accessTokenForRequest() ?: return chain.proceed(request)
-        return chain.proceed(request.withBearer(token))
+        // The tag ties the request to the session that issued its token.
+        val tagged =
+            request
+                .newBuilder()
+                .header(AUTHORIZATION, BEARER + token.accessToken)
+                .tag(IssuedToken::class.java, token)
+                .build()
+        return chain.proceed(tagged)
     }
 }
 
 /**
  * Answers a `401` by refreshing once and retrying with the new token. Concurrent `401`s share one
  * refresh (see [SessionManager]). A second `401` for the same request, or a failed refresh, gives
- * up; a refused refresh has already signed the user out.
+ * up; a refused refresh has already signed the user out. A request whose session ended while it
+ * was in flight is never retried, even when another account has signed in since.
  */
 class TokenRefreshAuthenticator(
     private val session: SessionManager,
@@ -38,7 +46,8 @@ class TokenRefreshAuthenticator(
         if (response.priorResponse != null) {
             return null
         }
-        val rejected = response.request.header(AUTHORIZATION)?.removePrefix(BEARER) ?: return null
+        // Only requests the interceptor authorised can be retried, and only within their own session.
+        val rejected = response.request.tag(IssuedToken::class.java) ?: return null
         val token = session.refreshAfterUnauthorized(rejected) ?: return null
         return response.request.withBearer(token)
     }

@@ -28,6 +28,17 @@ sealed interface SessionState {
     ) : SessionState
 }
 
+/**
+ * An access token and the session it belongs to. [generation] changes on every sign-in and
+ * sign-out, so a request built for one session is never retried with another session's token.
+ */
+class IssuedToken(
+    val accessToken: String,
+    val generation: Long,
+) {
+    override fun toString(): String = "IssuedToken(accessToken=<redacted>, generation=$generation)"
+}
+
 /** The result of an explicit refresh, for screens that offer one. */
 enum class RefreshOutcome { REFRESHED, UNAVAILABLE, SIGNED_OUT }
 
@@ -49,16 +60,19 @@ class SessionManager(
     @Volatile
     private var tokens: StoredTokens? = loadUsable()
 
+    /** Identifies the current session; bumped by [signIn] and [end], never by a refresh. */
+    @Volatile
+    private var generation: Long = 0
+
     private val mutableState = MutableStateFlow(stateOf(tokens, reason = null))
     val state: StateFlow<SessionState> = mutableState.asStateFlow()
-
-    val currentAccessToken: String? get() = tokens?.accessToken
 
     /** Stores the tokens from a completed sign-in. */
     fun signIn(response: TokenResponse): TokenClaims? =
         lock.withLock {
             val next = toStored(response, previousRefreshToken = null)
             val claims = TokenClaims.decode(next.accessToken) ?: return null
+            generation++
             replace(next)
             claims
         }
@@ -66,28 +80,35 @@ class SessionManager(
     /**
      * The access token to send now. Refreshes first when it expires within [EXPIRY_SKEW_SECONDS];
      * when that refresh cannot reach the server the current token is sent and the `401` path
-     * decides.
+     * decides. Never returns a token of a session that started after this call began.
      */
-    fun accessTokenForRequest(): String? {
-        val current = tokens ?: return null
+    fun accessTokenForRequest(): IssuedToken? {
+        val (current, session) =
+            lock.withLock { (tokens ?: return null) to generation }
         if (!current.expiresSoon()) {
-            return current.accessToken
+            return IssuedToken(current.accessToken, session)
         }
-        return refresh(staleAccessToken = current.accessToken, force = false) ?: tokens?.accessToken
+        refresh(staleAccessToken = current.accessToken, session = session, force = false)?.let {
+            return IssuedToken(it, session)
+        }
+        return lock.withLock {
+            tokens?.takeIf { generation == session }?.let { IssuedToken(it.accessToken, session) }
+        }
     }
 
     /**
-     * Called after the server answered `401` to [rejectedAccessToken]. Returns the token to retry
-     * with, or null when the request should fail (no session, refresh refused or unreachable).
+     * Called after the server answered `401` to [rejected]. Returns the token to retry with, or null
+     * when the request should fail: no session, refresh refused or unreachable, or the session that
+     * issued [rejected] has ended (a later sign-in's token is never used for it).
      */
-    fun refreshAfterUnauthorized(rejectedAccessToken: String): String? =
-        refresh(staleAccessToken = rejectedAccessToken, force = true)
+    fun refreshAfterUnauthorized(rejected: IssuedToken): String? =
+        refresh(staleAccessToken = rejected.accessToken, session = rejected.generation, force = true)
 
     /** Fetches new tokens now, so new roles and the pen name show without signing in again. */
     fun refreshNow(): RefreshOutcome {
-        val before = tokens ?: return RefreshOutcome.SIGNED_OUT
-        refresh(staleAccessToken = before.accessToken, force = true)
-        val after = tokens
+        val (before, session) = lock.withLock { (tokens ?: return RefreshOutcome.SIGNED_OUT) to generation }
+        refresh(staleAccessToken = before.accessToken, session = session, force = true)
+        val after = lock.withLock { tokens.takeIf { generation == session } }
         return when {
             after == null -> RefreshOutcome.SIGNED_OUT
             after.accessToken != before.accessToken -> RefreshOutcome.REFRESHED
@@ -117,12 +138,17 @@ class SessionManager(
 
     private fun refresh(
         staleAccessToken: String,
+        session: Long,
         force: Boolean,
     ): String? =
         lock.withLock {
+            if (generation != session) {
+                // Signed out (and maybe signed in again) since the caller got its token.
+                return null
+            }
             val current = tokens ?: return null
             if (current.accessToken != staleAccessToken) {
-                // Another caller refreshed while this one waited.
+                // Another caller of the same session refreshed while this one waited.
                 return current.accessToken
             }
             if (!force && !current.expiresSoon()) {
@@ -159,6 +185,7 @@ class SessionManager(
 
     private fun end(reason: SignOutReason) {
         store.clear()
+        generation++
         tokens = null
         mutableState.value = SessionState.SignedOut(reason)
     }
