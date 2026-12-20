@@ -19,6 +19,7 @@ import org.akbo.albedo.novels.data.auth.SessionState
 import org.akbo.albedo.novels.domain.AppArea
 import org.akbo.albedo.novels.ui.account.AccountScreen
 import org.akbo.albedo.novels.ui.account.AccountViewModel
+import org.akbo.albedo.novels.ui.novels.NovelsArea
 import org.akbo.albedo.novels.ui.signedin.PlaceholderScreen
 import org.akbo.albedo.novels.ui.signedin.SignedInShell
 import org.akbo.albedo.novels.ui.signedout.CreateAccountScreen
@@ -159,6 +160,7 @@ private fun SignedInApp(
                         },
                     )
                 }
+                AppArea.NOVELS -> NovelsArea(container)
                 else -> PlaceholderScreen(area)
             }
         }

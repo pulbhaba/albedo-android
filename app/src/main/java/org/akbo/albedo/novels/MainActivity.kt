@@ -21,6 +21,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        // Back in the foreground: send reading progress that did not reach the server.
+        container.progressSync.retry()
+    }
+
     override fun onResume() {
         super.onResume()
         // OAuthRedirectActivity completes an accepted redirect before bringing this activity back;
