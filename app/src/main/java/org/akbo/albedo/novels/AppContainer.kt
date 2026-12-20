@@ -14,7 +14,6 @@ import org.akbo.albedo.novels.data.auth.AuthService
 import org.akbo.albedo.novels.data.auth.BearerTokenInterceptor
 import org.akbo.albedo.novels.data.auth.OAuthConfig
 import org.akbo.albedo.novels.data.auth.SessionManager
-import org.akbo.albedo.novels.data.auth.SessionState
 import org.akbo.albedo.novels.data.auth.SignInCoordinator
 import org.akbo.albedo.novels.data.auth.TokenRefreshAuthenticator
 import org.akbo.albedo.novels.data.novels.GenreCache
@@ -85,11 +84,12 @@ class AppContainer(
 
     val genres: GenreCache by lazy { GenreCache(novels::genres) }
 
-    /** Reading progress saves; they finish even when the reader closes or the app goes to the background. */
+    /**
+     * Reading progress saves; they finish even when the reader closes or the app goes to the
+     * background, and failed ones are sent again on the next trigger.
+     */
     val progressSync: ProgressSync by lazy {
-        ProgressSync.with(novels, applicationScope) {
-            (session.state.value as? SessionState.SignedIn)?.claims?.username
-        }
+        ProgressSync.with(novels, applicationScope) { session.currentGeneration() }
     }
 
     val readerSettings: ReaderSettingsStore by lazy { ReaderSettingsStore(appContext) }

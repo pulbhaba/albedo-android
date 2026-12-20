@@ -88,11 +88,11 @@ class NovelsRepositoryTest {
         }
 
     @Test
-    fun `a 204 or empty list body is an empty list`() =
+    fun `a 204 or an explicit empty page is an empty list`() =
         runBlocking {
             respond(204)
-            respond(200, "")
             respond(200, """{"items":[]}""")
+            respond(204)
 
             assertTrue(success(repository.catalog(emptyMap())).items.isEmpty())
             assertTrue(success(repository.genres()).isEmpty())
@@ -100,9 +100,22 @@ class NovelsRepositoryTest {
         }
 
     @Test
+    fun `an empty 200 or null body is malformed, never empty`() =
+        runBlocking {
+            respond(200, "")
+            respond(200, "  ")
+            respond(200, "null")
+
+            assertEquals(ApiResult.Failure(ApiFailure.Malformed), repository.catalog(emptyMap()))
+            assertEquals(ApiResult.Failure(ApiFailure.Malformed), repository.genres())
+            assertEquals(ApiResult.Failure(ApiFailure.Malformed), repository.chapters("n1"))
+        }
+
+    @Test
     fun `a list body without an items array is malformed, never empty`() =
         runBlocking {
             respond(200, """{"novels":[]}""")
+            // The reader endpoints answer pages, so a bare array is another shape.
             respond(200, "[]")
             respond(200, "<html>proxy error</html>")
             respond(200, """{"items":{}}""")
@@ -200,14 +213,16 @@ class NovelsRepositoryTest {
         }
 
     @Test
-    fun `progress 200 is read, and an unreadable body is an error`() =
+    fun `progress 200 is read, and a blank or unreadable body is an error`() =
         runBlocking {
             respond(200, """{"novelId":"n1","chapterId":"c3","chapterNumber":3,"position":null,"updatedAt":"x"}""")
             respond(200, """{"novelId":"n1"}""")
+            respond(200, "")
+            respond(200, "null")
             respond(500, """{"error":"internal","message":"Boom"}""")
 
             assertEquals(ReadingProgressDto("c3", 3, null, "x"), success(repository.progress("n1")))
-            assertEquals(ApiResult.Failure(ApiFailure.Malformed), repository.progress("n1"))
+            repeat(3) { assertEquals(ApiResult.Failure(ApiFailure.Malformed), repository.progress("n1")) }
             assertEquals(ApiResult.Failure(ApiFailure.Http(500, "Boom")), repository.progress("n1"))
         }
 

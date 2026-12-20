@@ -2,6 +2,7 @@ package org.akbo.albedo.novels.data.api
 
 import kotlinx.serialization.Serializable
 import okhttp3.ResponseBody
+import org.akbo.albedo.novels.data.auth.SessionScope
 import org.akbo.albedo.novels.data.novels.ChapterContentDto
 import org.akbo.albedo.novels.data.novels.NovelDto
 import org.akbo.albedo.novels.data.novels.SaveProgressRequest
@@ -12,6 +13,7 @@ import retrofit2.http.GET
 import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.QueryMap
+import retrofit2.http.Tag
 
 /**
  * The novels service (reader endpoints need `ROLE_USER`). Lists and progress return the raw body:
@@ -61,6 +63,7 @@ interface NovelsApi {
     suspend fun saveProgress(
         @Path("novelId") novelId: String,
         @Body progress: SaveProgressRequest,
+        @Tag session: SessionScope? = null,
     ): Response<ResponseBody>
 
     /** Idempotent `200`. */

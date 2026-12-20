@@ -15,19 +15,23 @@ class CoversTest {
     }
 
     @Test
-    fun `an external coverUrl is used when there is no upload`() {
+    fun `an external https coverUrl is used when there is no upload`() {
         assertEquals(
             "https://img.example.org/c.jpg",
             Covers.art("n1", "T", null, " https://img.example.org/c.jpg ", base).imageUrl,
         )
-        assertEquals("http://img.example.org/c.jpg", Covers.safeCoverUrl("http://img.example.org/c.jpg"))
+        assertEquals("https://img.example.org/c.jpg", Covers.safeCoverUrl("HTTPS://img.example.org/c.jpg"))
     }
 
     @Test
-    fun `unsafe or unknown sources fall back to the generated cover`() {
+    fun `http, unsafe or unknown sources fall back to the generated cover`() {
         assertNull(Covers.uploadedCoverUrl("/manuscripts/n1/cover", base))
         assertNull(Covers.uploadedCoverUrl("https://evil.example/covers/n1/a.png", base))
         assertNull(Covers.uploadedCoverUrl("/covers/n1/../a.png", base))
+        assertNull(
+            "cleartext is blocked, so it is never requested",
+            Covers.safeCoverUrl("http://img.example.org/c.jpg"),
+        )
         assertNull(Covers.safeCoverUrl("javascript:alert(1)"))
         assertNull(Covers.safeCoverUrl("file:///sdcard/a.png"))
         assertNull(Covers.safeCoverUrl("/relative.png"))

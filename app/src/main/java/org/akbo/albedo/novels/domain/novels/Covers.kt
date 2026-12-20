@@ -33,7 +33,7 @@ object Covers {
 
     /**
      * The cover of a novel: an uploaded cover ([coverImageUrl], relative to [novelsBaseUrl]) wins,
-     * then an external [coverUrl] (absolute `http`/`https` only), then the generated cover.
+     * then an external [coverUrl] (absolute `https` only), then the generated cover.
      */
     fun art(
         id: String,
@@ -58,11 +58,14 @@ object Covers {
         return novelsBaseUrl.trimEnd('/') + coverImageUrl
     }
 
-    /** Only absolute `http`/`https` URLs are loaded as cover images. */
+    /**
+     * Only absolute `https` URLs are loaded as cover images: the app blocks cleartext outside the
+     * local stack, so an `http` cover would only cost a failed request before the generated one.
+     */
     fun safeCoverUrl(value: String?): String? {
         val text = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         val scheme = text.substringBefore(':', missingDelimiterValue = "").lowercase()
-        if (scheme != "http" && scheme != "https") {
+        if (scheme != "https") {
             return null
         }
         return text.toHttpUrlOrNull()?.toString()

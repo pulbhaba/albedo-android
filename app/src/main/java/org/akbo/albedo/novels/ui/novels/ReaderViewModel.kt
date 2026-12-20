@@ -2,6 +2,7 @@ package org.akbo.albedo.novels.ui.novels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.akbo.albedo.novels.data.api.ApiResult
 import org.akbo.albedo.novels.data.novels.ChapterContentDto
 import org.akbo.albedo.novels.data.novels.NovelDto
@@ -47,6 +49,8 @@ data class ReaderState(
     val tocLoading: Boolean = false,
     val tocFailed: Boolean = false,
     val settings: ReaderSettings = ReaderSettings(),
+    /** False until the stored settings are read, so the chapter does not flash in the default theme. */
+    val settingsLoaded: Boolean = true,
 ) {
     val novelTitle: String get() = novel?.title ?: content?.novelTitle.orEmpty()
 }
@@ -65,11 +69,7 @@ class ReaderViewModel(
 ) : ViewModel() {
     private val mutableState =
         MutableStateFlow(
-            ReaderState(
-                chapterId = chapterId,
-                settings =
-                    settingsStore?.load() ?: ReaderSettings(),
-            ),
+            ReaderState(chapterId = chapterId, settingsLoaded = settingsStore == null),
         )
     val state: StateFlow<ReaderState> = mutableState.asStateFlow()
 
@@ -95,6 +95,13 @@ class ReaderViewModel(
     private var tracking = false
 
     init {
+        settingsStore?.let { store ->
+            // Reads the small settings file off the main thread.
+            viewModelScope.launch {
+                val stored = withContext(Dispatchers.IO) { store.load() }
+                mutableState.update { it.copy(settings = stored, settingsLoaded = true) }
+            }
+        }
         loadContents()
         open(chapterId)
     }
@@ -177,7 +184,7 @@ class ReaderViewModel(
 
     fun updateSettings(settings: ReaderSettings) {
         mutableState.update { it.copy(settings = settings) }
-        settingsStore?.save(settings)
+        settingsStore?.let { store -> viewModelScope.launch(Dispatchers.IO) { store.save(settings) } }
     }
 
     override fun onCleared() {
@@ -189,15 +196,17 @@ class ReaderViewModel(
     }
 
     /**
-     * The saved place: this device's last save in this session first (it may not have reached the
-     * server yet), then the server's. A failure other than "none" leaves it unknown.
+     * The saved place, read fresh from the server so progress from another device is used. A save
+     * from this device the server has not accepted yet is newer and wins. A failure other than
+     * "none" leaves it unknown, so nothing overwrites it.
      */
     private suspend fun savedProgress(): SavedProgress {
-        progressSync.latest(novelId)?.let {
+        val server = novels.progress(novelId)
+        progressSync.unsent(novelId)?.let {
             return SavedProgress.Known(ReadingProgressDto(chapterId = it.chapterId, position = it.position))
         }
-        return when (val result = novels.progress(novelId)) {
-            is ApiResult.Success -> SavedProgress.Known(result.value)
+        return when (server) {
+            is ApiResult.Success -> SavedProgress.Known(server.value)
             is ApiResult.Failure -> SavedProgress.Unknown
         }
     }

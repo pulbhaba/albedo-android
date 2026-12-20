@@ -1,6 +1,8 @@
 package org.akbo.albedo.novels
 
 import android.app.Application
+import android.net.ConnectivityManager
+import android.net.Network
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -18,6 +20,12 @@ class AlbedoApplication :
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this, AppConfig.fromBuildConfig())
+        // The network is back: send reading progress that did not reach the server.
+        getSystemService(ConnectivityManager::class.java)?.registerDefaultNetworkCallback(
+            object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) = container.progressSync.retry()
+            },
+        )
     }
 
     /** Covers load through the app's plain HTTP client, which never sends the session's token. */

@@ -77,7 +77,7 @@ class NovelViewModel(
                             chapters = (chaptersResult as ApiResult.Success).value,
                             inLibrary = loaded.inLibrary,
                             favoriteCount = loaded.favoriteCount ?: 0,
-                            progress = localProgress() ?: loaded.progress,
+                            progress = unsentProgress() ?: loaded.progress,
                         )
                     }
                 }
@@ -86,11 +86,19 @@ class NovelViewModel(
     }
 
     /**
-     * Back from the reader: its last save on this device decides "Continue reading", even before
-     * the server has stored it.
+     * Back on the page (from the reader, or the app returning): reads the progress again, so a
+     * place saved on another device shows. A save from this device the server has not accepted
+     * yet is newer and wins.
      */
     fun refreshProgress() {
-        localProgress()?.let { local -> mutableState.update { it.copy(progress = local) } }
+        if (mutableState.value.novel == null) return
+        viewModelScope.launch {
+            val fresh = novels.progress(novelId)
+            mutableState.update { current ->
+                val server = if (fresh is ApiResult.Success) fresh.value else current.progress
+                current.copy(progress = unsentProgress() ?: server)
+            }
+        }
     }
 
     fun toggleLibrary() {
@@ -120,6 +128,6 @@ class NovelViewModel(
         }
     }
 
-    private fun localProgress(): ReadingProgressDto? =
-        progressSync.latest(novelId)?.let { ReadingProgressDto(chapterId = it.chapterId, position = it.position) }
+    private fun unsentProgress(): ReadingProgressDto? =
+        progressSync.unsent(novelId)?.let { ReadingProgressDto(chapterId = it.chapterId, position = it.position) }
 }

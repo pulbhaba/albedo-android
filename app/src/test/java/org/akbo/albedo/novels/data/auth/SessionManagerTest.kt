@@ -13,6 +13,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -152,6 +153,27 @@ class SessionManagerTest {
 
         assertEquals(200, get(client))
         assertEquals(0, refreshCalls.get())
+    }
+
+    @Test
+    fun `a request scoped to another session is never sent with the current token`() {
+        val session = session()
+        val client = authenticatedClient(session)
+        val generation = checkNotNull(session.currentGeneration())
+
+        fun scoped(scope: SessionScope) =
+            client.newCall(
+                Request
+                    .Builder()
+                    .url(server.url("/novels"))
+                    .tag(SessionScope::class.java, scope)
+                    .build(),
+            )
+
+        assertEquals(200, scoped(SessionScope(generation)).execute().use { it.code })
+        val sent = resourceCalls.get()
+        assertThrows(SessionChangedException::class.java) { scoped(SessionScope(generation + 1)).execute() }
+        assertEquals(sent, resourceCalls.get())
     }
 
     @Test

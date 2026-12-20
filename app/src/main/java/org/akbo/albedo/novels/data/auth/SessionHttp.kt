@@ -5,9 +5,21 @@ import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.Route
+import java.io.IOException
 
 private const val AUTHORIZATION = "Authorization"
 private const val BEARER = "Bearer "
+
+/**
+ * Marks a request that belongs to one session (for example a queued progress save): it is sent
+ * only with that session's token and fails instead of using a later session's.
+ */
+data class SessionScope(
+    val generation: Long,
+)
+
+/** The request's session ended before it could be sent. */
+class SessionChangedException : IOException("The session that made this request has ended")
 
 /** Adds the session's bearer token to every request of the authenticated client. */
 class BearerTokenInterceptor(
@@ -18,7 +30,13 @@ class BearerTokenInterceptor(
         if (request.header(AUTHORIZATION) != null) {
             return chain.proceed(request)
         }
-        val token = session.accessTokenForRequest() ?: return chain.proceed(request)
+        val scope = request.tag(SessionScope::class.java)
+        val token =
+            session.accessTokenForRequest()
+                ?: if (scope != null) throw SessionChangedException() else return chain.proceed(request)
+        if (scope != null && scope.generation != token.generation) {
+            throw SessionChangedException()
+        }
         // The tag ties the request to the session that issued its token.
         val tagged =
             request

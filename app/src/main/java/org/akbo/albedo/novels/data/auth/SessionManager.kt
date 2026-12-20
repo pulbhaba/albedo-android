@@ -67,6 +67,9 @@ class SessionManager(
     private val mutableState = MutableStateFlow(stateOf(tokens, reason = null))
     val state: StateFlow<SessionState> = mutableState.asStateFlow()
 
+    /** The current session's generation, or null when signed out. */
+    fun currentGeneration(): Long? = lock.withLock { tokens?.let { generation } }
+
     /** Stores the tokens from a completed sign-in. */
     fun signIn(response: TokenResponse): TokenClaims? =
         lock.withLock {

@@ -36,7 +36,8 @@ fun interface SaveScheduler {
  * - [flush] sends a position that has not been sent yet: on moving to another chapter, leaving
  *   the reader, or the app going to the background.
  *
- * The [sink] sends in order, so an older position never lands after a newer one. Not thread-safe:
+ * The [sink] keeps each handed-over place until the server accepts it and sends it again after a
+ * failure (last write wins), so "saved" here means "handed to the sink". Not thread-safe:
  * call it and run the [scheduler]'s actions on one thread (the main thread in the app).
  */
 class ProgressSaver(

@@ -111,11 +111,13 @@ editor-only or admin-only account never reaches them.
   stops paging. The genre filter is hidden when `GET /genres` fails or returns
   none. Loading, "No novels match", "No novels yet" and error (with Try again)
   are separate states.
-- **Strict lists:** a list endpoint that answers `204` or no body is an empty
-  list; any other body without an `items` array (an HTML proxy page, a
-  different shape) is an error, never an empty list.
+- **Strict lists:** only a `204` or an explicit `{"items": []}` is an empty
+  list; any other body (an empty `200`, `null`, an HTML proxy page, another
+  shape) is an error with Try again, never an empty list. Progress `204` (or
+  `404` from older services) means none; a blank or unreadable `200` is an
+  error.
 - **Covers:** `coverImageUrl` (`/covers/...`) is loaded from the novels base
-  URL, else an `http`/`https` `coverUrl`; otherwise, while loading or on
+  URL, else an `https` `coverUrl` (cleartext covers are skipped); otherwise, while loading or on
   failure, a generated cover with the title's initials (same hue as the web
   app). Images load through a client that never sends the session's token.
 - **Novel page:** metadata, synopsis as plain text, tags, the table of
@@ -132,11 +134,14 @@ editor-only or admin-only account never reaches them.
   another chapter opens, at most every 15 seconds while the reader scrolls,
   and when moving to another chapter, leaving the reader or sending the app to
   the background. Only the reader's own scrolling saves, so reopening a
-  chapter never resets the saved place. Saves are sent in order on an
-  application-wide queue, dropped if another account signs in before they are
-  sent, and failures are ignored (the next save repeats the place). Within one
-  app session the last save on this device decides "Continue reading", even
-  before the server has answered.
+  chapter never resets the saved place. An application-wide queue keeps the
+  latest unsent place per novel until the server accepts it (last write wins)
+  and sends it again on the next save, when the app returns to the foreground
+  and when the network comes back. Saves belong to the session that made them:
+  the request carries the session's generation and is never sent with a later
+  session's token. The novel page and the reader read progress fresh from the
+  server, so a place saved on another device shows; only a place from this
+  device that the server has not accepted yet wins over it.
 
 ![Catalog](docs/screenshots/catalog.png)
 

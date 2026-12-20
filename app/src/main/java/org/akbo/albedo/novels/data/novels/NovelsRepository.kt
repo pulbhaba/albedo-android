@@ -15,11 +15,13 @@ import org.akbo.albedo.novels.data.api.ApiResult
 import org.akbo.albedo.novels.data.api.NovelsApi
 import org.akbo.albedo.novels.data.api.apiCall
 import org.akbo.albedo.novels.data.api.successOrThrow
+import org.akbo.albedo.novels.data.auth.SessionScope
 import retrofit2.Response
 
 /**
  * Reader calls to the novels service, with every failure mapped to an [ApiResult]. List bodies are
- * read strictly: no body (`204`) is an empty list, while a body that is not `{"items": [...]}` is
+ * read strictly: a `204` or `{"items": []}` is an empty list, while any other body (an empty
+ * `200`, `null`, HTML, another shape) is
  * [org.akbo.albedo.novels.data.api.ApiFailure.Malformed], so a broken answer shows the error state
  * and never claims the list is empty.
  */
@@ -54,7 +56,7 @@ class NovelsRepository(
 
     /**
      * The saved progress, or null when there is none: `204` with no body, or `404` from services
-     * that predate the `204` answer. A `200` body that is not progress is malformed.
+     * that predate the `204` answer. A `200` that is blank or not progress is malformed.
      */
     suspend fun progress(novelId: String): ApiResult<ReadingProgressDto?> =
         apiCall {
@@ -66,14 +68,16 @@ class NovelsRepository(
             }
         }
 
+    /** [session] ties the request to the session that made the save (see [SessionScope]). */
     suspend fun saveProgress(
         novelId: String,
         chapterId: String,
         position: Double?,
+        session: SessionScope? = null,
     ): ApiResult<Unit> =
         apiCall {
             api
-                .saveProgress(novelId, SaveProgressRequest(chapterId, position))
+                .saveProgress(novelId, SaveProgressRequest(chapterId, position), session)
                 .successOrThrow()
                 .body()
                 ?.close()
@@ -91,16 +95,24 @@ class NovelsRepository(
             Unit
         }
 
-    /** The body text of a successful response, or null when it has none. Error statuses throw. */
-    private fun bodyOf(response: Response<ResponseBody>): String? =
-        response
-            .successOrThrow()
-            .body()
-            ?.use { it.string() }
-            ?.trim()
-            ?.takeUnless { it.isEmpty() || it == "null" }
+    /**
+     * The body text of a successful response. Only `204` has no body (null); any other success
+     * with a blank body is malformed, like the web app's list readers. Error statuses throw.
+     */
+    private fun bodyOf(response: Response<ResponseBody>): String? {
+        val success = response.successOrThrow()
+        val text = success.body()?.use { it.string() }
+        if (success.code() == NO_CONTENT) {
+            return null
+        }
+        if (text.isNullOrBlank()) {
+            throw SerializationException("Empty response body")
+        }
+        return text
+    }
 
     private companion object {
+        const val NO_CONTENT = 204
         const val NOT_FOUND = 404
     }
 }
@@ -121,8 +133,9 @@ class StrictPage<T>(
 /** Strict readers for list bodies, shared with the tests. */
 object StrictBodies {
     /**
-     * Reads `{"items": [...]}`. Null text (no body) is an empty page; any other body without an
-     * `items` array, or with an item that does not decode, throws [SerializationException].
+     * Reads `{"items": [...]}`. Null text (a `204`) is an empty page; any other body without an
+     * `items` array (including `null`), or with an item that does not decode, throws
+     * [SerializationException].
      */
     fun <T> page(
         text: String?,

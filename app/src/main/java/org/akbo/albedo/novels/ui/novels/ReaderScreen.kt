@@ -40,6 +40,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -143,7 +144,7 @@ fun ReaderScreen(
             Box(Modifier.padding(padding).fillMaxSize()) {
                 val content = state.content
                 when {
-                    state.loading -> LoadingState(stringResource(R.string.chapter_loading))
+                    state.loading || !state.settingsLoaded -> LoadingState(stringResource(R.string.chapter_loading))
                     state.error == ContentError.NotFound ->
                         EmptyState(
                             title = stringResource(R.string.chapter_not_found_title),
@@ -249,7 +250,8 @@ private fun ChapterBody(
     ) {
         Column(
             modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(settings.fontSize.dp),
+            // One line of text between paragraphs (1em), following the system font scale.
+            verticalArrangement = Arrangement.spacedBy(with(LocalDensity.current) { settings.fontSize.sp.toDp() }),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
