@@ -104,8 +104,7 @@ class StringResourcesTest {
                 .filter { it.extension == "kt" }
                 .flatMap { file ->
                     KotlinText.hardCoded(file.readText()).map { (line, text) -> "${file.name}:$line: $text" }
-                }
-                .toList()
+                }.toList()
         assertEquals(emptyList<String>(), found)
     }
 
