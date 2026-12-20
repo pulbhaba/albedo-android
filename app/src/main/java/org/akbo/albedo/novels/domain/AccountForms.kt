@@ -60,7 +60,8 @@ object RegistrationValidation {
 
         when {
             emailAddress.isEmpty() -> errors[RegistrationField.EMAIL] = Message.EMAIL_REQUIRED.asForm()
-            !AccountRules.isEmail(emailAddress) -> errors[RegistrationField.EMAIL] = Message.EMAIL_INVALID.asForm()
+            AccountRules.hasHiddenCharacter(emailAddress) || !AccountRules.isEmail(emailAddress) ->
+                errors[RegistrationField.EMAIL] = Message.EMAIL_INVALID.asForm()
         }
 
         AccountRules.validatePassword(form.password)?.let { errors[RegistrationField.PASSWORD] = it.asForm() }
@@ -196,7 +197,7 @@ object ProfileValidation {
         val emailAddress = form.emailAddress.trim()
         when {
             emailAddress.isEmpty() -> errors[ProfileField.EMAIL] = Message.EMAIL_REQUIRED_PROFILE.asForm()
-            hasDisallowedCharacter(emailAddress) || !AccountRules.isEmail(emailAddress) ->
+            AccountRules.hasHiddenCharacter(emailAddress) || !AccountRules.isEmail(emailAddress) ->
                 errors[ProfileField.EMAIL] = Message.EMAIL_INVALID.asForm()
         }
         return FormErrors(errors)

@@ -15,8 +15,9 @@ class ModerationRulesTest {
         // Code points, not UTF-16 units.
         assertNull(ModerationRules.reasonProblem("\uD83D\uDE00".repeat(500)))
         assertNull(ModerationRules.reasonProblem("සිංහල හේතුව"))
-        // The service refuses every format character, the zero-width joiner of "ශ්‍රී" included.
-        assertEquals(ModerationProblem.REASON_INVISIBLE, ModerationRules.reasonProblem("ශ්\u200Dරී"))
+        // The shared joiner rule accepts the zero-width joiner of "ශ්‍රී".
+        assertNull(ModerationRules.reasonProblem("ශ්\u200Dරී"))
+        assertNull(ModerationRules.reasonProblem("ශ්\u200Dරී ලංකාව\nඅ\u200Cවන"))
     }
 
     @Test
@@ -24,6 +25,13 @@ class ModerationRulesTest {
         assertNull(ModerationRules.reasonProblem("Copied text.\r\nSee\tthe report."))
         assertEquals(ModerationProblem.REASON_INVISIBLE, ModerationRules.reasonProblem("bad\u0000reason"))
         assertEquals(ModerationProblem.REASON_INVISIBLE, ModerationRules.reasonProblem("bad\u202Ereason"))
+        assertEquals(ModerationProblem.REASON_INVISIBLE, ModerationRules.reasonProblem("bad\u200Breason"))
+        assertEquals(ModerationProblem.REASON_INVISIBLE, ModerationRules.reasonProblem("bad\uE000reason"))
+        // Joiners next to a line break, tab or space, or doubled, are refused.
+        assertEquals(ModerationProblem.REASON_INVISIBLE, ModerationRules.reasonProblem("bad\n\u200Dreason"))
+        assertEquals(ModerationProblem.REASON_INVISIBLE, ModerationRules.reasonProblem("bad\u200D\treason"))
+        assertEquals(ModerationProblem.REASON_INVISIBLE, ModerationRules.reasonProblem("bad \u200Creason"))
+        assertEquals(ModerationProblem.REASON_INVISIBLE, ModerationRules.reasonProblem("bad\u200D\u200Dreason"))
     }
 
     @Test
@@ -48,6 +56,19 @@ class ModerationRulesTest {
         assertNull(ModerationRules.nameProblem("a".repeat(60)))
         assertEquals(ModerationProblem.NAME_TOO_LONG, ModerationRules.nameProblem("a".repeat(61)))
         assertEquals(ModerationProblem.NAME_INVISIBLE, ModerationRules.nameProblem("Zero\u200Bwidth"))
+    }
+
+    @Test
+    fun `genre names follow the shared joiner rule`() {
+        assertNull(ModerationRules.nameProblem("ශ්\u200Dරී"))
+        assertNull(ModerationRules.nameProblem("അവന\u0D4D\u200D പോയി"))
+        assertNull(ModerationRules.nameProblem("ಕ\u0CCD\u200D"))
+        assertNull(ModerationRules.nameProblem("क\u094D\u200C\u200Dष"))
+        assertNull(ModerationRules.nameProblem("❤\uFE0F\u200D🔥"))
+        val refused = listOf("\u200DFantasy", "Fantasy\u200C", "Fan\u200D\u200Dtasy", "Fan \u200Dtasy", "Fan\u202Etasy")
+        for (name in refused) {
+            assertEquals(name, ModerationProblem.NAME_INVISIBLE, ModerationRules.nameProblem(name))
+        }
     }
 
     @Test

@@ -64,11 +64,19 @@ class AccountRulesTest {
     }
 
     @Test
-    fun `allows a zero-width joiner between visible characters`() {
+    fun `follows the shared joiner rule`() {
         assertFalse(AccountRules.hasDisallowedCharacter("👩\u200D💻"))
-        assertFalse(AccountRules.hasDisallowedCharacter("ශ්‍රී"))
+        assertFalse(AccountRules.hasDisallowedCharacter("ශ්\u200Dරී"))
+        assertFalse(AccountRules.hasDisallowedCharacter("අ\u200Cවන"))
         assertTrue(AccountRules.hasDisallowedCharacter("\u200Dpen"))
         assertTrue(AccountRules.hasDisallowedCharacter("pen\u200D"))
+        assertTrue(AccountRules.hasDisallowedCharacter("pen \u200Dname"))
+    }
+
+    @Test
+    fun `email addresses refuse every joiner`() {
+        assertTrue(AccountRules.hasHiddenCharacter("rea\u200Dder@example.org"))
+        assertFalse(AccountRules.hasHiddenCharacter("reader@example.org"))
     }
 
     @Test
