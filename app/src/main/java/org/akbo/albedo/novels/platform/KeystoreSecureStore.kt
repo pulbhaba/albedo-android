@@ -13,6 +13,7 @@ import org.akbo.albedo.novels.data.auth.TokenStore
 import java.io.File
 import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.ProviderException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -45,6 +46,10 @@ class KeystoreSecureFile(
             delete()
             null
         } catch (_: IllegalArgumentException) {
+            delete()
+            null
+        } catch (_: ProviderException) {
+            // Some devices report Keystore failures as this RuntimeException.
             delete()
             null
         }
@@ -93,7 +98,10 @@ class KeystoreSecureFile(
     }
 }
 
-/** A JSON value in a [KeystoreSecureFile]. */
+/**
+ * A JSON value in a [KeystoreSecureFile]. Storage never crashes the app: a value that cannot be
+ * read is absent, and a value that cannot be written lives only in memory for this process.
+ */
 private class EncryptedJson<T>(
     private val file: KeystoreSecureFile,
     private val serializer: KSerializer<T>,
@@ -101,15 +109,27 @@ private class EncryptedJson<T>(
     private val json = Json { ignoreUnknownKeys = true }
 
     fun load(): T? =
-        file.read()?.let { bytes ->
-            runCatching {
-                json.decodeFromString(serializer, bytes.toString(Charsets.UTF_8))
-            }.getOrNull()
+        guarded(null) {
+            file.read()?.let { bytes -> json.decodeFromString(serializer, bytes.toString(Charsets.UTF_8)) }
         }
 
-    fun save(value: T) = file.write(json.encodeToString(serializer, value).toByteArray(Charsets.UTF_8))
+    fun save(value: T) =
+        guarded(Unit) {
+            file.write(json.encodeToString(serializer, value).toByteArray(Charsets.UTF_8))
+        }
 
-    fun clear() = file.delete()
+    fun clear() = guarded(Unit) { file.delete() }
+
+    private inline fun <R> guarded(
+        fallback: R,
+        block: () -> R,
+    ): R =
+        try {
+            block()
+        } catch (_: Exception) {
+            // Keystore (GeneralSecurityException, ProviderException), file and decoding failures.
+            fallback
+        }
 }
 
 class KeystoreTokenStore(
