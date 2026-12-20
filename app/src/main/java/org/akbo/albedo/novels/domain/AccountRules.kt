@@ -20,7 +20,6 @@ object AccountRules {
     /** `UsernamePolicy.PATTERN`: length, allowed characters, first character and dots. */
     private val usernamePattern = Regex("^(?=.{3,32}$)(?!.*\\.\\.)[A-Za-z0-9][A-Za-z0-9_.-]*[A-Za-z0-9_-]$")
     private val email = Regex("^[^@\\s]+@[^@\\s]+$")
-    private val whitespace = Regex("(?U)\\s")
     private val uppercase = Regex("\\p{Lu}")
     private val lowercase = Regex("\\p{Ll}")
     private val digit = Regex("\\p{Nd}")
@@ -41,7 +40,8 @@ object AccountRules {
     fun validatePassword(password: String): Message? {
         val weak =
             password.length < PASSWORD_MIN_LENGTH ||
-                whitespace.containsMatchIn(password) ||
+                // Unicode whitespace; Android's regex engine has no `(?U)` flag.
+                password.any { it.isWhitespace() } ||
                 !uppercase.containsMatchIn(password) ||
                 !lowercase.containsMatchIn(password) ||
                 !digit.containsMatchIn(password) ||

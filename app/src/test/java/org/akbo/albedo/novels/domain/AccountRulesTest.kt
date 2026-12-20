@@ -42,6 +42,7 @@ class AccountRulesTest {
             "NoDigitsHere-x",
             "NoSymbols12345",
             "Has Space-123",
+            "Has\u00A0Space-123",
         ).forEach {
             assertEquals(it, Message.PASSWORD_RULE, AccountRules.validatePassword(it))
         }
