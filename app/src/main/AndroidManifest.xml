@@ -45,9 +45,9 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data
-                    android:path="/oauth2redirect"
-                    android:scheme="${oauthRedirectScheme}" />
+                <!-- Scheme only: the redirect URI has no host, so a path cannot be matched here.
+                     SignInCoordinator checks the path and the state before using a redirect. -->
+                <data android:scheme="${oauthRedirectScheme}" />
             </intent-filter>
         </activity>
     </application>
