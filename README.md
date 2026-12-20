@@ -248,7 +248,11 @@ and the service answers `404` for another writer's novel.
   longer found).
 - **Covers:** in the novel settings, the Android photo picker chooses an image;
   JPEG, PNG or WebP, at most 2 MB, each side 200–4000 pixels are checked
-  first, then `PUT /manuscripts/{id}/cover` sends the raw bytes with the image
+  first. A larger JPEG, PNG or WebP, such as a phone photo, is scaled off the
+  main thread to 1600 pixels on the long edge (the size the service keeps) and
+  re-encoded as JPEG under 2 MB, stepping the quality down; other types and
+  images under 200 pixels are still refused. Then
+  `PUT /manuscripts/{id}/cover` sends the raw bytes with the image
   type, with progress and Cancel. `413`, `415` and `400` have their own
   messages. "Remove uploaded cover" asks, then sends `DELETE`. The public
   `/covers/...` URL answers `404` until the novel is publicly visible, so the
