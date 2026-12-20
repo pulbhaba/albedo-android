@@ -11,6 +11,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import org.akbo.albedo.novels.data.admin.AdminUserDto
+import org.akbo.albedo.novels.data.admin.UserFilters
 import org.akbo.albedo.novels.data.auth.SignInState
 import org.akbo.albedo.novels.data.auth.SignOutReason
 import org.akbo.albedo.novels.domain.AppArea
@@ -19,6 +21,9 @@ import org.akbo.albedo.novels.domain.Message
 import org.akbo.albedo.novels.domain.RegistrationField
 import org.akbo.albedo.novels.domain.RegistrationForm
 import org.akbo.albedo.novels.domain.ResetOutcome
+import org.akbo.albedo.novels.domain.admin.PagedListState
+import org.akbo.albedo.novels.domain.admin.UserDetailState
+import org.akbo.albedo.novels.domain.admin.WriterRequestsState
 import org.akbo.albedo.novels.domain.asForm
 import org.akbo.albedo.novels.domain.novels.LibraryState
 import org.akbo.albedo.novels.domain.novels.RemovedNovel
@@ -27,6 +32,11 @@ import org.akbo.albedo.novels.domain.writer.EditorState
 import org.akbo.albedo.novels.domain.writer.MyNovelsState
 import org.akbo.albedo.novels.domain.writer.NovelFormState
 import org.akbo.albedo.novels.ui.account.AccountScreen
+import org.akbo.albedo.novels.ui.admin.AdminHome
+import org.akbo.albedo.novels.ui.admin.AdminSection
+import org.akbo.albedo.novels.ui.admin.AdminUserScreen
+import org.akbo.albedo.novels.ui.admin.AdminUsersSection
+import org.akbo.albedo.novels.ui.admin.WriterRequestsSection
 import org.akbo.albedo.novels.ui.library.LibraryScreen
 import org.akbo.albedo.novels.ui.novels.CatalogScreen
 import org.akbo.albedo.novels.ui.novels.CatalogState
@@ -425,4 +435,85 @@ class ScreenshotCapture {
                 Surface { ReaderSettingsPanel(NovelFixtures.readerLast.settings, onChange = {}) }
             }
         }
+
+    @Composable
+    private fun AdminShell(
+        section: AdminSection? = AdminSection.USERS,
+        content: @Composable () -> Unit,
+    ) = SignedInShell(
+        roles = AdminFixtures.admin,
+        startArea = AppArea.ADMIN,
+        badges = mapOf(AppArea.ADMIN to 2),
+    ) { _, _ ->
+        if (section == null) {
+            content()
+        } else {
+            AdminHome(section = section, pendingCount = 2, onSection = {}) { content() }
+        }
+    }
+
+    @Composable
+    private fun AdminUsers(state: PagedListState<AdminUserDto, UserFilters>) =
+        AdminUsersSection(
+            state = state,
+            onFilters = {},
+            onRetry = {},
+            onRefresh = {},
+            onLoadMore = {},
+            onDismissRefreshError = {},
+            onOpenUser = {},
+        )
+
+    @Composable
+    private fun AdminUser(state: UserDetailState) =
+        AdminUserScreen(
+            username = state.user?.username.orEmpty(),
+            state = state,
+            onBack = {},
+            onRetry = {},
+            onRefresh = {},
+            onChange = {},
+            onConfirm = {},
+            onDismissConfirm = {},
+            onDismissRefreshError = {},
+        )
+
+    @Composable
+    private fun Requests(state: WriterRequestsState) =
+        WriterRequestsSection(
+            state = state,
+            pendingCount = 2,
+            onFilter = {},
+            onRetry = {},
+            onRefresh = {},
+            onApprove = {},
+            onReject = {},
+            onReason = {},
+            onSubmit = {},
+            onCancel = {},
+            onDismissMessage = {},
+            onDismissRefreshError = {},
+        )
+
+    @Test
+    fun adminUsers() = capture("admin-users") { AdminShell { AdminUsers(AdminFixtures.usersState) } }
+
+    @Test
+    fun adminUser() = capture("admin-user") { AdminShell(section = null) { AdminUser(AdminFixtures.userState) } }
+
+    @Test
+    fun adminUserLastAdmin() =
+        capture("admin-user-last-admin") { AdminShell(section = null) { AdminUser(AdminFixtures.ownAccountRefused) } }
+
+    @Test
+    fun adminUserConfirmDisable() =
+        capture("admin-user-confirm-disable") { AdminShell(section = null) { AdminUser(AdminFixtures.confirmDisable) } }
+
+    @Test
+    fun adminRequests() =
+        capture("admin-requests") { AdminShell(AdminSection.REQUESTS) { Requests(AdminFixtures.requestsState) } }
+
+    @Test
+    fun adminRequestReject() =
+        capture("admin-request-reject") { AdminShell(AdminSection.REQUESTS) { Requests(AdminFixtures.rejectDialog) } }
 }

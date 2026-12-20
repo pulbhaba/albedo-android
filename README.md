@@ -258,6 +258,32 @@ and the service answers `404` for another writer's novel.
 
 ![My novels](docs/screenshots/editor-home.png)
 
+## Administration
+
+Administrators (`ROLE_ADMIN`) get the Admin tab. The role grants no reading or
+writing: an admin-only account sees only Admin and Account, and never a draft.
+The tab shows the number of pending writer requests. Every request carries the
+session it was made in, lists are read strictly (only `204` or an explicit
+empty list or page is empty), answers to older loads are dropped, a failed
+refresh keeps what is shown, and a change is shown only once the service
+confirms it.
+
+- **Users** (auth `/admin/users`): search by username, name or email, filter by
+  role and enabled, 20 per page with the total and Load more. An account shows
+  a switch per role (Reader, Writer, Administrator) and Account enabled. A
+  switch moves only with the service's answer; while one change is saving,
+  every switch waits. Removing the administrator role and disabling ask first.
+  The service refuses both for the last enabled administrator (`409`) and the
+  screen shows its message. Your own account carries a warning. Changes apply
+  at the person's next sign-in or token refresh.
+- **Writer requests** (auth `/admin/promotions`): Pending, Approved and
+  Rejected lists. Approve or Reject opens a dialog with an optional reason (at
+  most 1024 characters) that the requester sees; the request leaves Pending
+  only when the service confirms. Approval adds `ROLE_EDITOR` and keeps the
+  other roles.
+
+![Users](docs/screenshots/admin-users.png)
+
 ## Roles and areas
 
 Roles come from the access token's `roles` claim and are independent.
@@ -324,7 +350,9 @@ app/src/main/java/org/akbo/albedo/novels/
   AlbedoApplication.kt, AppContainer.kt, MainActivity.kt
   OAuthRedirectActivity.kt  receives the OAuth redirect, forwards it
   config/       AppConfig from BuildConfig
-  data/api/     OkHttp + Retrofit setup, error mapping, NovelsApi, ManuscriptsApi
+  data/api/     OkHttp + Retrofit setup, error mapping, strict body readers,
+                NovelsApi, ManuscriptsApi, AdminApi
+  data/admin/   administration models and AdminRepository (strict bodies)
   data/auth/    PKCE, authorize URL and redirect, token client, JWT claims,
                 SessionManager, interceptor and authenticator, sign-in flow
   data/account/ account, role request, registration and reset endpoints
@@ -332,6 +360,7 @@ app/src/main/java/org/akbo/albedo/novels/
                 ManuscriptsRepository (strict bodies), progress queue
   domain/       roles, areas, account validation and error messages
   domain/novels/ catalog paging, covers, reader rules, progress saver, library
+  domain/admin/ admin rules, paged lists, user, writer request controllers
   domain/writer/ novel form and cover rules, chapter save queue and local copies,
                 controllers for My novels, novel page, form, editor and covers
   platform/     Keystore-encrypted storage, Custom Tabs launcher, reader settings,
@@ -340,6 +369,7 @@ app/src/main/java/org/akbo/albedo/novels/
   ui/signedout/ start, create account and forgot password screens
   ui/signedin/  area tabs, forbidden state, placeholders
   ui/account/   Account screen
+  ui/admin/     Admin area: users, account detail, writer requests
   ui/writer/    Become a writer, My novels, novel page, novel form, cover upload
                 and chapter editor screens
   ui/novels/    catalog, novel page, reader and their view models
