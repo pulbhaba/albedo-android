@@ -22,8 +22,8 @@ import org.akbo.albedo.novels.domain.ResetOutcome
 import org.akbo.albedo.novels.domain.asForm
 import org.akbo.albedo.novels.domain.novels.LibraryState
 import org.akbo.albedo.novels.domain.novels.RemovedNovel
-import org.akbo.albedo.novels.ui.library.LibraryScreen
 import org.akbo.albedo.novels.ui.account.AccountScreen
+import org.akbo.albedo.novels.ui.library.LibraryScreen
 import org.akbo.albedo.novels.ui.novels.CatalogScreen
 import org.akbo.albedo.novels.ui.novels.CatalogState
 import org.akbo.albedo.novels.ui.novels.ContentsPanel
