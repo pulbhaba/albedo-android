@@ -174,7 +174,6 @@ private fun UserDetail(
                 modifier = Modifier.testTag(AdminUserTags.OWN_ACCOUNT),
             )
         }
-        Notice(text = stringResource(R.string.admin_changes_apply_later))
         SectionCard(
             title = stringResource(R.string.admin_roles_title),
             subtitle = stringResource(R.string.admin_roles_subtitle),
@@ -214,6 +213,7 @@ private fun UserDetail(
                 testTag = AdminUserTags.ENABLED,
             )
         }
+        Notice(text = stringResource(R.string.admin_changes_apply_later))
         SectionCard(title = stringResource(R.string.admin_details_title), subtitle = null) {
             val none = stringResource(R.string.admin_none)
             Detail(stringResource(R.string.admin_detail_email), user.emailAddress?.takeIf { it.isNotBlank() } ?: none)
