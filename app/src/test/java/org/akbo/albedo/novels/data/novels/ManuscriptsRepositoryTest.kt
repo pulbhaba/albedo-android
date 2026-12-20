@@ -200,4 +200,45 @@ class ManuscriptsRepositoryTest {
             respond(404, """{"error":"not_found","message":"Chapter not found."}""")
             assertEquals(404, (failure(repository.delete("n1")) as ApiFailure.Http).status)
         }
+
+    @Test
+    fun `a cover is uploaded as the raw body with its own type and progress`() =
+        runBlocking {
+            respond(200, novelJson.replace("\"coverImageUrl\":null", "\"coverImageUrl\":\"/covers/n1/abc.png\""))
+            val bytes = ByteArray(40_000) { (it % 251).toByte() }
+            val progress = mutableListOf<Float>()
+
+            val novel = success(repository.uploadCover("n1", bytes, "image/png") { progress += it })
+
+            val request = server.takeRequest()
+            assertEquals("PUT", request.method)
+            assertEquals("/manuscripts/n1/cover", request.url.encodedPath)
+            assertEquals("image/png", request.headers["Content-Type"])
+            assertEquals(bytes.toList(), request.body!!.toByteArray().toList())
+            assertEquals(1f, progress.last())
+            assertTrue(progress.size > 2)
+            assertEquals("/covers/n1/abc.png", novel.coverImageUrl)
+
+            respond(413, """{"error":"payload_too_large","message":"Too large.","field":"body"}""")
+            assertEquals(413, (failure(repository.uploadCover("n1", bytes, "image/png")) as ApiFailure.Http).status)
+        }
+
+    @Test
+    fun `the author's cover is bytes, or null without one`() =
+        runBlocking {
+            server.enqueue(
+                MockResponse
+                    .Builder()
+                    .code(200)
+                    .addHeader("Content-Type", "image/png")
+                    .body(okio.Buffer().write(byteArrayOf(1, 2, 3)))
+                    .build(),
+            )
+            assertEquals(listOf<Byte>(1, 2, 3), success(repository.ownerCover("n1"))?.toList())
+            assertEquals("/manuscripts/n1/cover", server.takeRequest().url.encodedPath)
+            respond(404, """{"error":"not_found","message":"No cover."}""")
+            assertEquals(null, success(repository.ownerCover("n1")))
+            respond(204)
+            success(repository.removeCover("n1"))
+        }
 }

@@ -10,9 +10,12 @@ import org.akbo.albedo.novels.data.auth.PendingAuthorization
 import org.akbo.albedo.novels.data.auth.PendingAuthorizationStore
 import org.akbo.albedo.novels.data.auth.StoredTokens
 import org.akbo.albedo.novels.data.auth.TokenStore
+import org.akbo.albedo.novels.domain.writer.DraftStore
+import org.akbo.albedo.novels.domain.writer.LocalDraft
 import java.io.File
 import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.MessageDigest
 import java.security.ProviderException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -167,4 +170,38 @@ class KeystorePendingAuthorizationStore(
     override fun save(pending: PendingAuthorization) = stored.save(pending)
 
     override fun clear() = stored.clear()
+}
+
+/**
+ * Unsaved chapter text, one encrypted file per account, novel and chapter under
+ * `noBackupFilesDir/drafts` (excluded from backups and device transfer). File names are hashes, so
+ * they reveal nothing about the account or the novel.
+ */
+class KeystoreDraftStore(
+    private val context: Context,
+) : DraftStore {
+    init {
+        File(context.noBackupFilesDir, DIRECTORY).mkdirs()
+    }
+
+    private fun file(key: String) =
+        EncryptedJson(KeystoreSecureFile(context, "$DIRECTORY/${fileName(key)}"), LocalDraft.serializer())
+
+    override fun read(key: String): LocalDraft? = file(key).load()
+
+    override fun write(
+        key: String,
+        draft: LocalDraft,
+    ) = file(key).save(draft)
+
+    override fun clear(key: String) = file(key).clear()
+
+    private fun fileName(key: String): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(key.toByteArray(Charsets.UTF_8))
+        return digest.joinToString("") { "%02x".format(it) } + ".bin"
+    }
+
+    private companion object {
+        const val DIRECTORY = "drafts"
+    }
 }

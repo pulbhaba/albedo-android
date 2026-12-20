@@ -134,6 +134,42 @@ class ManuscriptsRepository(
     ): ApiResult<ManuscriptChapterDto> =
         apiCall { decode(api.unpublish(novelId, chapterId, session), ManuscriptChapterDto.serializer()) }
 
+    /**
+     * Uploads a cover as the raw request body with its own media type (JPEG, PNG or WebP, at most
+     * 2 MiB). [onProgress] gets the fraction sent, 0 to 1. Cancelling the calling coroutine cancels
+     * the upload. Answers the novel with its new `coverImageUrl`.
+     */
+    suspend fun uploadCover(
+        novelId: String,
+        image: ByteArray,
+        mediaType: String,
+        onProgress: (Float) -> Unit = {},
+    ): ApiResult<ManuscriptDto> =
+        apiCall {
+            val body = ProgressBody(image, mediaType.toMediaType(), onProgress)
+            decode(api.uploadCover(novelId, body, session), ManuscriptDto.serializer())
+        }
+
+    /** Removes the uploaded cover; the novel falls back to its cover URL. */
+    suspend fun removeCover(novelId: String): ApiResult<Unit> = apiCall { done(api.removeCover(novelId, session)) }
+
+    /**
+     * The author's uploaded cover as bytes, or null without one (`404`). Only the author's own
+     * route carries the token; public cover URLs never do.
+     */
+    suspend fun ownerCover(novelId: String): ApiResult<ByteArray?> =
+        apiCall {
+            val response = api.cover(novelId, session)
+            if (response.code() == NOT_FOUND) {
+                response.errorBody()?.close()
+                null
+            } else {
+                val bytes = response.successOrThrow().body()?.use { it.bytes() }
+                if (bytes == null || bytes.isEmpty()) throw SerializationException("Empty cover")
+                bytes
+            }
+        }
+
     private fun JsonObject.asBody(): RequestBody =
         json.encodeToString(JsonObject.serializer(), this).toRequestBody(JSON_MEDIA_TYPE)
 
@@ -171,6 +207,34 @@ class ManuscriptsRepository(
     companion object {
         const val PAGE_SIZE = 50
         private const val NO_CONTENT = 204
+        private const val NOT_FOUND = 404
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
+    }
+}
+
+/** A request body of [bytes] that reports the fraction written, in chunks. */
+private class ProgressBody(
+    private val bytes: ByteArray,
+    private val type: okhttp3.MediaType,
+    private val onProgress: (Float) -> Unit,
+) : RequestBody() {
+    override fun contentType(): okhttp3.MediaType = type
+
+    override fun contentLength(): Long = bytes.size.toLong()
+
+    override fun writeTo(sink: okio.BufferedSink) {
+        var written = 0
+        onProgress(0f)
+        while (written < bytes.size) {
+            val count = minOf(CHUNK, bytes.size - written)
+            sink.write(bytes, written, count)
+            written += count
+            sink.flush()
+            onProgress(written.toFloat() / bytes.size)
+        }
+    }
+
+    private companion object {
+        const val CHUNK = 16 * 1024
     }
 }
