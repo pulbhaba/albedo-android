@@ -275,4 +275,7 @@
     <string name="library_undo_failed">“%1$s” නැවත ඔබගේ පුස්තකාලයට එක් කළ නොහැකි විය. %2$s</string>
     <string name="library_start_failed">පළමු පරිච්ඡේදය විවෘත කළ නොහැකි විය. %1$s</string>
     <string name="library_opening">පළමු පරිච්ඡේදය විවෘත කරමින්…</string>
+    <string name="library_open_novel">නවකතා පිටුව විවෘත කරන්න</string>
+    <string name="library_continue_description">“%1$s” දිගටම කියවන්න</string>
+    <string name="library_start_description">“%1$s” කියවීම අරඹන්න</string>
 </resources>

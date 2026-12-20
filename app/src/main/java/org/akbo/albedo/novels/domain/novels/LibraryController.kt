@@ -103,6 +103,12 @@ class LibraryController(
     /** Undos on their way: kept in every answer until they finish. */
     private val adding = mutableMapOf<String, RemovedNovel>()
 
+    /** The list's order in the last answer (novel IDs, including novels being removed or added back). */
+    private var order: List<String> = emptyList()
+
+    /** Counts removals started; only the latest one may offer Undo. */
+    private var removals = 0L
+
     /** Bumped by [leave]: results of actions started on an earlier visit no longer offer Undo or navigate. */
     private var visit = 0L
 
@@ -149,8 +155,13 @@ class LibraryController(
         mutableState.update { current ->
             when (result) {
                 is ApiResult.Success -> {
+                    var nextOrder = result.value.map { it.novel.id }
+                    (removing.keys + adding.keys).forEach { id ->
+                        nextOrder = Library.keepInOrder(nextOrder, id, order)
+                    }
+                    order = nextOrder
                     var items = result.value.filterNot { it.novel.id in removing }
-                    adding.values.forEach { items = Library.restore(items, it.item, it.index) }
+                    adding.values.forEach { items = Library.restore(items, it.item, it.index, order) }
                     current.copy(
                         status = statusOf(items),
                         items = items,
@@ -184,6 +195,7 @@ class LibraryController(
         if (index < 0) return
         val entry = RemovedNovel(current.items[index], index)
         val startedOn = visit
+        val removal = ++removals
         removing[novelId] = entry
         mutableState.update {
             val items = Library.without(it.items, novelId)
@@ -200,9 +212,11 @@ class LibraryController(
                 }
             mutableState.update {
                 when (result) {
-                    is ApiResult.Success -> if (startedOn == visit) it.copy(undo = entry) else it
+                    // Only the latest removal offers Undo, even when an earlier one finishes later.
+                    is ApiResult.Success ->
+                        if (startedOn == visit && removal == removals) it.copy(undo = entry) else it
                     is ApiResult.Failure -> {
-                        val items = Library.restore(it.items, entry.item, entry.index)
+                        val items = Library.restore(it.items, entry.item, entry.index, order)
                         it.copy(
                             items = items,
                             status = statusOf(items),
@@ -222,7 +236,7 @@ class LibraryController(
         if (novelId in adding || novelId in removing) return
         adding[novelId] = entry
         mutableState.update {
-            val items = Library.restore(it.items, entry.item, entry.index)
+            val items = Library.restore(it.items, entry.item, entry.index, order)
             it.copy(
                 items = items,
                 status = statusOf(items),

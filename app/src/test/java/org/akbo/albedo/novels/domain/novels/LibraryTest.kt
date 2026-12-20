@@ -97,6 +97,21 @@ class LibraryTest {
     }
 
     @Test
+    fun `restore follows the last known order whatever order restores happen in`() {
+        val a = item("a")
+        val b = item("b")
+        val c = item("c")
+        val order = listOf("a", "b", "c")
+
+        assertEquals(listOf(a, b, c), Library.restore(Library.restore(listOf(b), a, 0, order), c, 1, order))
+        assertEquals(listOf(a, b, c), Library.restore(Library.restore(listOf(b), c, 1, order), a, 0, order))
+        // Unknown to the order: back at its index.
+        assertEquals(listOf(a, c, b), Library.restore(listOf(a, b), c, 1, order = listOf("a", "b")))
+        assertEquals(listOf("a", "b", "c"), Library.keepInOrder(listOf("a", "c"), "b", order))
+        assertEquals(listOf("a", "c"), Library.keepInOrder(listOf("a", "c"), "x", order))
+    }
+
+    @Test
     fun `restore puts a novel back at its place once`() {
         val a = item("a")
         val b = item("b")

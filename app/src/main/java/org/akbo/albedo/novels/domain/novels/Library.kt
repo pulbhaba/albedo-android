@@ -65,16 +65,48 @@ object Library {
     }
 
     /**
-     * [items] with [item] back at [index] (or at the end when the list got shorter); unchanged
-     * when the novel is already listed, so a restore never shows a novel twice.
+     * [items] with [item] back at its place, unchanged when the novel is already listed (a restore
+     * never shows a novel twice). [order] is the list's order as last known (novel IDs): the novel
+     * goes before the first later novel that is still listed, or at the end, so restores that
+     * happen in any order rebuild the original order. A novel missing from [order] goes back at
+     * [index] (or at the end when the list got shorter).
      */
     fun restore(
         items: List<LibraryItemDto>,
         item: LibraryItemDto,
         index: Int,
+        order: List<String> = emptyList(),
     ): List<LibraryItemDto> {
         if (items.any { it.novel.id == item.novel.id }) return items
-        return items.toMutableList().apply { add(index.coerceIn(0, size), item) }
+        val ids = items.map { it.novel.id }
+        val position = placeIn(ids, item.novel.id, order) ?: index.coerceIn(0, items.size)
+        return items.toMutableList().apply { add(position, item) }
+    }
+
+    /**
+     * [order] with [novelId] placed by [previousOrder] (before the first later ID still in
+     * [order], else at the end); unchanged when it is already there or [previousOrder] does not know it.
+     */
+    fun keepInOrder(
+        order: List<String>,
+        novelId: String,
+        previousOrder: List<String>,
+    ): List<String> {
+        if (novelId in order) return order
+        val position = placeIn(order, novelId, previousOrder) ?: return order
+        return order.toMutableList().apply { add(position, novelId) }
+    }
+
+    /** Where [novelId] goes in [ids] by [order], or null when [order] does not know it. */
+    private fun placeIn(
+        ids: List<String>,
+        novelId: String,
+        order: List<String>,
+    ): Int? {
+        val known = order.indexOf(novelId)
+        if (known < 0) return null
+        val next = order.drop(known + 1).firstOrNull { it in ids } ?: return ids.size
+        return ids.indexOf(next)
     }
 
     /** [items] without the novel [novelId]. */

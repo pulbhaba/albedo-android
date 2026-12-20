@@ -192,8 +192,9 @@ class SessionManager(
     }
 
     private fun end(reason: SignOutReason) {
-        store.clear()
+        // Flag first: if the process dies in between, the next sign-in still asks for the form.
         runCatching(onSessionEnded)
+        store.clear()
         generation++
         tokens = null
         mutableState.value = SessionState.SignedOut(reason)
@@ -201,12 +202,19 @@ class SessionManager(
 
     /** An expired access token without a refresh token cannot be renewed: drop it at startup. */
     private fun loadUsable(): StoredTokens? {
-        val stored = runCatching { store.load() }.getOrNull() ?: return null
+        val loaded = runCatching { store.load() }
+        val stored =
+            loaded.getOrElse {
+                // A stored session that cannot be read (for example after a Keystore reset) has ended.
+                runCatching(onSessionEnded)
+                runCatching { store.clear() }
+                return null
+            } ?: return null
         val usable =
             TokenClaims.decode(stored.accessToken) != null && (stored.refreshToken != null || !stored.isExpired())
         if (!usable) {
-            store.clear()
             runCatching(onSessionEnded)
+            store.clear()
             return null
         }
         return stored

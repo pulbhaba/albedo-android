@@ -582,6 +582,66 @@ class SessionManagerTest {
     }
 
     @Test
+    fun `the login flag is written before the stored session is cleared`() {
+        val loginPrompt = InMemoryLoginPromptStore()
+        val flaggedWhenCleared = mutableListOf<Boolean>()
+        val recording =
+            object : TokenStore {
+                var tokens: StoredTokens? = store.tokens
+
+                override fun load(): StoredTokens? = tokens
+
+                override fun save(tokens: StoredTokens) {
+                    this.tokens = tokens
+                }
+
+                override fun clear() {
+                    flaggedWhenCleared += loginPrompt.isLoginRequired()
+                    tokens = null
+                }
+            }
+        val session =
+            SessionManager(recording, authService, nowSeconds = { now }) { loginPrompt.setLoginRequired(true) }
+
+        session.signOut()
+
+        assertEquals(listOf(true), flaggedWhenCleared)
+    }
+
+    @Test
+    fun `a stored session that cannot be read is an ended session`() {
+        val loginPrompt = InMemoryLoginPromptStore()
+        var cleared = false
+        val unreadable =
+            object : TokenStore {
+                override fun load(): StoredTokens? = error("Keystore key removed")
+
+                override fun save(tokens: StoredTokens) = Unit
+
+                override fun clear() {
+                    cleared = true
+                }
+            }
+
+        val session =
+            SessionManager(unreadable, authService, nowSeconds = { now }) { loginPrompt.setLoginRequired(true) }
+
+        assertEquals(SessionState.SignedOut(null), session.state.value)
+        assertTrue(loginPrompt.isLoginRequired())
+        assertTrue(cleared)
+    }
+
+    @Test
+    fun `no stored session at all does not ask for the login form`() {
+        val loginPrompt = InMemoryLoginPromptStore()
+        store.tokens = null
+
+        SessionManager(store, authService, nowSeconds = { now }) { loginPrompt.setLoginRequired(true) }
+
+        assertFalse(loginPrompt.isLoginRequired())
+    }
+
+    @Test
     fun `an ended session asks for the login form next time`() {
         var ended = 0
         refreshStatus = 400

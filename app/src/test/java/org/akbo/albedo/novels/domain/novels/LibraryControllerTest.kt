@@ -243,6 +243,54 @@ class LibraryControllerTest {
     }
 
     @Test
+    fun `an earlier removal finishing later does not replace the newer undo`() {
+        loaded(a, b, c)
+        controller.remove("a")
+        controller.remove("b")
+
+        writeAnswers[1].complete(ApiResult.Success(Unit))
+        assertEquals(RemovedNovel(b, 0), state.undo)
+        writeAnswers[0].complete(ApiResult.Success(Unit))
+
+        assertEquals(RemovedNovel(b, 0), state.undo)
+        controller.undo()
+        assertEquals(listOf("b" to true), writes.drop(2))
+        assertEquals(listOf("b", "c"), ids)
+    }
+
+    @Test
+    fun `two failed removals restore the original order whichever fails first`() {
+        loaded(a, b, c)
+        controller.remove("a")
+        controller.remove("c")
+        assertEquals(listOf("b"), ids)
+
+        writeAnswers[0].complete(ApiResult.Failure(ApiFailure.Network))
+        writeAnswers[1].complete(ApiResult.Failure(ApiFailure.Network))
+        assertEquals(listOf("a", "b", "c"), ids)
+
+        controller.remove("a")
+        controller.remove("c")
+        writeAnswers[3].complete(ApiResult.Failure(ApiFailure.Network))
+        writeAnswers[2].complete(ApiResult.Failure(ApiFailure.Network))
+        assertEquals(listOf("a", "b", "c"), ids)
+    }
+
+    @Test
+    fun `undo puts the novel back in the original order after an earlier removal failed`() {
+        loaded(a, b, c)
+        controller.remove("a")
+        controller.remove("b")
+        writeAnswers[1].complete(ApiResult.Success(Unit))
+        writeAnswers[0].complete(ApiResult.Failure(ApiFailure.Network))
+        assertEquals(listOf("a", "c"), ids)
+
+        controller.undo()
+
+        assertEquals(listOf("a", "b", "c"), ids)
+    }
+
+    @Test
     fun `a removal on its way stays hidden from a fresh answer`() {
         loaded(a, b)
         controller.remove("a")

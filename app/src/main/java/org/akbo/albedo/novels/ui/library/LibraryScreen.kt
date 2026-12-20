@@ -243,7 +243,11 @@ fun LibraryRow(
     val novel = item.novel
     val reading = remember(item) { Library.reading(item) }
     Card(
-        modifier = modifier.fillMaxWidth().clickable(onClick = onOpen).testTag(LibraryTags.NOVEL),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clickable(onClickLabel = stringResource(R.string.library_open_novel), onClick = onOpen)
+                .testTag(LibraryTags.NOVEL),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -354,7 +358,10 @@ private fun LibraryActions(
     onStart: () -> Unit,
     onRemove: () -> Unit,
 ) {
-    val removeDescription = stringResource(R.string.library_remove_description, item.novel.title)
+    val title = item.novel.title
+    val removeDescription = stringResource(R.string.library_remove_description, title)
+    val continueDescription = stringResource(R.string.library_continue_description, title)
+    val startDescription = stringResource(R.string.library_start_description, title)
     FlowRow(
         modifier = Modifier.padding(top = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -364,7 +371,13 @@ private fun LibraryActions(
         val continueId = reading.continueChapterId
         when {
             continueId != null ->
-                Button(onClick = { onContinue(continueId) }, modifier = Modifier.testTag(LibraryTags.CONTINUE)) {
+                Button(
+                    onClick = { onContinue(continueId) },
+                    modifier =
+                        Modifier
+                            .testTag(LibraryTags.CONTINUE)
+                            .semantics { contentDescription = continueDescription },
+                ) {
                     Text(stringResource(R.string.library_continue))
                 }
             // Without published chapters there is nothing to start; the row opens the novel page.
@@ -372,7 +385,10 @@ private fun LibraryActions(
                 Button(
                     onClick = onStart,
                     enabled = canStart,
-                    modifier = Modifier.testTag(LibraryTags.START),
+                    modifier =
+                        Modifier
+                            .testTag(LibraryTags.START)
+                            .semantics { if (!opening) contentDescription = startDescription },
                 ) {
                     if (opening) {
                         CircularProgressIndicator(Modifier.padding(end = 8.dp).size(16.dp), strokeWidth = 2.dp)

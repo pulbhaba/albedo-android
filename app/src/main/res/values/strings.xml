@@ -275,4 +275,7 @@
     <string name="library_undo_failed">Could not add “%1$s” back to your library. %2$s</string>
     <string name="library_start_failed">Could not open the first chapter. %1$s</string>
     <string name="library_opening">Opening the first chapter…</string>
+    <string name="library_open_novel">Open novel page</string>
+    <string name="library_continue_description">Continue reading “%1$s”</string>
+    <string name="library_start_description">Start reading “%1$s”</string>
 </resources>
