@@ -141,4 +141,107 @@
     <string name="writer_refreshing">Refreshing access…</string>
     <string name="writer_not_active">Writer access is not active yet. Try again later, or sign out and sign in again.</string>
     <string name="writer_refresh_failed">Could not refresh your access. Sign out and sign in again.</string>
+    <!-- Catalog -->
+    <string name="catalog_search_label">Search titles, authors and tags</string>
+    <string name="filter_genre">Genre</string>
+    <string name="filter_all_genres">All genres</string>
+    <string name="filter_status">Status</string>
+    <string name="filter_any_status">Any status</string>
+    <string name="filter_sort">Sort</string>
+    <string name="sort_updated">Recently updated</string>
+    <string name="sort_popular">Most popular</string>
+    <string name="sort_new">Newest</string>
+    <string name="sort_title">Title (A–Z)</string>
+    <string name="status_ongoing">Ongoing</string>
+    <string name="status_completed">Completed</string>
+    <string name="status_hiatus">On hiatus</string>
+    <string name="clear_filters">Clear filters</string>
+    <string name="clear_search">Clear search</string>
+    <plurals name="catalog_result_count">
+        <item quantity="one">%d novel</item>
+        <item quantity="other">%d novels</item>
+    </plurals>
+    <string name="catalog_loading">Loading novels…</string>
+    <string name="catalog_error_title">Unable to load novels</string>
+    <string name="catalog_empty_title">No novels yet</string>
+    <string name="catalog_empty_body">Published novels appear here as soon as writers release their first chapter.</string>
+    <string name="catalog_no_match_title">No novels match</string>
+    <string name="catalog_no_match_body">Try other search text, another genre or status, or clear the filters.</string>
+    <string name="load_more">Load more</string>
+    <string name="catalog_end">You have reached the end of the list.</string>
+    <string name="catalog_load_more_failed">Could not load more novels.</string>
+    <plurals name="chapter_count">
+        <item quantity="one">%d chapter</item>
+        <item quantity="other">%d chapters</item>
+    </plurals>
+    <string name="novel_updated">Updated %1$s</string>
+    <string name="unknown_author">Unknown author</string>
+    <string name="by_author">by %1$s</string>
+    <string name="cover_description">Cover of %1$s</string>
+
+    <!-- Reader content errors -->
+    <string name="error_content_unreachable">Could not reach the server. Check your connection and try again.</string>
+    <string name="error_content_forbidden">Your account does not have reader access. Ask an administrator if you need it.</string>
+    <string name="error_content_not_found">This item could not be found.</string>
+    <string name="error_content_server">Something went wrong on the server. Try again in a moment.</string>
+
+    <!-- Novel page -->
+    <string name="novel_loading">Loading novel…</string>
+    <string name="novel_not_found_title">Novel not found</string>
+    <string name="novel_not_found_body">This novel does not exist or is not published yet. It may have been unpublished by its author.</string>
+    <string name="browse_novels">Browse novels</string>
+    <string name="novel_error_title">Unable to open this novel</string>
+    <string name="novel_stat_chapters">Chapters</string>
+    <string name="novel_stat_libraries">In libraries</string>
+    <string name="novel_stat_updated">Updated</string>
+    <string name="start_reading">Start reading</string>
+    <string name="continue_reading">Continue reading · Chapter %1$d</string>
+    <string name="add_to_library">Add to library</string>
+    <string name="in_library">In library</string>
+    <string name="in_library_hint">Tap “In library” again to remove it from your library.</string>
+    <string name="library_add_failed">Could not add this novel to your library.</string>
+    <string name="library_remove_failed">Could not remove this novel from your library.</string>
+    <string name="synopsis_title">Synopsis</string>
+    <string name="synopsis_empty">The author has not written a synopsis yet.</string>
+    <string name="tags_title">Tags</string>
+    <string name="toc_title">Table of contents</string>
+    <string name="toc_empty_title">No chapters published yet</string>
+    <string name="toc_empty_in_library">This novel is in your library, so you can find it again when chapters arrive.</string>
+    <string name="toc_empty_not_in_library">Add the novel to your library to find it again when chapters arrive.</string>
+    <string name="last_read">Last read</string>
+
+    <!-- Reader -->
+    <string name="chapter_loading">Loading chapter…</string>
+    <string name="chapter_not_found_title">Chapter not available</string>
+    <string name="chapter_not_found_body">This chapter does not exist or is not published. It may have been unpublished by its author.</string>
+    <string name="open_toc">Open the table of contents</string>
+    <string name="chapter_error_title">Unable to load this chapter</string>
+    <string name="chapter_of">Chapter %1$d of %2$d</string>
+    <string name="untitled_chapter">Untitled chapter</string>
+    <string name="chapter_no_text">This chapter has no text.</string>
+    <string name="end_of_chapters">End of published chapters — check back soon</string>
+    <string name="caught_up">You are caught up with chapter %1$d.</string>
+    <string name="novel_complete">This novel is complete.</string>
+    <string name="previous_chapter">Previous</string>
+    <string name="next_chapter">Next</string>
+    <string name="contents">Contents</string>
+    <string name="reader_settings">Reader settings</string>
+    <string name="toc_loading">Loading the table of contents…</string>
+    <string name="toc_failed">The table of contents could not be loaded.</string>
+    <string name="toc_none">No chapters are published yet.</string>
+    <string name="setting_theme">Theme</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_sepia">Sepia</string>
+    <string name="setting_text_size">Text size</string>
+    <string name="smaller_text">Smaller text</string>
+    <string name="larger_text">Larger text</string>
+    <string name="setting_font">Font</string>
+    <string name="font_serif">Serif</string>
+    <string name="font_sans">Sans</string>
+    <string name="setting_line_spacing">Line spacing</string>
+    <string name="spacing_compact">Compact</string>
+    <string name="spacing_normal">Normal</string>
+    <string name="spacing_relaxed">Relaxed</string>
+    <string name="action_close">Close</string>
 </resources>

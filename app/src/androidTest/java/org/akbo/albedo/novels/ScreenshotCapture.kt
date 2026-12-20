@@ -1,6 +1,7 @@
 package org.akbo.albedo.novels
 
 import android.graphics.Bitmap
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
@@ -20,6 +21,15 @@ import org.akbo.albedo.novels.domain.RegistrationForm
 import org.akbo.albedo.novels.domain.ResetOutcome
 import org.akbo.albedo.novels.domain.asForm
 import org.akbo.albedo.novels.ui.account.AccountScreen
+import org.akbo.albedo.novels.ui.novels.CatalogScreen
+import org.akbo.albedo.novels.ui.novels.CatalogState
+import org.akbo.albedo.novels.ui.novels.ContentsPanel
+import org.akbo.albedo.novels.ui.novels.NovelScreen
+import org.akbo.albedo.novels.ui.novels.NovelState
+import org.akbo.albedo.novels.ui.novels.ReaderScreen
+import org.akbo.albedo.novels.ui.novels.ReaderSettingsPanel
+import org.akbo.albedo.novels.ui.novels.ReaderState
+import org.akbo.albedo.novels.ui.novels.ReadingTheme
 import org.akbo.albedo.novels.ui.signedin.PlaceholderScreen
 import org.akbo.albedo.novels.ui.signedin.SignedInShell
 import org.akbo.albedo.novels.ui.signedin.openArea
@@ -166,4 +176,78 @@ class ScreenshotCapture {
         composeRule.runOnIdle { navController.openArea(AppArea.ADMIN) }
         save("forbidden")
     }
+
+    @Composable
+    private fun ReaderShell(content: @Composable () -> Unit) =
+        SignedInShell(roles = Fixtures.reader, startArea = AppArea.NOVELS) { _, _ -> content() }
+
+    @Composable
+    private fun Catalog(state: CatalogState) =
+        CatalogScreen(
+            state = state,
+            onSearchChange = {},
+            onSearch = {},
+            onGenre = {},
+            onStatus = {},
+            onSort = {},
+            onClearFilters = {},
+            onRetry = {},
+            onLoadMore = {},
+            onRetryLoadMore = {},
+            onOpenNovel = {},
+        )
+
+    @Composable
+    private fun Novel(state: NovelState) =
+        NovelScreen(state = state, onBack = {}, onRetry = {}, onOpenChapter = {}, onToggleLibrary = {})
+
+    @Composable
+    private fun ChapterReader(state: ReaderState) =
+        ReaderScreen(
+            state = state,
+            onBack = {},
+            onOpenChapter = {},
+            onRetry = {},
+            onRetryContents = {},
+            onUserScrolled = {},
+            onBackground = {},
+            onSettingsChange = {},
+        )
+
+    @Test
+    fun catalog() = capture("catalog") { ReaderShell { Catalog(NovelFixtures.catalog) } }
+
+    @Test
+    fun catalogNoMatch() = capture("catalog-no-match") { ReaderShell { Catalog(NovelFixtures.catalogNoMatch) } }
+
+    @Test
+    fun catalogError() = capture("catalog-error") { ReaderShell { Catalog(NovelFixtures.catalogError) } }
+
+    @Test
+    fun novel() = capture("novel") { ReaderShell { Novel(NovelFixtures.novel) } }
+
+    @Test
+    fun novelNotFound() = capture("novel-not-found") { ReaderShell { Novel(NovelFixtures.novelNotFound) } }
+
+    @Test
+    fun reader() = capture("reader") { ChapterReader(NovelFixtures.readerMiddle) }
+
+    @Test
+    fun readerLastChapter() = capture("reader-last-chapter-sepia") { ChapterReader(NovelFixtures.readerLast) }
+
+    @Test
+    fun readerContents() =
+        capture("reader-contents") {
+            ReadingTheme(NovelFixtures.readerMiddle.settings.theme) {
+                Surface { ContentsPanel(NovelFixtures.readerMiddle, onOpenChapter = {}, onRetry = {}) }
+            }
+        }
+
+    @Test
+    fun readerSettings() =
+        capture("reader-settings") {
+            ReadingTheme(NovelFixtures.readerLast.settings.theme) {
+                Surface { ReaderSettingsPanel(NovelFixtures.readerLast.settings, onChange = {}) }
+            }
+        }
 }

@@ -14,10 +14,15 @@ import org.akbo.albedo.novels.data.auth.AuthService
 import org.akbo.albedo.novels.data.auth.BearerTokenInterceptor
 import org.akbo.albedo.novels.data.auth.OAuthConfig
 import org.akbo.albedo.novels.data.auth.SessionManager
+import org.akbo.albedo.novels.data.auth.SessionState
 import org.akbo.albedo.novels.data.auth.SignInCoordinator
 import org.akbo.albedo.novels.data.auth.TokenRefreshAuthenticator
+import org.akbo.albedo.novels.data.novels.GenreCache
+import org.akbo.albedo.novels.data.novels.NovelsRepository
+import org.akbo.albedo.novels.data.novels.ProgressSync
 import org.akbo.albedo.novels.platform.KeystorePendingAuthorizationStore
 import org.akbo.albedo.novels.platform.KeystoreTokenStore
+import org.akbo.albedo.novels.platform.ReaderSettingsStore
 
 /** Manual dependency container: builds shared clients once and hands them to screens. */
 class AppContainer(
@@ -33,6 +38,12 @@ class AppContainer(
 
     /** No token: public endpoints and the OAuth endpoints themselves. */
     private val plainClient: OkHttpClient by lazy { ApiClients.httpClient() }
+
+    /**
+     * Loads cover images. Never carries the session's token: uploaded covers are public
+     * (`/covers/...`) and external cover URLs belong to other hosts.
+     */
+    val imageClient: OkHttpClient get() = plainClient
 
     private val authService by lazy { AuthService(oauthConfig, plainClient, ApiClients.json) }
 
@@ -69,4 +80,17 @@ class AppContainer(
     val novelsApi: NovelsApi by lazy {
         ApiClients.retrofit(config.novelsBaseUrl, authenticatedClient).create(NovelsApi::class.java)
     }
+
+    val novels: NovelsRepository by lazy { NovelsRepository(novelsApi) }
+
+    val genres: GenreCache by lazy { GenreCache(novels::genres) }
+
+    /** Reading progress saves; they finish even when the reader closes or the app goes to the background. */
+    val progressSync: ProgressSync by lazy {
+        ProgressSync.with(novels, applicationScope) {
+            (session.state.value as? SessionState.SignedIn)?.claims?.username
+        }
+    }
+
+    val readerSettings: ReaderSettingsStore by lazy { ReaderSettingsStore(appContext) }
 }

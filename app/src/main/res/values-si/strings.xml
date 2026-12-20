@@ -141,4 +141,107 @@
     <string name="writer_refreshing">ප්‍රවේශය යාවත්කාලීන කරමින්…</string>
     <string name="writer_not_active">ලේඛක ප්‍රවේශය තවම සක්‍රිය නැත. පසුව නැවත උත්සාහ කරන්න, නැතහොත් ඉවත් වී නැවත ඇතුළු වන්න.</string>
     <string name="writer_refresh_failed">ඔබේ ප්‍රවේශය යාවත්කාලීන කළ නොහැකි විය. ඉවත් වී නැවත ඇතුළු වන්න.</string>
+    <!-- Catalog -->
+    <string name="catalog_search_label">මාතෘකා, කතුවරුන් සහ ටැග් සොයන්න</string>
+    <string name="filter_genre">ප්‍රභේදය</string>
+    <string name="filter_all_genres">සියලු ප්‍රභේද</string>
+    <string name="filter_status">තත්ත්වය</string>
+    <string name="filter_any_status">ඕනෑම තත්ත්වයක්</string>
+    <string name="filter_sort">පිළිවෙළ</string>
+    <string name="sort_updated">මෑතකදී යාවත්කාලීන වූ</string>
+    <string name="sort_popular">වඩාත් ජනප්‍රිය</string>
+    <string name="sort_new">නවතම</string>
+    <string name="sort_title">මාතෘකාව (A–Z)</string>
+    <string name="status_ongoing">දිගටම පළවේ</string>
+    <string name="status_completed">සම්පූර්ණයි</string>
+    <string name="status_hiatus">තාවකාලිකව නතර කර ඇත</string>
+    <string name="clear_filters">පෙරහන් ඉවත් කරන්න</string>
+    <string name="clear_search">සෙවුම ඉවත් කරන්න</string>
+    <plurals name="catalog_result_count">
+        <item quantity="one">නවකතා %d</item>
+        <item quantity="other">නවකතා %d</item>
+    </plurals>
+    <string name="catalog_loading">නවකතා පූරණය වෙමින්…</string>
+    <string name="catalog_error_title">නවකතා පූරණය කළ නොහැකි විය</string>
+    <string name="catalog_empty_title">තවම නවකතා නැත</string>
+    <string name="catalog_empty_body">ලේඛකයින් පළමු පරිච්ඡේදය නිකුත් කළ වහාම ප්‍රකාශිත නවකතා මෙහි දිස් වේ.</string>
+    <string name="catalog_no_match_title">ගැළපෙන නවකතා නැත</string>
+    <string name="catalog_no_match_body">වෙනත් සෙවුම් පෙළක්, වෙනත් ප්‍රභේදයක් හෝ තත්ත්වයක් උත්සාහ කරන්න, නැතහොත් පෙරහන් ඉවත් කරන්න.</string>
+    <string name="load_more">තවත් පෙන්වන්න</string>
+    <string name="catalog_end">ලැයිස්තුවේ අවසානයට ඔබ පැමිණ ඇත.</string>
+    <string name="catalog_load_more_failed">තවත් නවකතා පූරණය කළ නොහැකි විය.</string>
+    <plurals name="chapter_count">
+        <item quantity="one">පරිච්ඡේද %d</item>
+        <item quantity="other">පරිච්ඡේද %d</item>
+    </plurals>
+    <string name="novel_updated">%1$s යාවත්කාලීන විය</string>
+    <string name="unknown_author">නොදන්නා කතුවරයා</string>
+    <string name="by_author">%1$s විසිනි</string>
+    <string name="cover_description">%1$s හි කවරය</string>
+
+    <!-- Reader content errors -->
+    <string name="error_content_unreachable">සේවාදායකයට ළඟා විය නොහැකි විය. ඔබගේ සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
+    <string name="error_content_forbidden">ඔබගේ ගිණුමට පාඨක ප්‍රවේශය නැත. අවශ්‍ය නම් පරිපාලකයෙකුගෙන් විමසන්න.</string>
+    <string name="error_content_not_found">මෙය සොයා ගත නොහැකි විය.</string>
+    <string name="error_content_server">සේවාදායකයේ දෝෂයක් ඇති විය. මොහොතකින් නැවත උත්සාහ කරන්න.</string>
+
+    <!-- Novel page -->
+    <string name="novel_loading">නවකතාව පූරණය වෙමින්…</string>
+    <string name="novel_not_found_title">නවකතාව හමු නොවීය</string>
+    <string name="novel_not_found_body">මෙම නවකතාව නොපවතී, නැතහොත් තවම ප්‍රකාශයට පත් කර නැත. එහි කතුවරයා එය ප්‍රකාශනයෙන් ඉවත් කර තිබිය හැක.</string>
+    <string name="browse_novels">නවකතා පිරික්සන්න</string>
+    <string name="novel_error_title">මෙම නවකතාව විවෘත කළ නොහැකි විය</string>
+    <string name="novel_stat_chapters">පරිච්ඡේද</string>
+    <string name="novel_stat_libraries">පුස්තකාලවල</string>
+    <string name="novel_stat_updated">යාවත්කාලීන විය</string>
+    <string name="start_reading">කියවීම අරඹන්න</string>
+    <string name="continue_reading">දිගටම කියවන්න · පරිච්ඡේදය %1$d</string>
+    <string name="add_to_library">පුස්තකාලයට එක් කරන්න</string>
+    <string name="in_library">පුස්තකාලයේ ඇත</string>
+    <string name="in_library_hint">ඔබගේ පුස්තකාලයෙන් ඉවත් කිරීමට “පුස්තකාලයේ ඇත” නැවත තට්ටු කරන්න.</string>
+    <string name="library_add_failed">මෙම නවකතාව ඔබගේ පුස්තකාලයට එක් කළ නොහැකි විය.</string>
+    <string name="library_remove_failed">මෙම නවකතාව ඔබගේ පුස්තකාලයෙන් ඉවත් කළ නොහැකි විය.</string>
+    <string name="synopsis_title">සාරාංශය</string>
+    <string name="synopsis_empty">කතුවරයා තවම සාරාංශයක් ලියා නැත.</string>
+    <string name="tags_title">ටැග්</string>
+    <string name="toc_title">පටුන</string>
+    <string name="toc_empty_title">තවම පරිච්ඡේද ප්‍රකාශයට පත් කර නැත</string>
+    <string name="toc_empty_in_library">මෙම නවකතාව ඔබගේ පුස්තකාලයේ ඇති බැවින්, පරිච්ඡේද පළ වූ විට ඔබට එය නැවත සොයා ගත හැක.</string>
+    <string name="toc_empty_not_in_library">පරිච්ඡේද පළ වූ විට නැවත සොයා ගැනීමට නවකතාව ඔබගේ පුස්තකාලයට එක් කරන්න.</string>
+    <string name="last_read">අවසන් වරට කියවූ</string>
+
+    <!-- Reader -->
+    <string name="chapter_loading">පරිච්ඡේදය පූරණය වෙමින්…</string>
+    <string name="chapter_not_found_title">පරිච්ඡේදය ලබා ගත නොහැක</string>
+    <string name="chapter_not_found_body">මෙම පරිච්ඡේදය නොපවතී, නැතහොත් ප්‍රකාශයට පත් කර නැත. එහි කතුවරයා එය ප්‍රකාශනයෙන් ඉවත් කර තිබිය හැක.</string>
+    <string name="open_toc">පටුන විවෘත කරන්න</string>
+    <string name="chapter_error_title">මෙම පරිච්ඡේදය පූරණය කළ නොහැකි විය</string>
+    <string name="chapter_of">පරිච්ඡේද %2$d න් %1$d වන පරිච්ඡේදය</string>
+    <string name="untitled_chapter">නම් නොකළ පරිච්ඡේදය</string>
+    <string name="chapter_no_text">මෙම පරිච්ඡේදයේ පෙළක් නැත.</string>
+    <string name="end_of_chapters">ප්‍රකාශිත පරිච්ඡේද මෙතෙකින් අවසන් — ඉක්මනින් නැවත බලන්න</string>
+    <string name="caught_up">ඔබ %1$d වන පරිච්ඡේදය දක්වා කියවා ඇත.</string>
+    <string name="novel_complete">මෙම නවකතාව සම්පූර්ණයි.</string>
+    <string name="previous_chapter">පෙර</string>
+    <string name="next_chapter">ඊළඟ</string>
+    <string name="contents">පටුන</string>
+    <string name="reader_settings">කියවීමේ සැකසුම්</string>
+    <string name="toc_loading">පටුන පූරණය වෙමින්…</string>
+    <string name="toc_failed">පටුන පූරණය කළ නොහැකි විය.</string>
+    <string name="toc_none">තවම කිසිදු පරිච්ඡේදයක් ප්‍රකාශයට පත් කර නැත.</string>
+    <string name="setting_theme">තේමාව</string>
+    <string name="theme_dark">අඳුරු</string>
+    <string name="theme_light">ආලෝකමත්</string>
+    <string name="theme_sepia">සෙපියා</string>
+    <string name="setting_text_size">අකුරු ප්‍රමාණය</string>
+    <string name="smaller_text">කුඩා අකුරු</string>
+    <string name="larger_text">විශාල අකුරු</string>
+    <string name="setting_font">අකුරු වර්ගය</string>
+    <string name="font_serif">සෙරිෆ්</string>
+    <string name="font_sans">සෑන්ස්</string>
+    <string name="setting_line_spacing">පේළි පරතරය</string>
+    <string name="spacing_compact">තද</string>
+    <string name="spacing_normal">සාමාන්‍ය</string>
+    <string name="spacing_relaxed">ලිහිල්</string>
+    <string name="action_close">වසන්න</string>
 </resources>
