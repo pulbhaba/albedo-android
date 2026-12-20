@@ -10,6 +10,7 @@ import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -34,6 +35,7 @@ import kotlinx.serialization.Serializable
 import org.akbo.albedo.novels.AppContainer
 import org.akbo.albedo.novels.R
 import org.akbo.albedo.novels.domain.admin.PendingRequestsCounter
+import org.akbo.albedo.novels.ui.novels.LocalNovelsBaseUrl
 
 @Serializable
 object AdminHomeRoute
@@ -43,10 +45,23 @@ data class AdminUserRoute(
     val username: String,
 )
 
+@Serializable
+data class ModeratedNovelRoute(
+    val novelId: String,
+)
+
+@Serializable
+data class ModeratedChapterRoute(
+    val novelId: String,
+    val chapterId: String,
+)
+
 /** The sections of the Admin area, in tab order. */
 enum class AdminSection {
     USERS,
     REQUESTS,
+    NOVELS,
+    GENRES,
 }
 
 object AdminTags {
@@ -54,7 +69,8 @@ object AdminTags {
 }
 
 /**
- * The Admin area (`ROLE_ADMIN`): Users and Writer requests on the area's own back stack. It lives
+ * The Admin area (`ROLE_ADMIN`): Users, Writer requests, Novels (moderation) and Genres on the area's
+ * own back stack. It lives
  * inside the area the shell guards, so accounts without the administrator role never reach it, and
  * it shows no reader or writer content. Every request carries the session the screen was opened in.
  * [pending] is the shell's pending writer request count, kept in step with resolutions here.
@@ -67,68 +83,140 @@ fun AdminArea(
 ) {
     val navController = rememberNavController()
     val pendingCount by pending.count.collectAsStateWithLifecycle()
-    NavHost(navController = navController, startDestination = AdminHomeRoute, modifier = modifier) {
-        composable<AdminHomeRoute> {
-            var section by rememberSaveable { mutableStateOf(AdminSection.USERS) }
-            AdminHome(section = section, pendingCount = pendingCount, onSection = { section = it }) { current ->
-                when (current) {
-                    AdminSection.USERS -> {
-                        val viewModel = viewModel { AdminUsersViewModel(container.admin()) }
-                        val state by viewModel.state.collectAsStateWithLifecycle()
-                        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
-                        AdminUsersSection(
-                            state = state,
-                            onFilters = viewModel::setFilters,
-                            onRetry = viewModel::retry,
-                            onRefresh = viewModel::refresh,
-                            onLoadMore = viewModel::loadMore,
-                            onDismissRefreshError = viewModel::dismissRefreshError,
-                            onOpenUser = { navController.navigate(AdminUserRoute(it)) },
-                        )
-                    }
-                    AdminSection.REQUESTS -> {
-                        val viewModel =
-                            viewModel {
-                                WriterRequestsViewModel(container.admin()) { count ->
-                                    if (count != null) pending.set(count) else pending.load()
+    CompositionLocalProvider(LocalNovelsBaseUrl provides container.config.novelsBaseUrl) {
+        NavHost(navController = navController, startDestination = AdminHomeRoute, modifier = modifier) {
+            composable<AdminHomeRoute> {
+                var section by rememberSaveable { mutableStateOf(AdminSection.USERS) }
+                AdminHome(section = section, pendingCount = pendingCount, onSection = { section = it }) { current ->
+                    when (current) {
+                        AdminSection.USERS -> {
+                            val viewModel = viewModel { AdminUsersViewModel(container.admin()) }
+                            val state by viewModel.state.collectAsStateWithLifecycle()
+                            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
+                            AdminUsersSection(
+                                state = state,
+                                onFilters = viewModel::setFilters,
+                                onRetry = viewModel::retry,
+                                onRefresh = viewModel::refresh,
+                                onLoadMore = viewModel::loadMore,
+                                onDismissRefreshError = viewModel::dismissRefreshError,
+                                onOpenUser = { navController.navigate(AdminUserRoute(it)) },
+                            )
+                        }
+                        AdminSection.REQUESTS -> {
+                            val viewModel =
+                                viewModel {
+                                    WriterRequestsViewModel(container.admin()) { count ->
+                                        if (count != null) pending.set(count) else pending.load()
+                                    }
                                 }
-                            }
-                        val state by viewModel.state.collectAsStateWithLifecycle()
-                        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
-                        WriterRequestsSection(
-                            state = state,
-                            pendingCount = pendingCount,
-                            onFilter = viewModel::setFilter,
-                            onRetry = viewModel::retry,
-                            onRefresh = viewModel::refresh,
-                            onApprove = viewModel::approve,
-                            onReject = viewModel::reject,
-                            onReason = viewModel::editReason,
-                            onSubmit = viewModel::submit,
-                            onCancel = viewModel::cancel,
-                            onDismissMessage = viewModel::dismissMessage,
-                            onDismissRefreshError = viewModel::dismissRefreshError,
-                        )
+                            val state by viewModel.state.collectAsStateWithLifecycle()
+                            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
+                            WriterRequestsSection(
+                                state = state,
+                                pendingCount = pendingCount,
+                                onFilter = viewModel::setFilter,
+                                onRetry = viewModel::retry,
+                                onRefresh = viewModel::refresh,
+                                onApprove = viewModel::approve,
+                                onReject = viewModel::reject,
+                                onReason = viewModel::editReason,
+                                onSubmit = viewModel::submit,
+                                onCancel = viewModel::cancel,
+                                onDismissMessage = viewModel::dismissMessage,
+                                onDismissRefreshError = viewModel::dismissRefreshError,
+                            )
+                        }
+                        AdminSection.NOVELS -> {
+                            val viewModel = viewModel { ModeratedNovelsViewModel(container.moderation()) }
+                            val state by viewModel.state.collectAsStateWithLifecycle()
+                            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
+                            ModeratedNovelsSection(
+                                state = state,
+                                onFilters = viewModel::setFilters,
+                                onRetry = viewModel::retry,
+                                onRefresh = viewModel::refresh,
+                                onLoadMore = viewModel::loadMore,
+                                onDismissRefreshError = viewModel::dismissRefreshError,
+                                onOpenNovel = { navController.navigate(ModeratedNovelRoute(it)) },
+                            )
+                        }
+                        AdminSection.GENRES -> {
+                            val viewModel = viewModel { GenresViewModel(container.moderation()) }
+                            val state by viewModel.state.collectAsStateWithLifecycle()
+                            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
+                            GenresSection(
+                                state = state,
+                                onName = viewModel::editName,
+                                onSlug = viewModel::editSlug,
+                                onAdd = viewModel::add,
+                                onStartRename = viewModel::startRename,
+                                onRename = viewModel::editRename,
+                                onSaveRename = viewModel::saveRename,
+                                onCancelRename = viewModel::cancelRename,
+                                onRetired = viewModel::setRetired,
+                                onConfirmRetire = viewModel::confirmRetire,
+                                onDismissRetire = viewModel::dismissRetire,
+                                onRetry = viewModel::retry,
+                                onRefresh = viewModel::refresh,
+                                onDismissDone = viewModel::doneShown,
+                                onDismissRowError = viewModel::dismissRowError,
+                                onDismissRefreshError = viewModel::dismissRefreshError,
+                            )
+                        }
                     }
                 }
             }
-        }
-        composable<AdminUserRoute> { entry ->
-            val username = entry.toRoute<AdminUserRoute>().username
-            val viewModel = viewModel { AdminUserViewModel(username, container.username(), container.admin()) }
-            val state by viewModel.state.collectAsStateWithLifecycle()
-            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
-            AdminUserScreen(
-                username = username,
-                state = state,
-                onBack = { navController.popBackStack() },
-                onRetry = viewModel::retry,
-                onRefresh = viewModel::refresh,
-                onChange = viewModel::request,
-                onConfirm = viewModel::confirm,
-                onDismissConfirm = viewModel::dismissConfirm,
-                onDismissRefreshError = viewModel::dismissRefreshError,
-            )
+            composable<AdminUserRoute> { entry ->
+                val username = entry.toRoute<AdminUserRoute>().username
+                val viewModel = viewModel { AdminUserViewModel(username, container.username(), container.admin()) }
+                val state by viewModel.state.collectAsStateWithLifecycle()
+                LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
+                AdminUserScreen(
+                    username = username,
+                    state = state,
+                    onBack = { navController.popBackStack() },
+                    onRetry = viewModel::retry,
+                    onRefresh = viewModel::refresh,
+                    onChange = viewModel::request,
+                    onConfirm = viewModel::confirm,
+                    onDismissConfirm = viewModel::dismissConfirm,
+                    onDismissRefreshError = viewModel::dismissRefreshError,
+                )
+            }
+            composable<ModeratedNovelRoute> { entry ->
+                val novelId = entry.toRoute<ModeratedNovelRoute>().novelId
+                val viewModel = viewModel { ModeratedNovelViewModel(novelId, container.moderation()) }
+                val state by viewModel.state.collectAsStateWithLifecycle()
+                LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
+                ModeratedNovelScreen(
+                    state = state,
+                    onBack = { navController.popBackStack() },
+                    onRetry = viewModel::retry,
+                    onRefresh = viewModel::refresh,
+                    onTakedown = viewModel::openTakedown,
+                    onRestore = viewModel::openRestore,
+                    onReason = viewModel::editReason,
+                    onConfirm = viewModel::confirm,
+                    onDismissDialog = viewModel::dismissDialog,
+                    onDoneShown = viewModel::doneShown,
+                    onDismissRefreshError = viewModel::dismissRefreshError,
+                    onOpenChapter = { navController.navigate(ModeratedChapterRoute(novelId, it)) },
+                )
+            }
+            composable<ModeratedChapterRoute> { entry ->
+                val route = entry.toRoute<ModeratedChapterRoute>()
+                val viewModel =
+                    viewModel { ModeratedChapterViewModel(route.novelId, route.chapterId, container.moderation()) }
+                val state by viewModel.state.collectAsStateWithLifecycle()
+                ModeratedChapterScreen(
+                    state = state,
+                    onBack = { navController.popBackStack() },
+                    onRetry = viewModel::retry,
+                    onPrevious = viewModel::previous,
+                    onNext = viewModel::next,
+                )
+            }
         }
     }
 }
@@ -189,5 +277,7 @@ fun AdminSection.label(): String =
         when (this) {
             AdminSection.USERS -> R.string.admin_users_title
             AdminSection.REQUESTS -> R.string.admin_requests_title
+            AdminSection.NOVELS -> R.string.admin_novels_title
+            AdminSection.GENRES -> R.string.admin_genres_title
         },
     )

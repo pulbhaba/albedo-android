@@ -9,9 +9,11 @@ import org.akbo.albedo.novels.config.AppConfig
 import org.akbo.albedo.novels.data.account.AccountApi
 import org.akbo.albedo.novels.data.account.PublicAccountApi
 import org.akbo.albedo.novels.data.admin.AdminRepository
+import org.akbo.albedo.novels.data.admin.ModerationRepository
 import org.akbo.albedo.novels.data.api.AdminApi
 import org.akbo.albedo.novels.data.api.ApiClients
 import org.akbo.albedo.novels.data.api.ManuscriptsApi
+import org.akbo.albedo.novels.data.api.ModerationApi
 import org.akbo.albedo.novels.data.api.NovelsApi
 import org.akbo.albedo.novels.data.auth.AuthService
 import org.akbo.albedo.novels.data.auth.BearerTokenInterceptor
@@ -124,6 +126,14 @@ class AppContainer(
      * carries the session's generation so it is never sent with a later session's token.
      */
     fun admin(): AdminRepository = AdminRepository(adminApi, SessionScope(session.currentGeneration() ?: NO_SESSION))
+
+    private val moderationApi: ModerationApi by lazy {
+        ApiClients.retrofit(config.novelsBaseUrl, authenticatedClient).create(ModerationApi::class.java)
+    }
+
+    /** Moderation and genres (`ROLE_ADMIN`) for the current session, tagged like [admin]. */
+    fun moderation(): ModerationRepository =
+        ModerationRepository(moderationApi, SessionScope(session.currentGeneration() ?: NO_SESSION))
 
     /**
      * Unsaved chapter text kept on the device (Keystore-encrypted, no backup) until a save succeeds.
