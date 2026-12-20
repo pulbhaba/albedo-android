@@ -196,7 +196,7 @@ object ProfileValidation {
         val emailAddress = form.emailAddress.trim()
         when {
             emailAddress.isEmpty() -> errors[ProfileField.EMAIL] = Message.EMAIL_REQUIRED_PROFILE.asForm()
-            hasDisallowedCharacter(emailAddress) || !AccountRules.isEmail(emailAddress) ->
+            AccountRules.hasHiddenCharacter(emailAddress) || !AccountRules.isEmail(emailAddress) ->
                 errors[ProfileField.EMAIL] = Message.EMAIL_INVALID.asForm()
         }
         return FormErrors(errors)

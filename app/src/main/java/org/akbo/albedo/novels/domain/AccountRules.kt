@@ -25,8 +25,6 @@ object AccountRules {
     private val digit = Regex("\\p{Nd}")
     private val onlyLettersAndDigits = Regex("^[\\p{L}\\p{Nd}]*$")
 
-    private const val ZERO_WIDTH_JOINER = 0x200D
-
     /** Reserved names first, then the format, in the service's order. */
     fun validateUsername(username: String): Message? =
         when {
@@ -64,29 +62,13 @@ object AccountRules {
         }
 
     /**
-     * True when the text has a character the service refuses in a one-line name: control
-     * characters, line or paragraph separators, lone surrogates, or format characters (bidi
-     * controls, zero-width spaces, BOM). A zero-width joiner is allowed only between two visible
-     * characters, so emoji sequences still work.
+     * True when the text has a character the services refuse in a one-line name: control
+     * characters, line or paragraph separators, surrogates, private-use or unassigned code points, or
+     * format characters (bidi controls, zero-width spaces, BOM). Zero-width joiners and non-joiners
+     * follow the shared joiner rule ([TextRules]), so Sinhala conjuncts and emoji sequences work.
      */
-    fun hasDisallowedCharacter(value: String): Boolean {
-        val points = value.codePoints().toArray()
-        return points.indices.any { index ->
-            val point = points[index]
-            when (Character.getType(point).toByte()) {
-                Character.CONTROL, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.SURROGATE -> true
-                Character.FORMAT ->
-                    !(
-                        point == ZERO_WIDTH_JOINER &&
-                            index > 0 &&
-                            index < points.lastIndex &&
-                            !isFormat(points[index - 1]) &&
-                            !isFormat(points[index + 1])
-                    )
-                else -> false
-            }
-        }
-    }
+    fun hasDisallowedCharacter(value: String): Boolean = TextRules.hasDisallowedCharacter(value)
 
-    private fun isFormat(point: Int): Boolean = Character.getType(point).toByte() == Character.FORMAT
+    /** True when the text has any hidden character, joiners included: for email addresses. */
+    fun hasHiddenCharacter(value: String): Boolean = TextRules.hasHiddenCharacter(value)
 }

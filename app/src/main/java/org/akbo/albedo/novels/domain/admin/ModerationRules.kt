@@ -1,5 +1,6 @@
 package org.akbo.albedo.novels.domain.admin
 
+import org.akbo.albedo.novels.domain.TextRules
 import java.text.Normalizer
 
 /** Why a takedown reason, genre slug or genre name cannot be sent. */
@@ -33,21 +34,14 @@ object ModerationRules {
 
     /**
      * A takedown reason: trimmed, 1–500 characters (code points); line breaks and tabs are allowed,
-     * other control and invisible format characters are not.
+     * other hidden characters are not, except joiners the shared joiner rule accepts.
      */
     fun reasonProblem(reason: String): ModerationProblem? {
         val text = reason.trim()
         return when {
             text.isEmpty() -> ModerationProblem.REASON_REQUIRED
             AdminRules.length(text) > MAX_REASON -> ModerationProblem.REASON_TOO_LONG
-            text.codePoints().anyMatch {
-                isControlOrFormat(
-                    it,
-                ) &&
-                    it != '\n'.code &&
-                    it != '\r'.code &&
-                    it != '\t'.code
-            } ->
+            TextRules.hasDisallowedCharacter(text, allowed = TextRules.LINE_BREAKS_AND_TABS) ->
                 ModerationProblem.REASON_INVISIBLE
             else -> null
         }
@@ -56,13 +50,13 @@ object ModerationRules {
     /** A genre name as the service stores it: whitespace runs collapsed to one space, trimmed. */
     fun genreName(name: String): String = name.replace(WHITESPACE, " ").trim()
 
-    /** A genre name: 1–60 characters after collapsing whitespace, no control or invisible characters. */
+    /** A genre name: 1–60 characters after collapsing whitespace, no hidden characters but allowed joiners. */
     fun nameProblem(name: String): ModerationProblem? {
         val text = genreName(name)
         return when {
             text.isEmpty() -> ModerationProblem.NAME_REQUIRED
             AdminRules.length(text) > MAX_GENRE_NAME -> ModerationProblem.NAME_TOO_LONG
-            text.codePoints().anyMatch { isInvisible(it) } -> ModerationProblem.NAME_INVISIBLE
+            TextRules.hasDisallowedCharacter(text) -> ModerationProblem.NAME_INVISIBLE
             else -> null
         }
     }
@@ -88,19 +82,4 @@ object ModerationRules {
             .trim('-')
             .take(MAX_SLUG)
             .trimEnd('-')
-
-    private fun isControlOrFormat(codePoint: Int): Boolean =
-        Character.getType(codePoint).toByte().let { it == Character.CONTROL || it == Character.FORMAT }
-
-    /** Control (Cc), format (Cf), unassigned, private use and surrogate code points: Unicode category C. */
-    private fun isInvisible(codePoint: Int): Boolean =
-        when (Character.getType(codePoint).toByte()) {
-            Character.CONTROL,
-            Character.FORMAT,
-            Character.UNASSIGNED,
-            Character.PRIVATE_USE,
-            Character.SURROGATE,
-            -> true
-            else -> false
-        }
 }
