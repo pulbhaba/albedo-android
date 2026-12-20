@@ -69,6 +69,12 @@ fun Message.stringRes(): Int =
         Message.UNEXPECTED_RESPONSE -> R.string.error_unexpected_response
         Message.RESET_FAILED -> R.string.error_reset_failed
         Message.RESET_USERNAME_REQUIRED -> R.string.error_reset_username_required
+        Message.NOVEL_TITLE_REQUIRED -> R.string.error_novel_title_required
+        Message.COVER_URL_INVALID -> R.string.error_cover_url_invalid
+        Message.GENRES_LIMIT -> R.string.error_genres_limit
+        Message.TAGS_LIMIT -> R.string.error_tags_limit
+        Message.TAG_TOO_LONG -> R.string.error_tag_too_long
+        Message.ISBN_IN_USE -> R.string.error_isbn_in_use
     }
 
 /** The text of a message: translated when the app wrote it, as sent when the service did. */
