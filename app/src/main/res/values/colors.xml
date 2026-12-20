@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- black-1 from the web design tokens; also defined in ui/theme/Color.kt. -->
+    <color name="albedo_black_1">#FF0F0F10</color>
+    <color name="albedo_blue_2">#FF3B82F6</color>
+</resources>
