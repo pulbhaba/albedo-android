@@ -1,6 +1,5 @@
 package org.akbo.albedo.novels
 
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,10 +14,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        // After a configuration change the redirect in the launch intent was already handled.
-        if (savedInstanceState == null) {
-            handleRedirect(intent)
-        }
         setContent {
             AlbedoTheme {
                 AlbedoNavHost(container = container, onSignIn = ::startSignIn)
@@ -26,16 +21,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        handleRedirect(intent)
-    }
-
     override fun onResume() {
         super.onResume()
-        // A redirect arrives through onNewIntent before onResume; resuming while the sign-in page
-        // is still marked open means the user closed the browser.
+        // OAuthRedirectActivity completes an accepted redirect before bringing this activity back;
+        // resuming while the sign-in page is still marked open means the user closed the browser.
         container.signIn.cancelIfInBrowser()
     }
 
@@ -44,16 +33,5 @@ class MainActivity : ComponentActivity() {
         if (!CustomTabsSignIn.open(this, url)) {
             container.signIn.browserUnavailable()
         }
-    }
-
-    private fun handleRedirect(intent: Intent?) {
-        val data = intent?.data ?: return
-        if (intent.action != OAuthRedirectActivity.ACTION_OAUTH_REDIRECT) return
-        val uri = data.toString()
-        if (container.signIn.isRedirect(uri)) {
-            container.signIn.complete(uri)
-        }
-        // Never handle the same redirect twice, for example when the activity is recreated.
-        intent.data = null
     }
 }

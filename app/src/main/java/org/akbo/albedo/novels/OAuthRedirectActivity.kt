@@ -6,23 +6,22 @@ import android.os.Bundle
 
 /**
  * Receives the OAuth redirect (`org.akbo.albedo.novels:/oauth2redirect`) from the browser and hands
- * it to [MainActivity]. `CLEAR_TOP` closes the Custom Tab, which sits above [MainActivity] in the
- * task. Kept apart from [MainActivity] so the app's main entry point is not reachable through the
- * custom scheme; it has no UI.
+ * it to the sign-in coordinator in-process. Only a redirect whose state matches the pending sign-in
+ * is accepted; then [MainActivity] is brought back with `CLEAR_TOP`, which closes the Custom Tab.
+ * Anything else that opens the custom scheme is ignored, and the browser stays where it was. It has
+ * no UI, and [MainActivity] takes no redirect from intents, so other apps cannot feed it one.
  */
 class OAuthRedirectActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val forward =
-            Intent(this, MainActivity::class.java)
-                .setAction(ACTION_OAUTH_REDIRECT)
-                .setData(intent?.data)
-                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        startActivity(forward)
+        val uri = intent?.data?.toString()
+        val accepted = uri != null && (application as AlbedoApplication).container.signIn.complete(uri)
+        if (accepted) {
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            )
+        }
         finish()
-    }
-
-    companion object {
-        const val ACTION_OAUTH_REDIRECT = "org.akbo.albedo.novels.action.OAUTH_REDIRECT"
     }
 }

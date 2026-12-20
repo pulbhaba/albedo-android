@@ -1,10 +1,12 @@
 package org.akbo.albedo.novels.data.auth
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.coroutines.CoroutineContext
 
 enum class SignInError {
     /** No browser can open the sign-in page. */
@@ -45,28 +47,40 @@ class SignInCoordinator(
     private val authService: AuthService,
     private val session: SessionManager,
     private val scope: CoroutineScope,
+    /** Where the pending request is written and cleared; one at a time, off the main thread. */
+    private val storeContext: CoroutineContext = Dispatchers.IO.limitedParallelism(1),
 ) {
     private val mutableState = MutableStateFlow<SignInState>(SignInState.Idle)
     val state: StateFlow<SignInState> = mutableState.asStateFlow()
 
+    /** The request waiting for its redirect; also persisted so it survives process death. */
+    @Volatile
+    private var pending: PendingAuthorization? = null
+
+    /** The store is read at most once per process, so a request consumed here cannot come back from it. */
+    @Volatile
+    private var storeRead = false
+
     /** Starts a new sign-in and returns the authorize URL; any earlier pending request is replaced. */
     fun begin(): String {
-        val pending = AuthorizationRequests.newPending()
-        pendingStore.save(pending)
+        val next = AuthorizationRequests.newPending()
+        storeRead = true
+        pending = next
+        persist { pendingStore.save(next) }
         mutableState.value = SignInState.InBrowser
-        return AuthorizationRequests.authorizationUrl(config, pending).toString()
+        return AuthorizationRequests.authorizationUrl(config, next).toString()
     }
 
     /** The browser could not be opened. */
     fun browserUnavailable() {
-        pendingStore.clear()
+        forgetPending()
         mutableState.value = SignInState.Failed(SignInError.NO_BROWSER)
     }
 
     /** The user came back from the browser without a redirect (closed the tab or pressed back). */
     fun cancelIfInBrowser() {
         if (mutableState.value == SignInState.InBrowser) {
-            pendingStore.clear()
+            forgetPending()
             mutableState.value = SignInState.Idle
         }
     }
@@ -77,36 +91,33 @@ class SignInCoordinator(
         }
     }
 
-    /** True when [uri] is the OAuth redirect, which [complete] handles. */
-    fun isRedirect(uri: String): Boolean = uri.substringBefore('?') == config.redirectUri
-
-    /** Completes the flow from the redirect [callbackUri] in the background. */
-    fun complete(callbackUri: String) {
-        val pending = pendingStore.load()
-        pendingStore.clear()
-        if (pending == null) {
-            // A redirect delivered twice (for example to a recreated activity) is ignored; any other
-            // redirect without a pending request is stale or forged.
-            val alreadyHandled =
-                mutableState.value == SignInState.Completing || session.state.value is SessionState.SignedIn
-            if (!alreadyHandled) {
-                mutableState.value = SignInState.Failed(SignInError.FAILED)
-            }
-            return
+    /**
+     * Completes the flow from the redirect [callbackUri] and returns whether it was accepted. Only a
+     * redirect to our redirect URI whose state matches the pending request consumes that request;
+     * anything else (another app or page opening the custom scheme, a replay) is ignored and the
+     * sign-in in progress continues.
+     */
+    fun complete(callbackUri: String): Boolean {
+        val request = pending ?: loadPending() ?: return false
+        val callback = AuthorizationCallback.parse(callbackUri, config.redirectUri, request.state)
+        if (callback == AuthorizationCallback.StateMismatch || callback == AuthorizationCallback.Invalid) {
+            return false
         }
+        forgetPending()
         mutableState.value = SignInState.Completing
         scope.launch {
-            mutableState.value = exchange(callbackUri, pending)
+            mutableState.value = exchange(callback, request)
         }
+        return true
     }
 
     private fun exchange(
-        callbackUri: String,
-        pending: PendingAuthorization,
+        callback: AuthorizationCallback,
+        request: PendingAuthorization,
     ): SignInState =
-        when (val callback = AuthorizationCallback.parse(callbackUri, config.redirectUri, pending.state)) {
+        when (callback) {
             is AuthorizationCallback.Code ->
-                when (val result = authService.exchangeCode(callback.code, pending.codeVerifier)) {
+                when (val result = authService.exchangeCode(callback.code, request.codeVerifier)) {
                     is TokenResult.Success ->
                         if (session.signIn(result.tokens) != null) {
                             SignInState.Idle
@@ -119,4 +130,20 @@ class SignInCoordinator(
             is AuthorizationCallback.Error -> SignInState.Failed(SignInError.DENIED)
             AuthorizationCallback.StateMismatch, AuthorizationCallback.Invalid -> SignInState.Failed(SignInError.FAILED)
         }
+
+    /** After process death the in-memory request is gone; read it back. A storage failure reads as none. */
+    private fun loadPending(): PendingAuthorization? {
+        if (storeRead) return null
+        storeRead = true
+        return runCatching { pendingStore.load() }.getOrNull()?.also { pending = it }
+    }
+
+    private fun forgetPending() {
+        pending = null
+        persist { pendingStore.clear() }
+    }
+
+    private fun persist(block: () -> Unit) {
+        scope.launch(storeContext) { runCatching(block) }
+    }
 }

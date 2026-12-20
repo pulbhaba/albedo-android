@@ -329,7 +329,7 @@ class SessionManagerTest {
         val pendingStore = InMemoryPendingStore()
         val session = session()
         val coordinator =
-            SignInCoordinator(config, pendingStore, authService, session, CoroutineScope(Dispatchers.Unconfined))
+            coordinator(pendingStore, session)
         val url = coordinator.begin()
         val state = pendingStore.pending!!.state
         // Keep a copy: the coordinator clears the pending request before exchanging.
@@ -367,32 +367,168 @@ class SessionManagerTest {
     }
 
     @Test
-    fun `sign-in never exchanges a code whose state does not match`() {
+    fun `a redirect with another state is ignored and the real one still completes`() {
         store.tokens = null
         val pendingStore = InMemoryPendingStore()
-        val coordinator =
-            SignInCoordinator(config, pendingStore, authService, session(), CoroutineScope(Dispatchers.Unconfined))
+        val session = session()
+        val coordinator = coordinator(pendingStore, session)
         coordinator.begin()
+        val pending = pendingStore.pending!!
+        server.dispatcher = codeExchange(pending.codeVerifier)
 
-        coordinator.complete("org.akbo.albedo.novels:/oauth2redirect?code=the-code&state=forged")
+        assertFalse(coordinator.complete("org.akbo.albedo.novels:/oauth2redirect?code=forged&state=forged"))
+        assertFalse(coordinator.complete("org.akbo.albedo.novels:/oauth2redirect?code=forged"))
+        assertFalse(coordinator.complete("org.akbo.albedo.novels:/elsewhere?code=forged&state=${pending.state}"))
 
-        assertEquals(SignInState.Failed(SignInError.FAILED), coordinator.state.value)
+        assertEquals(SignInState.InBrowser, coordinator.state.value)
         assertEquals(0, server.requestCount)
-        assertNull(store.tokens)
+        assertEquals(pending, pendingStore.pending)
+
+        assertTrue(coordinator.complete("org.akbo.albedo.novels:/oauth2redirect?code=the-code&state=${pending.state}"))
+        assertEquals(SignInState.Idle, coordinator.state.value)
+        assertTrue(session.state.value is SessionState.SignedIn)
+    }
+
+    @Test
+    fun `a redirect is accepted only once`() {
+        store.tokens = null
+        val pendingStore = InMemoryPendingStore()
+        val coordinator = coordinator(pendingStore, session())
+        coordinator.begin()
+        val pending = pendingStore.pending!!
+        server.dispatcher = codeExchange(pending.codeVerifier)
+        val redirect = "org.akbo.albedo.novels:/oauth2redirect?code=the-code&state=${pending.state}"
+
+        assertTrue(coordinator.complete(redirect))
+        assertFalse(coordinator.complete(redirect))
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun `a pending sign-in survives the process being killed`() {
+        store.tokens = null
+        val pendingStore = InMemoryPendingStore()
+        coordinator(pendingStore, session()).begin()
+        val pending = pendingStore.pending!!
+        server.dispatcher = codeExchange(pending.codeVerifier)
+        // A new process: new coordinator, same store.
+        val restarted = coordinator(pendingStore, session())
+
+        assertTrue(restarted.complete("org.akbo.albedo.novels:/oauth2redirect?code=the-code&state=${pending.state}"))
+        assertEquals(SignInState.Idle, restarted.state.value)
+        assertNull(pendingStore.pending)
     }
 
     @Test
     fun `closing the browser cancels the pending sign-in`() {
         val pendingStore = InMemoryPendingStore()
-        val coordinator =
-            SignInCoordinator(config, pendingStore, authService, session(), CoroutineScope(Dispatchers.Unconfined))
+        val coordinator = coordinator(pendingStore, session())
         coordinator.begin()
 
         coordinator.cancelIfInBrowser()
 
         assertEquals(SignInState.Idle, coordinator.state.value)
         assertNull(pendingStore.pending)
-        assertFalse(coordinator.isRedirect("org.akbo.albedo.novels:/other"))
-        assertTrue(coordinator.isRedirect("org.akbo.albedo.novels:/oauth2redirect?code=a"))
     }
+
+    @Test
+    fun `a 401 for a request of a signed-out account is never retried with the next account's token`() {
+        val session = session()
+        val accountA = store.tokens!!.accessToken
+        val accountB = TestTokens.access(username = "other", jti = "b")
+        val arrived = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val slowCalls = AtomicInteger()
+        server.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse =
+                    when (request.url.encodedPath) {
+                        "/slow" -> {
+                            slowCalls.incrementAndGet()
+                            if (request.headers["Authorization"] == "Bearer $accountB") {
+                                MockResponse
+                                    .Builder()
+                                    .code(200)
+                                    .body("written as B")
+                                    .build()
+                            } else {
+                                arrived.countDown()
+                                release.await(5, TimeUnit.SECONDS)
+                                MockResponse.Builder().code(401).build()
+                            }
+                        }
+                        "/oauth2/token" -> token(request)
+                        else -> MockResponse.Builder().code(204).build()
+                    }
+            }
+        val client = authenticatedClient(session)
+        val pool = Executors.newSingleThreadExecutor()
+        val result =
+            pool.submit<Int> {
+                client.newCall(Request.Builder().url(server.url("/slow")).build()).execute().use { it.code }
+            }
+
+        assertTrue(arrived.await(5, TimeUnit.SECONDS))
+        session.signOut()
+        session.signIn(TokenResponse(accessToken = accountB, refreshToken = "rB"))
+        release.countDown()
+
+        assertEquals(401, result.get(5, TimeUnit.SECONDS))
+        pool.shutdown()
+        assertEquals(1, slowCalls.get())
+        assertEquals(0, refreshCalls.get())
+        assertEquals(accountB, store.tokens!!.accessToken)
+        assertTrue(accountA != accountB)
+    }
+
+    @Test
+    fun `secrets never appear in toString`() {
+        val access = TestTokens.access()
+        val texts =
+            listOf(
+                StoredTokens(access, "refresh-secret", 1L).toString(),
+                TokenResponse(access, "refresh-secret", 3600).toString(),
+                PendingAuthorization("state-secret", "verifier-secret").toString(),
+                AuthorizationCallback.Code("code-secret").toString(),
+                IssuedToken(access, 1).toString(),
+            )
+
+        texts.forEach { text ->
+            listOf(access, "refresh-secret", "state-secret", "verifier-secret", "code-secret").forEach { secret ->
+                assertFalse(text, secret in text)
+            }
+        }
+    }
+
+    private fun coordinator(
+        pendingStore: InMemoryPendingStore,
+        session: SessionManager,
+    ) = SignInCoordinator(
+        config,
+        pendingStore,
+        authService,
+        session,
+        CoroutineScope(Dispatchers.Unconfined),
+        Dispatchers.Unconfined,
+    )
+
+    private fun codeExchange(verifier: String): Dispatcher =
+        object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val form = request.body!!.utf8()
+                return if ("code=the-code" in form && "code_verifier=$verifier" in form) {
+                    MockResponse
+                        .Builder()
+                        .body(
+                            """{"access_token":"${TestTokens.access()}","refresh_token":"r9"}""",
+                        ).build()
+                } else {
+                    MockResponse
+                        .Builder()
+                        .code(400)
+                        .body("""{"error":"invalid_grant"}""")
+                        .build()
+                }
+            }
+        }
 }
