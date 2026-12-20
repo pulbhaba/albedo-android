@@ -280,6 +280,8 @@ class ChapterSaverTest {
             until { store.drafts[key] != null }
             assertEquals("Offline text", store.drafts[key]?.body)
             assertEquals("t0", store.drafts[key]?.baseUpdatedAt)
+            // The retry timer is started right after the status changes; let it register.
+            until { timers.pending.isNotEmpty() }
             assertEquals(listOf(1_000L), timers.pending.map { it.millis })
 
             // Typing while offline keeps the backoff timer.
@@ -290,6 +292,7 @@ class ChapterSaverTest {
 
             fire()
             until { saver.state.attempts == 2 }
+            until { timers.pending.isNotEmpty() }
             assertEquals(listOf(2_000L), timers.pending.map { it.millis })
             fire()
             until { saver.state.status == SaveStatus.SAVED }
