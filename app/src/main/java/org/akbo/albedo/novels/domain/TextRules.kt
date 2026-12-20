@@ -22,21 +22,21 @@ object TextRules {
     const val LINE_BREAKS_AND_TABS = "\r\n\t"
 
     /**
-     * Viramas: the 65 code points with canonical combining class 9 in Unicode 15. Listed explicitly
-     * because neither the JVM nor Android exposes combining classes, and so the rule does not change
+     * Viramas: the 65 code points with canonical combining class 9 in Unicode 15, in hex. Listed
+     * explicitly because the JVM does not expose combining classes, and so the rule does not change
      * with the platform's Unicode version.
      */
-    val VIRAMAS: Set<Int> =
-        setOf(
-            0x094D, 0x09CD, 0x0A4D, 0x0ACD, 0x0B4D, 0x0BCD, 0x0C4D, 0x0CCD, 0x0D3B,
-            0x0D3C, 0x0D4D, 0x0DCA, 0x0E3A, 0x0EBA, 0x0F84, 0x1039, 0x103A, 0x1714,
-            0x1715, 0x1734, 0x17D2, 0x1A60, 0x1B44, 0x1BAA, 0x1BAB, 0x1BF2, 0x1BF3,
-            0x2D7F, 0xA806, 0xA82C, 0xA8C4, 0xA953, 0xA9C0, 0xAAF6, 0xABED, 0x10A3F,
-            0x11046, 0x11070, 0x1107F, 0x110B9, 0x11133, 0x11134, 0x111C0, 0x11235,
-            0x112EA, 0x1134D, 0x11442, 0x114C2, 0x115BF, 0x1163F, 0x116B6, 0x1172B,
-            0x11839, 0x1193D, 0x1193E, 0x119E0, 0x11A34, 0x11A47, 0x11A99, 0x11C3F,
-            0x11D44, 0x11D45, 0x11D97, 0x11F41, 0x11F42,
+    private val VIRAMA_HEX =
+        listOf(
+            "094D 09CD 0A4D 0ACD 0B4D 0BCD 0C4D 0CCD 0D3B 0D3C 0D4D 0DCA 0E3A",
+            "0EBA 0F84 1039 103A 1714 1715 1734 17D2 1A60 1B44 1BAA 1BAB 1BF2",
+            "1BF3 2D7F A806 A82C A8C4 A953 A9C0 AAF6 ABED 10A3F 11046 11070 1107F",
+            "110B9 11133 11134 111C0 11235 112EA 1134D 11442 114C2 115BF 1163F 116B6",
+            "1172B 11839 1193D 1193E 119E0 11A34 11A47 11A99 11C3F 11D44 11D45 11D97",
+            "11F41 11F42",
         )
+
+    val VIRAMAS: Set<Int> = VIRAMA_HEX.flatMap { it.split(" ") }.map { it.toInt(16) }.toSet()
 
     /**
      * Letters and marks that render as blank, so they never count as a visible neighbour of a
