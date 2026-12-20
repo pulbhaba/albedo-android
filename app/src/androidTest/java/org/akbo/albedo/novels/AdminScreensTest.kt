@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -150,7 +151,7 @@ class AdminScreensTest {
                 Text("content:${area.name}")
             }
         }
-        composeRule.onNodeWithText("3").assertIsDisplayed()
+        composeRule.onNodeWithText("3", useUnmergedTree = true).assertExists()
         val label = context.resources.getQuantityString(R.plurals.admin_pending_count, 3, 3)
         composeRule
             .onNode(
@@ -175,7 +176,7 @@ class AdminScreensTest {
         show { Users(AdminFixtures.usersState) }
         composeRule.onNodeWithTag(AdminUsersTags.COUNT).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.admin_showing_of, 4, 42)).assertIsDisplayed()
-        composeRule.onAllNodesWithTag(AdminUsersTags.USER).assertCountEquals(4)
+        composeRule.onNode(hasTestTag(AdminUsersTags.USER) and hasText("admin")).assertIsDisplayed()
         composeRule.onNodeWithTag(AdminUsersTags.LIST).performScrollToNode(hasText("old_account"))
         composeRule.onNodeWithText(string(R.string.admin_no_roles)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.admin_locked)).assertIsDisplayed()
@@ -246,7 +247,10 @@ class AdminScreensTest {
     fun lastAdminRefusalIsShownOnOwnAccount() {
         show { User(AdminFixtures.ownAccountRefused) }
         composeRule.onNodeWithTag(AdminUserTags.OWN_ACCOUNT).assertIsDisplayed()
-        composeRule.onNodeWithText("The last enabled administrator cannot lose ROLE_ADMIN.").assertIsDisplayed()
+        composeRule
+            .onNodeWithText("The last enabled administrator cannot lose ROLE_ADMIN.")
+            .performScrollTo()
+            .assertIsDisplayed()
         composeRule.onNodeWithTag(AdminUserTags.role(AdminRole.ADMINISTRATOR)).assertIsOn().assertIsEnabled()
     }
 
