@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -19,7 +21,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -64,6 +69,9 @@ private val AppArea.icon: Int
 
 const val FORBIDDEN_TAG = "forbidden"
 
+/** The test tag of an area's tab in the bottom bar. */
+fun areaTabTag(area: AppArea): String = "area-tab-${area.name.lowercase()}"
+
 /** Opens an area; a destination the roles do not allow shows the forbidden state. */
 fun NavHostController.openArea(area: AppArea) {
     navigate(area.route) {
@@ -85,6 +93,8 @@ fun SignedInShell(
     modifier: Modifier = Modifier,
     startArea: AppArea = AppArea.start(roles),
     navController: NavHostController = rememberNavController(),
+    /** Counts shown on an area's tab, such as pending writer requests on Admin; zero or null shows none. */
+    badges: Map<AppArea, Int?> = emptyMap(),
     areaContent: @Composable (area: AppArea, openArea: (AppArea) -> Unit) -> Unit,
 ) {
     val allowed = AppArea.allowed(roles)
@@ -96,11 +106,31 @@ fun SignedInShell(
         bottomBar = {
             NavigationBar {
                 allowed.forEach { area ->
+                    val count = badges[area]?.takeIf { it > 0 }
+                    val badgeLabel = count?.let { pluralStringResource(R.plurals.admin_pending_count, it, it) }
                     NavigationBarItem(
                         selected = currentRoute == area.route,
                         onClick = { openArea(area) },
-                        icon = { Icon(painterResource(area.icon), contentDescription = null) },
+                        icon = {
+                            if (count != null) {
+                                BadgedBox(badge = { Badge { Text(count.toString()) } }) {
+                                    Icon(painterResource(area.icon), contentDescription = null)
+                                }
+                            } else {
+                                Icon(painterResource(area.icon), contentDescription = null)
+                            }
+                        },
                         label = { Text(stringResource(area.tabLabel), maxLines = 1) },
+                        modifier =
+                            Modifier
+                                .testTag(areaTabTag(area))
+                                .then(
+                                    if (badgeLabel != null) {
+                                        Modifier.semantics { stateDescription = badgeLabel }
+                                    } else {
+                                        Modifier
+                                    },
+                                ),
                     )
                 }
             }

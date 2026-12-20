@@ -8,6 +8,8 @@ import okhttp3.OkHttpClient
 import org.akbo.albedo.novels.config.AppConfig
 import org.akbo.albedo.novels.data.account.AccountApi
 import org.akbo.albedo.novels.data.account.PublicAccountApi
+import org.akbo.albedo.novels.data.admin.AdminRepository
+import org.akbo.albedo.novels.data.api.AdminApi
 import org.akbo.albedo.novels.data.api.ApiClients
 import org.akbo.albedo.novels.data.api.ManuscriptsApi
 import org.akbo.albedo.novels.data.api.NovelsApi
@@ -112,6 +114,16 @@ class AppContainer(
      */
     fun manuscripts(): ManuscriptsRepository =
         ManuscriptsRepository(manuscriptsApi, SessionScope(session.currentGeneration() ?: NO_SESSION))
+
+    private val adminApi: AdminApi by lazy {
+        ApiClients.retrofit(config.authBaseUrl, authenticatedClient).create(AdminApi::class.java)
+    }
+
+    /**
+     * Administration calls (`ROLE_ADMIN`) for the current session; like [manuscripts], every request
+     * carries the session's generation so it is never sent with a later session's token.
+     */
+    fun admin(): AdminRepository = AdminRepository(adminApi, SessionScope(session.currentGeneration() ?: NO_SESSION))
 
     /**
      * Unsaved chapter text kept on the device (Keystore-encrypted, no backup) until a save succeeds.

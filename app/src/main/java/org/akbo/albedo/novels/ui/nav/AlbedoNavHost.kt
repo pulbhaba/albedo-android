@@ -5,6 +5,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -15,13 +17,16 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
 import org.akbo.albedo.novels.AppContainer
+import org.akbo.albedo.novels.data.account.RoleRequestStatus
 import org.akbo.albedo.novels.data.auth.SessionState
 import org.akbo.albedo.novels.domain.AppArea
+import org.akbo.albedo.novels.domain.Roles
+import org.akbo.albedo.novels.domain.admin.PendingRequestsCounter
 import org.akbo.albedo.novels.ui.account.AccountScreen
 import org.akbo.albedo.novels.ui.account.AccountViewModel
+import org.akbo.albedo.novels.ui.admin.AdminArea
 import org.akbo.albedo.novels.ui.library.LibraryArea
 import org.akbo.albedo.novels.ui.novels.NovelsArea
-import org.akbo.albedo.novels.ui.signedin.PlaceholderScreen
 import org.akbo.albedo.novels.ui.signedin.SignedInShell
 import org.akbo.albedo.novels.ui.signedout.CreateAccountScreen
 import org.akbo.albedo.novels.ui.signedout.CreateAccountViewModel
@@ -133,7 +138,24 @@ private fun SignedInApp(
     var requestedArea by rememberSaveable { mutableStateOf<AppArea?>(null) }
     key(roles) {
         val start = requestedArea?.takeIf { it.isAllowed(roles) } ?: AppArea.start(roles)
-        SignedInShell(roles = roles, startArea = start, modifier = modifier) { area, openArea ->
+        // The pending writer request count on the Admin tab, for this session and these roles only.
+        val scope = rememberCoroutineScope()
+        val pending =
+            remember {
+                if (Roles.ADMIN in roles) {
+                    val admin = container.admin()
+                    PendingRequestsCounter(scope) { admin.writerRequests(RoleRequestStatus.PENDING) }.also { it.load() }
+                } else {
+                    null
+                }
+            }
+        val pendingCount = pending?.count?.collectAsStateWithLifecycle()?.value
+        SignedInShell(
+            roles = roles,
+            startArea = start,
+            modifier = modifier,
+            badges = mapOf(AppArea.ADMIN to pendingCount),
+        ) { area, openArea ->
             when (area) {
                 AppArea.ACCOUNT -> {
                     val viewModel = viewModel { AccountViewModel(container.accountApi, container.session) }
@@ -165,7 +187,7 @@ private fun SignedInApp(
                 AppArea.NOVELS -> NovelsArea(container)
                 AppArea.LIBRARY -> LibraryArea(container, onBrowseNovels = { openArea(AppArea.NOVELS) })
                 AppArea.MY_NOVELS -> WriterArea(container)
-                else -> PlaceholderScreen(area)
+                AppArea.ADMIN -> pending?.let { AdminArea(container, it) }
             }
         }
     }
