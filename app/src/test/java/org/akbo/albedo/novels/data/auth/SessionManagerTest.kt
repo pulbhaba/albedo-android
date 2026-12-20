@@ -6,6 +6,7 @@ import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.akbo.albedo.novels.data.api.ApiClients
@@ -525,6 +526,7 @@ class SessionManagerTest {
     private fun coordinator(
         pendingStore: InMemoryPendingStore,
         session: SessionManager,
+        loginPrompt: LoginPromptStore = InMemoryLoginPromptStore(),
     ) = SignInCoordinator(
         config,
         pendingStore,
@@ -532,7 +534,64 @@ class SessionManagerTest {
         session,
         CoroutineScope(Dispatchers.Unconfined),
         Dispatchers.Unconfined,
+        loginPrompt,
     )
+
+    private fun promptOf(url: String): String? = url.toHttpUrl().queryParameter("prompt")
+
+    private fun redirect(state: String) = "org.akbo.albedo.novels:/oauth2redirect?code=the-code&state=$state"
+
+    @Test
+    fun `after a sign-out the next sign-in asks for the login form until one succeeds`() {
+        val loginPrompt = InMemoryLoginPromptStore()
+        val session = SessionManager(store, authService, nowSeconds = { now }) { loginPrompt.setLoginRequired(true) }
+        val pendingStore = InMemoryPendingStore()
+        val coordinator = coordinator(pendingStore, session, loginPrompt)
+        assertNull(promptOf(coordinator.begin()))
+
+        session.signOut()
+
+        assertTrue(loginPrompt.isLoginRequired())
+        // Cancelled and started again: still forced.
+        assertEquals("login", promptOf(coordinator.begin()))
+        coordinator.cancelIfInBrowser()
+        assertEquals("login", promptOf(coordinator.begin()))
+
+        server.dispatcher = codeExchange(pendingStore.pending!!.codeVerifier)
+        coordinator.complete(redirect(pendingStore.pending!!.state))
+
+        assertTrue(session.state.value is SessionState.SignedIn)
+        assertFalse(loginPrompt.isLoginRequired())
+        assertNull(promptOf(coordinator.begin()))
+    }
+
+    @Test
+    fun `a refused sign-in keeps asking for the login form`() {
+        val loginPrompt = InMemoryLoginPromptStore(required = true)
+        store.tokens = null
+        val pendingStore = InMemoryPendingStore()
+        val coordinator = coordinator(pendingStore, session(), loginPrompt)
+        coordinator.begin()
+        server.dispatcher = codeExchange("another-verifier")
+
+        coordinator.complete(redirect(pendingStore.pending!!.state))
+
+        assertEquals(SignInState.Failed(SignInError.FAILED), coordinator.state.value)
+        assertTrue(loginPrompt.isLoginRequired())
+        assertEquals("login", promptOf(coordinator.begin()))
+    }
+
+    @Test
+    fun `an ended session asks for the login form next time`() {
+        var ended = 0
+        refreshStatus = 400
+        val session = SessionManager(store, authService, nowSeconds = { now }) { ended++ }
+
+        assertEquals(RefreshOutcome.SIGNED_OUT, session.refreshNow())
+
+        assertEquals(1, ended)
+        assertEquals(SessionState.SignedOut(SignOutReason.SESSION_EXPIRED), session.state.value)
+    }
 
     private fun codeExchange(verifier: String): Dispatcher =
         object : Dispatcher() {

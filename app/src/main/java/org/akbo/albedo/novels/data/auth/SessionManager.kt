@@ -54,6 +54,11 @@ class SessionManager(
     private val store: TokenStore,
     private val authService: AuthService,
     private val nowSeconds: () -> Long = { System.currentTimeMillis() / MILLIS_PER_SECOND },
+    /**
+     * Told when a session ends (sign-out, a refused refresh, unusable stored tokens), so the next
+     * sign-in can ask for the login form. Called while the session lock is held.
+     */
+    private val onSessionEnded: () -> Unit = {},
 ) {
     private val lock = ReentrantLock()
 
@@ -188,6 +193,7 @@ class SessionManager(
 
     private fun end(reason: SignOutReason) {
         store.clear()
+        runCatching(onSessionEnded)
         generation++
         tokens = null
         mutableState.value = SessionState.SignedOut(reason)
@@ -200,6 +206,7 @@ class SessionManager(
             TokenClaims.decode(stored.accessToken) != null && (stored.refreshToken != null || !stored.isExpired())
         if (!usable) {
             store.clear()
+            runCatching(onSessionEnded)
             return null
         }
         return stored

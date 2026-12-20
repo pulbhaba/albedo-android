@@ -45,10 +45,15 @@ object AuthorizationRequests {
     fun newPending(): PendingAuthorization =
         PendingAuthorization(state = Pkce.newState(), codeVerifier = Pkce.newVerifier())
 
-    /** The `/oauth2/authorize` URL to open in the browser for [pending]. */
+    /**
+     * The `/oauth2/authorize` URL to open in the browser for [pending]. [forceLogin] adds
+     * `prompt=login`, so the auth service shows its login form even when the browser is still
+     * signed in to it (after a sign-out, to switch accounts).
+     */
     fun authorizationUrl(
         config: OAuthConfig,
         pending: PendingAuthorization,
+        forceLogin: Boolean = false,
     ): HttpUrl =
         config.authorizeEndpoint
             .newBuilder()
@@ -59,7 +64,10 @@ object AuthorizationRequests {
             .addQueryParameter("code_challenge", Pkce.challenge(pending.codeVerifier))
             .addQueryParameter("code_challenge_method", Pkce.METHOD)
             .addQueryParameter("state", pending.state)
+            .apply { if (forceLogin) addQueryParameter("prompt", PROMPT_LOGIN) }
             .build()
+
+    const val PROMPT_LOGIN = "login"
 }
 
 /** What the redirect back to the app carried. */

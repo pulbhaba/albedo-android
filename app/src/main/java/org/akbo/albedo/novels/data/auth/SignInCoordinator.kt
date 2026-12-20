@@ -49,6 +49,8 @@ class SignInCoordinator(
     private val scope: CoroutineScope,
     /** Where the pending request is written and cleared; one at a time, off the main thread. */
     private val storeContext: CoroutineContext = Dispatchers.IO.limitedParallelism(1),
+    /** Whether the next sign-in must show the login form; cleared once a sign-in succeeds. */
+    private val loginPrompt: LoginPromptStore = InMemoryLoginPromptStore(),
 ) {
     private val mutableState = MutableStateFlow<SignInState>(SignInState.Idle)
     val state: StateFlow<SignInState> = mutableState.asStateFlow()
@@ -61,14 +63,18 @@ class SignInCoordinator(
     @Volatile
     private var storeRead = false
 
-    /** Starts a new sign-in and returns the authorize URL; any earlier pending request is replaced. */
+    /**
+     * Starts a new sign-in and returns the authorize URL; any earlier pending request is replaced.
+     * After a session ended the URL asks for the login form (`prompt=login`) until a sign-in succeeds.
+     */
     fun begin(): String {
         val next = AuthorizationRequests.newPending()
         storeRead = true
         pending = next
         persist { pendingStore.save(next) }
         mutableState.value = SignInState.InBrowser
-        return AuthorizationRequests.authorizationUrl(config, next).toString()
+        val forceLogin = runCatching { loginPrompt.isLoginRequired() }.getOrDefault(true)
+        return AuthorizationRequests.authorizationUrl(config, next, forceLogin).toString()
     }
 
     /** The browser could not be opened. */
@@ -120,6 +126,7 @@ class SignInCoordinator(
                 when (val result = authService.exchangeCode(callback.code, request.codeVerifier)) {
                     is TokenResult.Success ->
                         if (session.signIn(result.tokens) != null) {
+                            runCatching { loginPrompt.setLoginRequired(false) }
                             SignInState.Idle
                         } else {
                             SignInState.Failed(SignInError.FAILED)
