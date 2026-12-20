@@ -37,7 +37,9 @@ data class OAuthConfig(
 data class PendingAuthorization(
     val state: String,
     val codeVerifier: String,
-)
+) {
+    override fun toString(): String = "PendingAuthorization(state=<redacted>, codeVerifier=<redacted>)"
+}
 
 object AuthorizationRequests {
     fun newPending(): PendingAuthorization =
@@ -64,7 +66,9 @@ object AuthorizationRequests {
 sealed interface AuthorizationCallback {
     data class Code(
         val code: String,
-    ) : AuthorizationCallback
+    ) : AuthorizationCallback {
+        override fun toString(): String = "Code(<redacted>)"
+    }
 
     /** The server refused, for example `access_denied`. */
     data class Error(

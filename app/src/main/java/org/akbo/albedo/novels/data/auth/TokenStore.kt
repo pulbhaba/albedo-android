@@ -9,7 +9,10 @@ data class TokenResponse(
     @SerialName("access_token") val accessToken: String,
     @SerialName("refresh_token") val refreshToken: String? = null,
     @SerialName("expires_in") val expiresIn: Long? = null,
-)
+) {
+    override fun toString(): String =
+        "TokenResponse(accessToken=<redacted>, refreshToken=${if (refreshToken == null) "absent" else "<redacted>"}, expiresIn=$expiresIn)"
+}
 
 /** The session as persisted. */
 @Serializable
@@ -18,7 +21,10 @@ data class StoredTokens(
     val refreshToken: String?,
     /** Epoch seconds; from the `exp` claim, else from `expires_in`. */
     val expiresAt: Long?,
-)
+) {
+    override fun toString(): String =
+        "StoredTokens(accessToken=<redacted>, refreshToken=${if (refreshToken == null) "absent" else "<redacted>"}, expiresAt=$expiresAt)"
+}
 
 /**
  * Persists the session. The production store encrypts with a Keystore key; the contents must never

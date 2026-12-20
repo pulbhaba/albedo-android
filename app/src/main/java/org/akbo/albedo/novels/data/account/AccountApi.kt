@@ -69,7 +69,9 @@ data class AccountDto(
 data class PasswordChangeRequest(
     val currentPassword: String,
     val newPassword: String,
-)
+) {
+    override fun toString(): String = "PasswordChangeRequest(<redacted>)"
+}
 
 @Serializable
 data class RoleRequestCreate(
@@ -91,7 +93,10 @@ data class RegistrationRequest(
     val emailAddress: String,
     /** Omitted when empty. */
     val displayName: String? = null,
-)
+) {
+    override fun toString(): String =
+        "RegistrationRequest(username=$username, emailAddress=$emailAddress, password=<redacted>)"
+}
 
 @Serializable
 data class RegisteredUserDto(
