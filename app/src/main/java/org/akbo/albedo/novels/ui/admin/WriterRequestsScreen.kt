@@ -25,6 +25,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -306,7 +307,11 @@ private fun ResolveDialog(
     val username = resolution.request.username
     val tooLong =
         if (resolution.reasonTooLong) {
-            stringResource(R.string.error_too_long, AdminRules.MAX_RESOLUTION_REASON)
+            pluralStringResource(
+                R.plurals.error_too_long,
+                AdminRules.MAX_RESOLUTION_REASON,
+                AdminRules.MAX_RESOLUTION_REASON,
+            )
         } else {
             null
         }

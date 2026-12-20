@@ -1,10 +1,14 @@
 package org.akbo.albedo.novels
 
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -72,25 +76,65 @@ import org.akbo.albedo.novels.ui.writer.CoverSection
 import org.akbo.albedo.novels.ui.writer.MyNovelsScreen
 import org.akbo.albedo.novels.ui.writer.NovelDashboardScreen
 import org.akbo.albedo.novels.ui.writer.NovelFormScreen
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.util.Locale
 
 /**
  * Renders screens with fixture states and saves PNGs to the app's `files/screenshots` for the pull
  * request. CI pulls them with `run-as`; the assertions live in the other tests.
+ *
+ * With the instrumentation argument `-e locale si`, the screens render in that language (strings,
+ * plurals, dates and numbers) and the files are named `<name>-si.png`.
  */
 @RunWith(AndroidJUnit4::class)
 class ScreenshotCapture {
     @get:Rule
     val composeRule = createComposeRule()
 
+    private val locale: Locale? =
+        InstrumentationRegistry.getArguments().getString("locale")?.let(Locale::forLanguageTag)
+    private val defaultLocale = Locale.getDefault()
+
+    /** Dates and relative times format with the default locale, as they do on a device set to the language. */
+    @Before
+    fun useLocale() {
+        locale?.let(Locale::setDefault)
+    }
+
+    @After
+    fun restoreLocale() {
+        Locale.setDefault(defaultLocale)
+    }
+
+    /** The app's theme, with resources in the requested language. */
+    @Composable
+    private fun Themed(content: @Composable () -> Unit) {
+        val locale = locale
+        if (locale == null) {
+            AlbedoTheme { content() }
+            return
+        }
+        val configuration = Configuration(LocalConfiguration.current).apply { setLocale(locale) }
+        val context = LocalContext.current.createConfigurationContext(configuration)
+        CompositionLocalProvider(
+            LocalContext provides context,
+            LocalConfiguration provides configuration,
+            LocalResources provides context.resources,
+        ) {
+            AlbedoTheme { content() }
+        }
+    }
+
     private fun capture(
         name: String,
         content: @Composable () -> Unit,
     ) {
-        composeRule.setContent { AlbedoTheme { content() } }
+        composeRule.setContent { Themed { content() } }
         save(name)
     }
 
@@ -99,7 +143,7 @@ class ScreenshotCapture {
         name: String,
         content: @Composable () -> Unit,
     ) {
-        composeRule.setContent { AlbedoTheme { content() } }
+        composeRule.setContent { Themed { content() } }
         save(name, dialog = true)
     }
 
@@ -114,7 +158,8 @@ class ScreenshotCapture {
             File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "screenshots").apply {
                 mkdirs()
             }
-        File(directory, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val suffix = locale?.let { "-" + it.toLanguageTag() } ?: ""
+        File(directory, "$name$suffix.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     @Test
@@ -322,7 +367,7 @@ class ScreenshotCapture {
     fun readerOpensAdmin() {
         lateinit var navController: NavHostController
         composeRule.setContent {
-            AlbedoTheme {
+            Themed {
                 navController = rememberNavController()
                 SignedInShell(
                     roles = Fixtures.reader,
@@ -371,7 +416,7 @@ class ScreenshotCapture {
         composeRule.mainClock.autoAdvance = false
         val removed = NovelFixtures.libraryItems.first()
         composeRule.setContent {
-            AlbedoTheme {
+            Themed {
                 LibraryShell(
                     NovelFixtures.library.copy(
                         items = NovelFixtures.libraryItems.drop(1),

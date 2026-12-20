@@ -51,7 +51,10 @@
     <string name="error_username_rule">පරිශීලක නාමය ASCII අකුරු, ඉලක්කම්, \'_\', \'-\' හෝ \'.\' අක්ෂර 3 සිට 32 දක්වා විය යුතු අතර, අකුරකින් හෝ ඉලක්කමකින් ආරම්භ විය යුතුය; \'..\' අඩංගු නොවිය යුතු අතර \'.\' න් අවසන් නොවිය යුතුය.</string>
     <string name="error_username_not_available">මෙම පරිශීලක නාමය ලබා ගත නොහැක.</string>
     <string name="error_reset_username_required">ඔබේ පරිශීලක නාමය ඇතුළු කරන්න.</string>
-    <string name="error_too_long">උපරිම අක්ෂර %1$d ක් භාවිත කරන්න.</string>
+    <plurals name="error_too_long">
+        <item quantity="one">උපරිම අක්ෂර %1$,d ක් භාවිත කරන්න.</item>
+        <item quantity="other">උපරිම අක්ෂර %1$,d ක් භාවිත කරන්න.</item>
+    </plurals>
     <string name="error_single_line">එක් පේළියක පෙළ භාවිත කරන්න.</string>
     <string name="error_invisible_characters">පේළි බිඳීම් සහ නොපෙනෙන හැඩසවි අක්ෂර (දිශා සලකුණු හෝ ශුන්‍ය-පළල හිස්තැන් වැනි) ඉවත් කරන්න.</string>
     <string name="error_email_required">ඔබේ ඊමේල් ලිපිනය ඇතුළු කරන්න.</string>
@@ -148,6 +151,7 @@
     <string name="filter_status">තත්ත්වය</string>
     <string name="filter_any_status">ඕනෑම තත්ත්වයක්</string>
     <string name="filter_sort">පිළිවෙළ</string>
+    <string name="filter_chip_label">%1$s: %2$s</string>
     <string name="sort_updated">මෑතකදී යාවත්කාලීන වූ</string>
     <string name="sort_popular">වඩාත් ජනප්‍රිය</string>
     <string name="sort_new">නවතම</string>
@@ -158,21 +162,21 @@
     <string name="clear_filters">පෙරහන් ඉවත් කරන්න</string>
     <string name="clear_search">සෙවුම ඉවත් කරන්න</string>
     <plurals name="catalog_result_count">
-        <item quantity="one">නවකතා %d</item>
-        <item quantity="other">නවකතා %d</item>
+        <item quantity="one">නවකතා %1$,d</item>
+        <item quantity="other">නවකතා %1$,d</item>
     </plurals>
     <string name="catalog_loading">නවකතා පූරණය වෙමින්…</string>
     <string name="catalog_error_title">නවකතා පූරණය කළ නොහැකි විය</string>
     <string name="catalog_empty_title">තවම නවකතා නැත</string>
-    <string name="catalog_empty_body">ලේඛකයින් පළමු පරිච්ඡේදය නිකුත් කළ වහාම ප්‍රකාශිත නවකතා මෙහි දිස් වේ.</string>
+    <string name="catalog_empty_body">ලේඛකයින් පළමු පරිච්ඡේදය පළ කළ වහාම නවකතා මෙහි දිස් වේ.</string>
     <string name="catalog_no_match_title">ගැළපෙන නවකතා නැත</string>
     <string name="catalog_no_match_body">වෙනත් සෙවුම් පෙළක්, වෙනත් ප්‍රභේදයක් හෝ තත්ත්වයක් උත්සාහ කරන්න, නැතහොත් පෙරහන් ඉවත් කරන්න.</string>
     <string name="load_more">තවත් පෙන්වන්න</string>
     <string name="catalog_end">ලැයිස්තුවේ අවසානයට ඔබ පැමිණ ඇත.</string>
     <string name="catalog_load_more_failed">තවත් නවකතා පූරණය කළ නොහැකි විය.</string>
     <plurals name="chapter_count">
-        <item quantity="one">පරිච්ඡේද %d</item>
-        <item quantity="other">පරිච්ඡේද %d</item>
+        <item quantity="one">පරිච්ඡේද %1$,d</item>
+        <item quantity="other">පරිච්ඡේද %1$,d</item>
     </plurals>
     <string name="novel_updated">%1$s යාවත්කාලීන විය</string>
     <string name="unknown_author">නොදන්නා කතුවරයා</string>
@@ -188,7 +192,7 @@
     <!-- Novel page -->
     <string name="novel_loading">නවකතාව පූරණය වෙමින්…</string>
     <string name="novel_not_found_title">නවකතාව හමු නොවීය</string>
-    <string name="novel_not_found_body">මෙම නවකතාව නොපවතී, නැතහොත් තවම ප්‍රකාශයට පත් කර නැත. එහි කතුවරයා එය ප්‍රකාශනයෙන් ඉවත් කර තිබිය හැක.</string>
+    <string name="novel_not_found_body">මෙම නවකතාව නොපවතී, නැතහොත් තවම පළ කර නැත. එහි කතුවරයා එහි පළ කිරීම ඉවත් කර තිබිය හැක.</string>
     <string name="browse_novels">නවකතා පිරික්සන්න</string>
     <string name="novel_error_title">මෙම නවකතාව විවෘත කළ නොහැකි විය</string>
     <string name="novel_stat_chapters">පරිච්ඡේද</string>
@@ -205,7 +209,7 @@
     <string name="synopsis_empty">කතුවරයා තවම සාරාංශයක් ලියා නැත.</string>
     <string name="tags_title">ටැග්</string>
     <string name="toc_title">පටුන</string>
-    <string name="toc_empty_title">තවම පරිච්ඡේද ප්‍රකාශයට පත් කර නැත</string>
+    <string name="toc_empty_title">තවම පරිච්ඡේද පළ කර නැත</string>
     <string name="toc_empty_in_library">මෙම නවකතාව ඔබගේ පුස්තකාලයේ ඇති බැවින්, පරිච්ඡේද පළ වූ විට ඔබට එය නැවත සොයා ගත හැක.</string>
     <string name="toc_empty_not_in_library">පරිච්ඡේද පළ වූ විට නැවත සොයා ගැනීමට නවකතාව ඔබගේ පුස්තකාලයට එක් කරන්න.</string>
     <string name="last_read">අවසන් වරට කියවූ</string>
@@ -213,13 +217,13 @@
     <!-- Reader -->
     <string name="chapter_loading">පරිච්ඡේදය පූරණය වෙමින්…</string>
     <string name="chapter_not_found_title">පරිච්ඡේදය ලබා ගත නොහැක</string>
-    <string name="chapter_not_found_body">මෙම පරිච්ඡේදය නොපවතී, නැතහොත් ප්‍රකාශයට පත් කර නැත. එහි කතුවරයා එය ප්‍රකාශනයෙන් ඉවත් කර තිබිය හැක.</string>
+    <string name="chapter_not_found_body">මෙම පරිච්ඡේදය නොපවතී, නැතහොත් පළ කර නැත. එහි කතුවරයා එහි පළ කිරීම ඉවත් කර තිබිය හැක.</string>
     <string name="open_toc">පටුන විවෘත කරන්න</string>
     <string name="chapter_error_title">මෙම පරිච්ඡේදය පූරණය කළ නොහැකි විය</string>
     <string name="chapter_of">පරිච්ඡේද %2$d න් %1$d වන පරිච්ඡේදය</string>
     <string name="untitled_chapter">නම් නොකළ පරිච්ඡේදය</string>
     <string name="chapter_no_text">මෙම පරිච්ඡේදයේ පෙළක් නැත.</string>
-    <string name="end_of_chapters">ප්‍රකාශිත පරිච්ඡේද මෙතෙකින් අවසන් — ඉක්මනින් නැවත බලන්න</string>
+    <string name="end_of_chapters">පළ කළ පරිච්ඡේද මෙතෙකින් අවසන් — ඉක්මනින් නැවත බලන්න</string>
     <string name="caught_up">ඔබ %1$d වන පරිච්ඡේදය දක්වා කියවා ඇත.</string>
     <string name="novel_complete">මෙම නවකතාව සම්පූර්ණයි.</string>
     <string name="previous_chapter">පෙර</string>
@@ -228,7 +232,7 @@
     <string name="reader_settings">කියවීමේ සැකසුම්</string>
     <string name="toc_loading">පටුන පූරණය වෙමින්…</string>
     <string name="toc_failed">පටුන පූරණය කළ නොහැකි විය.</string>
-    <string name="toc_none">තවම කිසිදු පරිච්ඡේදයක් ප්‍රකාශයට පත් කර නැත.</string>
+    <string name="toc_none">තවම කිසිදු පරිච්ඡේදයක් පළ කර නැත.</string>
     <string name="setting_theme">තේමාව</string>
     <string name="theme_dark">අඳුරු</string>
     <string name="theme_light">ආලෝකමත්</string>
@@ -236,6 +240,8 @@
     <string name="setting_text_size">අකුරු ප්‍රමාණය</string>
     <string name="smaller_text">කුඩා අකුරු</string>
     <string name="larger_text">විශාල අකුරු</string>
+    <string name="smaller_text_symbol">අ−</string>
+    <string name="larger_text_symbol">අ+</string>
     <string name="setting_font">අකුරු වර්ගය</string>
     <string name="font_serif">සෙරිෆ්</string>
     <string name="font_sans">සෑන්ස්</string>
@@ -261,8 +267,8 @@
     <string name="library_not_started">තවම කියවීම අරඹා නැත</string>
     <string name="library_caught_up">සියල්ල කියවා ඇත</string>
     <plurals name="library_unread">
-        <item quantity="one">නොකියවූ පරිච්ඡේද %d</item>
-        <item quantity="other">නොකියවූ පරිච්ඡේද %d</item>
+        <item quantity="one">නොකියවූ පරිච්ඡේද %1$,d</item>
+        <item quantity="other">නොකියවූ පරිච්ඡේද %1$,d</item>
     </plurals>
     <string name="library_latest">නවතම: පරිච්ඡේදය %1$d · %2$s</string>
     <string name="library_latest_with_time">නවතම: පරිච්ඡේදය %1$d · %2$s · %3$s</string>
@@ -360,7 +366,7 @@
     <string name="novel_form_title">මාතෘකාව</string>
     <string name="novel_form_synopsis">සාරාංශය (අත්‍යවශ්‍ය නොවේ)</string>
     <string name="novel_form_synopsis_hint">කතාව කුමක් ගැනද? පාඨකයන්ට මෙය නවකතා පිටුවේ පෙනේ.</string>
-    <string name="novel_form_count">%1$d / %2$d</string>
+    <string name="novel_form_count">%1$,d / %2$,d</string>
     <string name="novel_form_cover_url">කවර රූපයේ URL (අත්‍යවශ්‍ය නොවේ)</string>
     <string name="novel_form_cover_url_hint">වෙනත් තැනක ඇති රූපයක සම්පූර්ණ http:// හෝ https:// ලිපිනය.</string>
     <string name="novel_form_cover_url_hidden">උඩුගත කළ රූපයක් ඇති විට මෙය නොපෙන්වයි.</string>
@@ -370,7 +376,10 @@
     <string name="novel_form_genres_failed">ප්‍රභේද පූරණය කළ නොහැකි විය. ඔබට ඒවා පසුව නවකතා සැකසුම්වල එක් කළ හැක.</string>
     <string name="novel_form_tags">ටැග්</string>
     <string name="novel_form_tag_input">ටැගයක් එක් කරන්න</string>
-    <string name="novel_form_tags_hint">ටැගයක් ටයිප් කර Done ඔබන්න. ටැග් %1$d ක් දක්වා; කිහිපයක් කොමා වලින් වෙන් කරන්න.</string>
+    <plurals name="novel_form_tags_hint">
+        <item quantity="one">ටැගයක් ටයිප් කර Done ඔබන්න. ටැග් %1$,d ක් දක්වා; කිහිපයක් කොමා වලින් වෙන් කරන්න.</item>
+        <item quantity="other">ටැගයක් ටයිප් කර Done ඔබන්න. ටැග් %1$,d ක් දක්වා; කිහිපයක් කොමා වලින් වෙන් කරන්න.</item>
+    </plurals>
     <string name="novel_form_tags_full">ටැග් සීමාවට ළඟා විය (%1$d).</string>
     <string name="novel_form_remove_tag">%1$s ටැගය ඉවත් කරන්න</string>
     <string name="novel_form_completion">සම්පූර්ණ වීමේ තත්ත්වය</string>
@@ -397,21 +406,30 @@
     <string name="novel_form_delete_failed">මෙම නවකතාව මැකිය නොහැකි විය.</string>
     <string name="error_novel_title_required">මාතෘකාවක් ඇතුළු කරන්න.</string>
     <string name="error_cover_url_invalid">http:// හෝ https:// වලින් ආරම්භ වන සම්පූර්ණ රූප ලිපිනයක් භාවිත කරන්න.</string>
-    <string name="error_genres_limit">ප්‍රභේද %1$d ක් දක්වා තෝරන්න.</string>
-    <string name="error_tags_limit">ටැග් %1$d ක් දක්වා භාවිත කරන්න.</string>
-    <string name="error_tag_too_long">සෑම ටැගයක්ම අක්ෂර %1$d ක් හෝ ඊට අඩු විය යුතුය.</string>
+    <plurals name="error_genres_limit">
+        <item quantity="one">ප්‍රභේද %1$,d ක් දක්වා තෝරන්න.</item>
+        <item quantity="other">ප්‍රභේද %1$,d ක් දක්වා තෝරන්න.</item>
+    </plurals>
+    <plurals name="error_tags_limit">
+        <item quantity="one">ටැග් %1$,d ක් දක්වා භාවිත කරන්න.</item>
+        <item quantity="other">ටැග් %1$,d ක් දක්වා භාවිත කරන්න.</item>
+    </plurals>
+    <plurals name="error_tag_too_long">
+        <item quantity="one">සෑම ටැගයක්ම අක්ෂර %1$,d ක් හෝ ඊට අඩු විය යුතුය.</item>
+        <item quantity="other">සෑම ටැගයක්ම අක්ෂර %1$,d ක් හෝ ඊට අඩු විය යුතුය.</item>
+    </plurals>
     <string name="error_isbn_in_use">වෙනත් නවකතාවක් දැනටමත් මෙම ISBN භාවිත කරයි.</string>
     <plurals name="writer_published_count">
-        <item quantity="one">පළ කළ %d</item>
-        <item quantity="other">පළ කළ %d</item>
+        <item quantity="one">පළ කළ %1$,d</item>
+        <item quantity="other">පළ කළ %1$,d</item>
     </plurals>
     <plurals name="writer_draft_count">
-        <item quantity="one">කෙටුම්පත් %d</item>
-        <item quantity="other">කෙටුම්පත් %d</item>
+        <item quantity="one">කෙටුම්පත් %1$,d</item>
+        <item quantity="other">කෙටුම්පත් %1$,d</item>
     </plurals>
     <plurals name="writer_word_count">
-        <item quantity="one">වචන %d</item>
-        <item quantity="other">වචන %d</item>
+        <item quantity="one">වචන %1$,d</item>
+        <item quantity="other">වචන %1$,d</item>
     </plurals>
     <string name="novel_form_cover_later">නවකතාව සෑදූ පසු නවකතා සැකසුම්වල කවර රූපයක් උඩුගත කළ හැක.</string>
     <string name="cover_title">කවරය උඩුගත කිරීම</string>
@@ -510,7 +528,7 @@
     <string name="admin_users_no_match">මෙම පෙරහන්වලට ගැළපෙන පරිශීලකයින් නැත</string>
     <string name="admin_users_no_match_body">වෙනත් සෙවුම් පාඨයක් උත්සාහ කරන්න, නැතහොත් පෙරහන් ඉවත් කරන්න.</string>
     <string name="admin_clear_filters">පෙරහන් ඉවත් කරන්න</string>
-    <string name="admin_showing_of">%2$d න් %1$d ක් පෙන්වයි</string>
+    <string name="admin_showing_of">%2$,d න් %1$,d ක් පෙන්වයි</string>
     <string name="admin_users_manage">%1$s කළමනාකරණය කරන්න</string>
     <string name="admin_none">—</string>
     <string name="admin_no_roles">භූමිකා නැත</string>
@@ -575,7 +593,7 @@
     <string name="admin_request_reject_body">ඔවුන්ගේ භූමිකා එලෙසම පවතී. ලේඛකයෙකු වන්න පිටුවේ ඔවුන්ට හේතුව දැකිය හැක.</string>
     <string name="admin_request_reason_optional">හේතුව (විකල්ප)</string>
     <string name="admin_request_reason">හේතුව</string>
-    <string name="admin_count_of">%1$d / %2$d</string>
+    <string name="admin_count_of">%1$,d / %2$,d</string>
     <string name="admin_request_sent">යවන ලද්දේ %1$s</string>
     <string name="admin_request_resolved">විසඳුවේ %1$s</string>
     <string name="admin_request_resolved_by">%1$s විසින්</string>
@@ -584,8 +602,8 @@
     <string name="admin_request_failed_for">%1$s ගේ ඉල්ලීම විසඳුණේ නැත.</string>
     <string name="admin_request_failed">මෙම ඉල්ලීම විසඳිය නොහැකි විය.</string>
     <plurals name="admin_pending_count">
-        <item quantity="one">පොරොත්තු ලේඛක ඉල්ලීම් %d</item>
-        <item quantity="other">පොරොත්තු ලේඛක ඉල්ලීම් %d</item>
+        <item quantity="one">පොරොත්තු ලේඛක ඉල්ලීම් %1$,d</item>
+        <item quantity="other">පොරොත්තු ලේඛක ඉල්ලීම් %1$,d</item>
     </plurals>
     <!-- Admin: moderation and genres -->
     <string name="admin_reason_refused">හේතුව පිළිගත්තේ නැත. එය අක්ෂර 500 කට සීමා කර පාලන හෝ අදෘශ්‍යමාන අක්ෂර ඉවත් කරන්න.</string>
@@ -643,7 +661,10 @@
     <string name="admin_novel_reason_changed_done">ඉවත් කිරීමේ හේතුව යාවත්කාලීන කළා.</string>
     <string name="admin_novel_restored_done">නවකතාව ප්‍රතිසාධනය කළා. පාඨකයන්ට එය නැවත විවෘත කළ හැක.</string>
     <string name="admin_reason_required">හේතුවක් දෙන්න. කතෘට එය තම නවකතාවේ පෙනේ.</string>
-    <string name="admin_reason_too_long">හේතුව අක්ෂර %1$d කට හෝ ඊට අඩුවෙන් තබන්න.</string>
+    <plurals name="admin_reason_too_long">
+        <item quantity="one">හේතුව අක්ෂර %1$,d කට හෝ ඊට අඩුවෙන් තබන්න.</item>
+        <item quantity="other">හේතුව අක්ෂර %1$,d කට හෝ ඊට අඩුවෙන් තබන්න.</item>
+    </plurals>
     <string name="admin_reason_invisible">පාලන හෝ අදෘශ්‍යමාන හැඩතල අක්ෂර ඉවත් කරන්න (පේළි බිඳීම් සහ ටැබ් කමක් නැත).</string>
     <string name="admin_novel_chapters">පළ කළ පරිච්ඡේද</string>
     <string name="admin_novel_chapters_note">පෙන්වන්නේ පළ කළ පාඨය පමණි; කෙටුම්පත් සහ පළ නොකළ සංස්කරණ කතෘට පමණක් පෞද්ගලික වේ.</string>
@@ -687,10 +708,16 @@
     <string name="admin_genre_retired_done">“%1$s” විශ්‍රාම ගන්වා ඇත. ලේඛකයින්ට තවදුරටත් එය තෝරා ගත නොහැක.</string>
     <string name="admin_genre_restored_done">“%1$s” නැවත පැමිණ ඇත. ලේඛකයින්ට එය නැවත තෝරා ගත හැක.</string>
     <string name="admin_genre_name_required">නමක් ඇතුළත් කරන්න.</string>
-    <string name="admin_genre_name_too_long">නම අක්ෂර %1$d කට හෝ ඊට අඩුවෙන් තබන්න.</string>
+    <plurals name="admin_genre_name_too_long">
+        <item quantity="one">නම අක්ෂර %1$,d කට හෝ ඊට අඩුවෙන් තබන්න.</item>
+        <item quantity="other">නම අක්ෂර %1$,d කට හෝ ඊට අඩුවෙන් තබන්න.</item>
+    </plurals>
     <string name="admin_genre_name_invisible">පාලන හෝ අදෘශ්‍යමාන හැඩතල අක්ෂර ඉවත් කරන්න.</string>
     <string name="admin_genre_slug_required">ස්ලග් එකක් ඇතුළත් කරන්න.</string>
-    <string name="admin_genre_slug_too_long">ස්ලග් එක අක්ෂර %1$d කට හෝ ඊට අඩුවෙන් තබන්න.</string>
+    <plurals name="admin_genre_slug_too_long">
+        <item quantity="one">ස්ලග් එක අක්ෂර %1$,d කට හෝ ඊට අඩුවෙන් තබන්න.</item>
+        <item quantity="other">ස්ලග් එක අක්ෂර %1$,d කට හෝ ඊට අඩුවෙන් තබන්න.</item>
+    </plurals>
     <string name="admin_genre_slug_format">කුඩා අකුරු සහ ඉලක්කම් භාවිත කරන්න, වචන අතර තනි හයිෆන් සමඟ.</string>
     <string name="admin_genre_slug_taken">“%1$s” ස්ලග් එක සහිත ප්‍රභේදයක් දැනටමත් පවතී.</string>
     <string name="admin_genre_retired">විශ්‍රාමික</string>
@@ -703,15 +730,15 @@
     <string name="admin_genre_retire">ප්‍රභේදය විශ්‍රාම ගන්වන්න</string>
     <string name="admin_genre_gone">මෙම ප්‍රභේදය තවදුරටත් නොපවතී. ලැයිස්තුව නැවත පූරණය කළා.</string>
     <plurals name="admin_favorite_count">
-        <item quantity="one">ප්‍රියතම %d</item>
-        <item quantity="other">ප්‍රියතම %d</item>
+        <item quantity="one">ප්‍රියතම %1$,d</item>
+        <item quantity="other">ප්‍රියතම %1$,d</item>
     </plurals>
     <plurals name="admin_genre_used_by">
-        <item quantity="one">නවකතා %d ක් භාවිත කරයි</item>
-        <item quantity="other">නවකතා %d ක් භාවිත කරයි</item>
+        <item quantity="one">නවකතා %1$,d ක් භාවිත කරයි</item>
+        <item quantity="other">නවකතා %1$,d ක් භාවිත කරයි</item>
     </plurals>
     <plurals name="admin_genre_retire_body">
-        <item quantity="one">නවකතා %d ක් මෙම ප්‍රභේදය භාවිත කරයි. පවතින නවකතා එය තබා ගන්නා අතර පාඨකයන්ට තවමත් එයින් පෙරීමට හැකි නමුත්, ලේඛකයින්ට තවදුරටත් නවකතාවක් සඳහා එය තෝරා ගත නොහැක. පසුව එය නැවත ගෙන ආ හැක.</item>
-        <item quantity="other">නවකතා %d ක් මෙම ප්‍රභේදය භාවිත කරයි. පවතින නවකතා එය තබා ගන්නා අතර පාඨකයන්ට තවමත් එයින් පෙරීමට හැකි නමුත්, ලේඛකයින්ට තවදුරටත් නවකතාවක් සඳහා එය තෝරා ගත නොහැක. පසුව එය නැවත ගෙන ආ හැක.</item>
+        <item quantity="one">නවකතා %1$,d ක් මෙම ප්‍රභේදය භාවිත කරයි. පවතින නවකතා එය තබා ගන්නා අතර පාඨකයන්ට තවමත් එයින් පෙරීමට හැකි නමුත්, ලේඛකයින්ට තවදුරටත් නවකතාවක් සඳහා එය තෝරා ගත නොහැක. පසුව එය නැවත ගෙන ආ හැක.</item>
+        <item quantity="other">නවකතා %1$,d ක් මෙම ප්‍රභේදය භාවිත කරයි. පවතින නවකතා එය තබා ගන්නා අතර පාඨකයන්ට තවමත් එයින් පෙරීමට හැකි නමුත්, ලේඛකයින්ට තවදුරටත් නවකතාවක් සඳහා එය තෝරා ගත නොහැක. පසුව එය නැවත ගෙන ආ හැක.</item>
     </plurals>
 </resources>

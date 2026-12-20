@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
@@ -436,7 +437,11 @@ private fun TagField(
                         ?: if (full) {
                             stringResource(R.string.novel_form_tags_full, NovelForms.MAX_TAGS)
                         } else {
-                            stringResource(R.string.novel_form_tags_hint, NovelForms.MAX_TAGS)
+                            pluralStringResource(
+                                R.plurals.novel_form_tags_hint,
+                                NovelForms.MAX_TAGS,
+                                NovelForms.MAX_TAGS,
+                            )
                         },
                 )
             },
