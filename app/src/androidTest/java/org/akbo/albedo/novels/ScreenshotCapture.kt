@@ -1,6 +1,8 @@
 package org.akbo.albedo.novels
 
+import android.content.ContextWrapper
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.Bitmap
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -120,11 +122,17 @@ class ScreenshotCapture {
             return
         }
         val configuration = Configuration(LocalConfiguration.current).apply { setLocale(locale) }
-        val context = LocalContext.current.createConfigurationContext(configuration)
+        val activity = LocalContext.current
+        val resources = activity.createConfigurationContext(configuration).resources
+        // A wrapper of the activity, so the photo picker and back handling still find it.
+        val context =
+            object : ContextWrapper(activity) {
+                override fun getResources(): Resources = resources
+            }
         CompositionLocalProvider(
             LocalContext provides context,
             LocalConfiguration provides configuration,
-            LocalResources provides context.resources,
+            LocalResources provides resources,
         ) {
             AlbedoTheme { content() }
         }
