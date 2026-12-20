@@ -59,9 +59,12 @@ client secret.
   cannot refresh), PKCE `S256` and a random `state`. The endpoints are built
   from `AUTH_BASE_URL`, not discovery, because the server metadata advertises
   `localhost`. The redirect `org.akbo.albedo.novels:/oauth2redirect` lands on
-  `OAuthRedirectActivity`, which forwards it to `MainActivity`; the code is
-  exchanged at `/oauth2/token` with the verifier and `client_id` only.
-  Closing the tab without signing in cancels the attempt.
+  `OAuthRedirectActivity`, which hands it to the sign-in coordinator
+  in-process. Only a redirect to that path whose `state` matches the pending
+  sign-in is accepted (then the tab closes); anything else opening the scheme
+  is ignored and the sign-in continues. The code is exchanged at
+  `/oauth2/token` with the verifier and `client_id` only. Closing the tab
+  without signing in cancels the attempt.
 - **Why no AppAuth:** AppAuth-Android has had no release since 2021, refuses
   `http://` endpoints without a custom connection builder, and would run
   token requests outside OkHttp, where refresh must be single-flight. The
@@ -76,7 +79,9 @@ client secret.
   60 seconds, and `TokenRefreshAuthenticator` refreshes once after a `401`.
   `SessionManager` serialises refreshes: a request whose token was already
   replaced retries with the new one, so concurrent `401`s cause one refresh.
-  Refresh tokens rotate and the new one is stored at once. A refused refresh
+  Refresh tokens rotate and the new one is stored at once. Each sign-in and
+  sign-out starts a new session generation; a request is retried only within
+  the session that issued its token, never with a later account's token. A refused refresh
   signs out with "Your session has ended"; an unreachable server keeps the
   session.
 - **Sign-out:** `POST /user/logout` with the bearer token and the refresh
