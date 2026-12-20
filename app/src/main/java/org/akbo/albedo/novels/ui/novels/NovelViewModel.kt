@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.akbo.albedo.novels.data.api.ApiResult
+import org.akbo.albedo.novels.data.auth.SessionScope
 import org.akbo.albedo.novels.data.novels.GenreCache
 import org.akbo.albedo.novels.data.novels.NovelDto
 import org.akbo.albedo.novels.data.novels.NovelsRepository
@@ -42,7 +43,11 @@ class NovelViewModel(
     private val novels: NovelsRepository,
     private val genreCache: GenreCache,
     private val progressSync: ProgressSync,
+    /** The session the page was opened in; library changes are sent only with its token. */
+    sessionGeneration: Long? = null,
 ) : ViewModel() {
+    private val session = sessionGeneration?.let(::SessionScope)
+
     private val mutableState = MutableStateFlow(NovelState())
     val state: StateFlow<NovelState> = mutableState.asStateFlow()
 
@@ -107,7 +112,7 @@ class NovelViewModel(
         val adding = !current.inLibrary
         mutableState.update { it.copy(libraryBusy = true, libraryFailedAdding = null) }
         viewModelScope.launch {
-            when (val result = novels.setInLibrary(novelId, adding)) {
+            when (val result = novels.setInLibrary(novelId, adding, session)) {
                 is ApiResult.Failure ->
                     mutableState.update {
                         it.copy(

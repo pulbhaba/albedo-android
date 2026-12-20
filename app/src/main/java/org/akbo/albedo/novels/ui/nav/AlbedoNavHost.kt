@@ -19,6 +19,7 @@ import org.akbo.albedo.novels.data.auth.SessionState
 import org.akbo.albedo.novels.domain.AppArea
 import org.akbo.albedo.novels.ui.account.AccountScreen
 import org.akbo.albedo.novels.ui.account.AccountViewModel
+import org.akbo.albedo.novels.ui.library.LibraryArea
 import org.akbo.albedo.novels.ui.novels.NovelsArea
 import org.akbo.albedo.novels.ui.signedin.PlaceholderScreen
 import org.akbo.albedo.novels.ui.signedin.SignedInShell
@@ -131,7 +132,7 @@ private fun SignedInApp(
     var requestedArea by rememberSaveable { mutableStateOf<AppArea?>(null) }
     key(roles) {
         val start = requestedArea?.takeIf { it.isAllowed(roles) } ?: AppArea.start(roles)
-        SignedInShell(roles = roles, startArea = start, modifier = modifier) { area, _ ->
+        SignedInShell(roles = roles, startArea = start, modifier = modifier) { area, openArea ->
             when (area) {
                 AppArea.ACCOUNT -> {
                     val viewModel = viewModel { AccountViewModel(container.accountApi, container.session) }
@@ -161,6 +162,7 @@ private fun SignedInApp(
                     )
                 }
                 AppArea.NOVELS -> NovelsArea(container)
+                AppArea.LIBRARY -> LibraryArea(container, onBrowseNovels = { openArea(AppArea.NOVELS) })
                 else -> PlaceholderScreen(area)
             }
         }
