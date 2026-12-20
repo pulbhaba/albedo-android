@@ -435,7 +435,10 @@
     <string name="cover_title">Cover upload</string>
     <string name="cover_uploaded_set">An uploaded cover is set. It is shown instead of the image URL.</string>
     <string name="cover_none">No cover uploaded. Readers see the image URL, or a generated cover.</string>
-    <string name="cover_rules">JPEG, PNG or WebP, up to %1$s, each side %2$d–%3$d pixels. Covers show at 2:3.</string>
+    <plurals name="cover_rules">
+        <item quantity="one">JPEG, PNG or WebP, up to %1$s, each side %2$,d–%3$,d pixel. Covers show at 2:3.</item>
+        <item quantity="other">JPEG, PNG or WebP, up to %1$s, each side %2$,d–%3$,d pixels. Covers show at 2:3.</item>
+    </plurals>
     <string name="cover_preview_failed">The uploaded cover could not be loaded for the preview.</string>
     <string name="cover_checking">Checking the image…</string>
     <string name="cover_uploading">Uploading… %1$d%%</string>
@@ -454,8 +457,14 @@
     <string name="cover_wrong_type">Choose a JPEG, PNG or WebP image.</string>
     <string name="cover_empty">This file is empty. Choose another image.</string>
     <string name="cover_too_large">This image is %1$s, larger than the %2$s limit. Choose a smaller one.</string>
-    <string name="cover_too_small">This image is %1$d × %2$d pixels. Each side must be at least %3$d pixels.</string>
-    <string name="cover_too_big">This image is %1$d × %2$d pixels. Each side must be at most %3$d pixels.</string>
+    <plurals name="cover_too_small">
+        <item quantity="one">This image is %1$,d × %2$,d pixels. Each side must be at least %3$,d pixel.</item>
+        <item quantity="other">This image is %1$,d × %2$,d pixels. Each side must be at least %3$,d pixels.</item>
+    </plurals>
+    <plurals name="cover_too_big">
+        <item quantity="one">This image is %1$,d × %2$,d pixels. Each side must be at most %3$,d pixel.</item>
+        <item quantity="other">This image is %1$,d × %2$,d pixels. Each side must be at most %3$,d pixels.</item>
+    </plurals>
     <string name="cover_unreadable">This image could not be read. It may be damaged, or saved in a format other than its name suggests.</string>
     <string name="cover_refused_too_large">The server refused this image because it is larger than %1$s.</string>
     <string name="cover_upload_failed">The cover could not be uploaded.</string>

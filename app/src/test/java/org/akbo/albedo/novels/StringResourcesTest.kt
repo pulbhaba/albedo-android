@@ -53,7 +53,8 @@ class StringResourcesTest {
     fun `counts are grouped by the language's number format`() {
         for ((name, items) in english.plurals + sinhala.plurals) {
             for ((quantity, text) in items) {
-                assertTrue("$name/$quantity: use %1\$,d", text.contains("%1\$,d"))
+                val ungrouped = Regex("%(\\d+\\$)?d").findAll(text).map { it.value }.toList()
+                assertTrue("$name/$quantity: group counts with %1\$,d", ungrouped.isEmpty())
             }
         }
     }
@@ -133,7 +134,7 @@ class StringResourcesTest {
 
     private companion object {
         val PLACEHOLDER = Regex("%(\\d+\\$)?[-#+ 0,(]*\\d*(\\.\\d+)?[a-zA-Z%]")
-        val COUNT = Regex("%(1\\$)?,?d")
+        val COUNT = Regex("%(\\d+\\$)?,?d")
         val LATIN_WORD = Regex("[A-Za-z]{2,}")
 
         /** Names and codes that are the same in both languages. */

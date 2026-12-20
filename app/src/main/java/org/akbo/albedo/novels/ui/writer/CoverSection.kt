@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -83,8 +84,9 @@ fun CoverSection(
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
-                    stringResource(
-                        R.string.cover_rules,
+                    pluralStringResource(
+                        R.plurals.cover_rules,
+                        CoverRules.MAX_SIDE,
                         CoverRules.formatSize(CoverRules.MAX_BYTES),
                         CoverRules.MIN_SIDE,
                         CoverRules.MAX_SIDE,
@@ -207,8 +209,10 @@ fun CoverProblem.text(): String =
                 CoverRules.formatSize(size),
                 CoverRules.formatSize(CoverRules.MAX_BYTES),
             )
-        is CoverProblem.TooSmall -> stringResource(R.string.cover_too_small, width, height, CoverRules.MIN_SIDE)
-        is CoverProblem.TooBig -> stringResource(R.string.cover_too_big, width, height, CoverRules.MAX_SIDE)
+        is CoverProblem.TooSmall ->
+            pluralStringResource(R.plurals.cover_too_small, CoverRules.MIN_SIDE, width, height, CoverRules.MIN_SIDE)
+        is CoverProblem.TooBig ->
+            pluralStringResource(R.plurals.cover_too_big, CoverRules.MAX_SIDE, width, height, CoverRules.MAX_SIDE)
         CoverProblem.Unreadable -> stringResource(R.string.cover_unreadable)
         is CoverProblem.Refused ->
             when (status) {

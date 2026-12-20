@@ -435,7 +435,10 @@
     <string name="cover_title">කවරය උඩුගත කිරීම</string>
     <string name="cover_uploaded_set">උඩුගත කළ කවරයක් ඇත. එය රූප URL වෙනුවට පෙන්වයි.</string>
     <string name="cover_none">කවරයක් උඩුගත කර නැත. පාඨකයන්ට රූප URL හෝ ස්වයංක්‍රීයව සෑදූ කවරයක් පෙනේ.</string>
-    <string name="cover_rules">JPEG, PNG හෝ WebP, %1$s දක්වා, සෑම පැත්තක්ම පික්සල %2$d–%3$d. කවර 2:3 ලෙස පෙන්වයි.</string>
+    <plurals name="cover_rules">
+        <item quantity="one">JPEG, PNG හෝ WebP, %1$s දක්වා, සෑම පැත්තක්ම පික්සල %2$,d–%3$,d. කවර 2:3 ලෙස පෙන්වයි.</item>
+        <item quantity="other">JPEG, PNG හෝ WebP, %1$s දක්වා, සෑම පැත්තක්ම පික්සල %2$,d–%3$,d. කවර 2:3 ලෙස පෙන්වයි.</item>
+    </plurals>
     <string name="cover_preview_failed">පෙරදසුන සඳහා උඩුගත කළ කවරය පූරණය කළ නොහැකි විය.</string>
     <string name="cover_checking">රූපය පරීක්ෂා කරමින්…</string>
     <string name="cover_uploading">උඩුගත කරමින්… %1$d%%</string>
@@ -454,8 +457,14 @@
     <string name="cover_wrong_type">JPEG, PNG හෝ WebP රූපයක් තෝරන්න.</string>
     <string name="cover_empty">මෙම ගොනුව හිස්ය. වෙනත් රූපයක් තෝරන්න.</string>
     <string name="cover_too_large">මෙම රූපය %1$s ක් වන අතර %2$s සීමාවට වඩා විශාලය. කුඩා එකක් තෝරන්න.</string>
-    <string name="cover_too_small">මෙම රූපය පික්සල %1$d × %2$d වේ. සෑම පැත්තක්ම අවම වශයෙන් පික්සල %3$d විය යුතුය.</string>
-    <string name="cover_too_big">මෙම රූපය පික්සල %1$d × %2$d වේ. සෑම පැත්තක්ම උපරිම වශයෙන් පික්සල %3$d විය යුතුය.</string>
+    <plurals name="cover_too_small">
+        <item quantity="one">මෙම රූපය පික්සල %1$,d × %2$,d වේ. සෑම පැත්තක්ම අවම වශයෙන් පික්සල %3$,d විය යුතුය.</item>
+        <item quantity="other">මෙම රූපය පික්සල %1$,d × %2$,d වේ. සෑම පැත්තක්ම අවම වශයෙන් පික්සල %3$,d විය යුතුය.</item>
+    </plurals>
+    <plurals name="cover_too_big">
+        <item quantity="one">මෙම රූපය පික්සල %1$,d × %2$,d වේ. සෑම පැත්තක්ම උපරිම වශයෙන් පික්සල %3$,d විය යුතුය.</item>
+        <item quantity="other">මෙම රූපය පික්සල %1$,d × %2$,d වේ. සෑම පැත්තක්ම උපරිම වශයෙන් පික්සල %3$,d විය යුතුය.</item>
+    </plurals>
     <string name="cover_unreadable">මෙම රූපය කියවිය නොහැකි විය. එය හානි වී හෝ එහි නමට වෙනස් ආකෘතියකින් සුරැකී තිබිය හැක.</string>
     <string name="cover_refused_too_large">මෙම රූපය %1$s ට වඩා විශාල බැවින් සේවාදායකය එය ප්‍රතික්ෂේප කළේය.</string>
     <string name="cover_upload_failed">කවරය උඩුගත කළ නොහැකි විය.</string>

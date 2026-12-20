@@ -282,7 +282,8 @@ class WriterScreensTest {
                 onRemove = {},
             )
         }
-        composeRule.onNodeWithText(string(R.string.cover_too_small, 150, 220, 200)).assertIsDisplayed()
+        val message = context.resources.getQuantityString(R.plurals.cover_too_small, 200, 150, 220, 200)
+        composeRule.onNodeWithText(message).assertIsDisplayed()
     }
 
     @Test
