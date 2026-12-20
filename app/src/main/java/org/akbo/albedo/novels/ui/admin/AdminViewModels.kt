@@ -3,12 +3,14 @@ package org.akbo.albedo.novels.ui.admin
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import org.akbo.albedo.novels.data.admin.AdminRepository
 import org.akbo.albedo.novels.data.admin.AdminUserDto
 import org.akbo.albedo.novels.data.admin.ModeratedNovelDto
 import org.akbo.albedo.novels.data.admin.ModerationRepository
 import org.akbo.albedo.novels.data.admin.NovelFilters
 import org.akbo.albedo.novels.data.admin.UserFilters
+import org.akbo.albedo.novels.domain.admin.AdminUpdates
 import org.akbo.albedo.novels.domain.admin.GenresController
 import org.akbo.albedo.novels.domain.admin.GenresState
 import org.akbo.albedo.novels.domain.admin.ModeratedChapterController
@@ -27,6 +29,7 @@ import org.akbo.albedo.novels.domain.admin.WriterRequestsState
 /** Users: search, role and enabled filters, paged. [admin] carries the session the screen was opened in. */
 class AdminUsersViewModel(
     admin: AdminRepository,
+    updates: AdminUpdates,
 ) : ViewModel() {
     private val controller =
         PagedListController<AdminUserDto, UserFilters>(
@@ -39,14 +42,16 @@ class AdminUsersViewModel(
 
     init {
         controller.load()
+        // An account changed on its screen updates its row; the list is not reloaded.
+        viewModelScope.launch { updates.users.collect { controller.replace(it) } }
     }
 
     fun retry() = controller.load()
 
     fun refresh() = controller.refresh(userRefresh = true)
 
-    /** Back from an account: its changes show. */
-    fun onShown() = controller.refresh(userRefresh = false)
+    /** Back from an account or another tab: a loaded list stays as it is (changes arrive by row). */
+    fun onShown() = controller.resume()
 
     fun setFilters(filters: UserFilters) = controller.setFilters(filters)
 
@@ -60,6 +65,7 @@ class AdminUserViewModel(
     username: String,
     signedInUsername: String?,
     admin: AdminRepository,
+    onChanged: (AdminUserDto) -> Unit = {},
 ) : ViewModel() {
     private val controller =
         UserDetailController(
@@ -69,6 +75,7 @@ class AdminUserViewModel(
             loadUser = admin::user,
             setRole = admin::setRole,
             setEnabled = admin::setEnabled,
+            onChanged = onChanged,
         )
 
     val state: StateFlow<UserDetailState> = controller.state

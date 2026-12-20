@@ -46,6 +46,8 @@ data class UserDetailState(
  * - One change at a time: a second tap or another switch while one is saving is ignored.
  * - A refresh keeps the account shown; answers to an older load are dropped, and a load that
  *   overlapped a finished change is sent again so it cannot undo the change on screen.
+ * - A change that failed without a clear answer (offline, unreadable) may still have been applied,
+ *   so the account is loaded again; the error stays shown.
  * - Coroutine cancellation (the screen closing) is silent.
  */
 class UserDetailController(
@@ -170,10 +172,13 @@ class UserDetailController(
                     mutableState.update { it.copy(user = result.value) }
                     onChanged(result.value)
                 }
-                is ApiResult.Failure ->
-                    mutableState.update {
-                        it.copy(changeError = UserChangeError(change, AdminError.of(result.failure)))
-                    }
+                is ApiResult.Failure -> {
+                    val error = AdminError.of(result.failure)
+                    mutableState.update { it.copy(changeError = UserChangeError(change, error)) }
+                    // The change may have been applied (a timeout after it was saved, an unreadable
+                    // answer): show what the service has now.
+                    if (error == AdminError.Unreachable || error == AdminError.Malformed) refresh(userRefresh = false)
+                }
             }
         }
     }

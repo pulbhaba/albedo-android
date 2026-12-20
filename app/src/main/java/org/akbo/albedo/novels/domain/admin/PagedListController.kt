@@ -43,6 +43,8 @@ data class PagedListState<T, F>(
  * - Load more appends the next page, skipping items already shown (by [keyOf]); an empty page means
  *   the total was out of date and stops offering more.
  * - Only a `204` or an explicit empty page is empty (the repository reads bodies strictly).
+ * - Coming back to the screen keeps a loaded list ([resume]); an item changed elsewhere is updated
+ *   in place with [replace], so loaded pages and the scroll position stay.
  * - Coroutine cancellation (the screen closing) is silent.
  */
 class PagedListController<T, F>(
@@ -85,6 +87,15 @@ class PagedListController<T, F>(
         if (!userRefresh && loadJob?.isActive == true) return
         mutableState.update { it.copy(refreshing = userRefresh || it.refreshing) }
         start()
+    }
+
+    /**
+     * The screen came back (from a detail screen or another tab). A loaded list is kept as it is,
+     * with its pages and scroll position; changes made elsewhere arrive through [replace]. Only a
+     * list whose first load failed is tried again.
+     */
+    fun resume() {
+        if (mutableState.value.status == ListStatus.ERROR && loadJob?.isActive != true) load()
     }
 
     /** Replaces one shown item with a newer copy (for example after a change on its detail screen). */

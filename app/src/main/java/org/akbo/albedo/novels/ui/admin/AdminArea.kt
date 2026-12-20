@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -34,6 +35,7 @@ import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 import org.akbo.albedo.novels.AppContainer
 import org.akbo.albedo.novels.R
+import org.akbo.albedo.novels.domain.admin.AdminUpdates
 import org.akbo.albedo.novels.domain.admin.PendingRequestsCounter
 import org.akbo.albedo.novels.ui.novels.LocalNovelsBaseUrl
 
@@ -83,6 +85,9 @@ fun AdminArea(
 ) {
     val navController = rememberNavController()
     val pendingCount by pending.count.collectAsStateWithLifecycle()
+    val updates = remember { AdminUpdates() }
+    // New writer requests arrive while the app is open: count them again whenever Admin shows.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { pending.load() }
     CompositionLocalProvider(LocalNovelsBaseUrl provides container.config.novelsBaseUrl) {
         NavHost(navController = navController, startDestination = AdminHomeRoute, modifier = modifier) {
             composable<AdminHomeRoute> {
@@ -90,7 +95,7 @@ fun AdminArea(
                 AdminHome(section = section, pendingCount = pendingCount, onSection = { section = it }) { current ->
                     when (current) {
                         AdminSection.USERS -> {
-                            val viewModel = viewModel { AdminUsersViewModel(container.admin()) }
+                            val viewModel = viewModel { AdminUsersViewModel(container.admin(), updates) }
                             val state by viewModel.state.collectAsStateWithLifecycle()
                             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
                             AdminUsersSection(
@@ -169,7 +174,14 @@ fun AdminArea(
             }
             composable<AdminUserRoute> { entry ->
                 val username = entry.toRoute<AdminUserRoute>().username
-                val viewModel = viewModel { AdminUserViewModel(username, container.username(), container.admin()) }
+                val viewModel =
+                    viewModel {
+                        AdminUserViewModel(username, container.username(), container.admin()) { user ->
+                            updates.userChanged(user)
+                            // Granting Writer approves the account's pending writer request on the service.
+                            pending.load()
+                        }
+                    }
                 val state by viewModel.state.collectAsStateWithLifecycle()
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
                 AdminUserScreen(

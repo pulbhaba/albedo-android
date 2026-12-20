@@ -248,7 +248,7 @@ class AdminScreensTest {
         show { User(AdminFixtures.ownAccountRefused) }
         composeRule.onNodeWithTag(AdminUserTags.OWN_ACCOUNT).assertIsDisplayed()
         composeRule
-            .onNodeWithText("The last enabled administrator cannot lose ROLE_ADMIN.")
+            .onNodeWithText(string(R.string.admin_last_admin_role))
             .performScrollTo()
             .assertIsDisplayed()
         composeRule.onNodeWithTag(AdminUserTags.role(AdminRole.ADMINISTRATOR)).assertIsOn().assertIsEnabled()

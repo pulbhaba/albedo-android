@@ -492,6 +492,9 @@
     <string name="editor_copy_unreadable_body">A copy of unsaved text on this device could not be opened right now. It is kept, and the editor tries again next time.</string>
     <string name="editor_title_refused">This title was not accepted. The chapter text is still saved.</string>
     <!-- Admin -->
+    <string name="admin_last_admin_role">The last enabled administrator cannot lose the administrator role. Give another account the role first.</string>
+    <string name="admin_last_admin_disable">The last enabled administrator cannot be disabled. Give another account the administrator role first.</string>
+    <string name="admin_request_not_pending">It was already answered. The list was reloaded.</string>
     <string name="admin_users_title">Users</string>
     <string name="admin_users_intro">Find accounts, see their roles, and open an account to change its roles or disable it.</string>
     <string name="admin_users_search">Search by username, name, or email</string>

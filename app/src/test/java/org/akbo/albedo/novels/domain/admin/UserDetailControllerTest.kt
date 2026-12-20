@@ -225,4 +225,29 @@ class UserDetailControllerTest {
         assertFalse(controller.state.value.hasRole(AdminRole.WRITER))
         assertNull(controller.state.value.changeError)
     }
+
+    @Test
+    fun `a write without a clear answer reloads the account, a refusal does not`() {
+        val controller = loaded()
+        controller.request(UserChange.Role(AdminRole.WRITER, granted = true))
+        writes.last().second.complete(ApiResult.Failure(ApiFailure.Network))
+        assertEquals(
+            AdminError.Unreachable,
+            controller.state.value.changeError!!
+                .error,
+        )
+        assertEquals(2, loads.size)
+        // The change had been saved before the connection dropped.
+        loads.last().complete(ApiResult.Success(user(Roles.USER, Roles.EDITOR, Roles.ADMIN)))
+        assertTrue(controller.state.value.hasRole(AdminRole.WRITER))
+
+        controller.request(UserChange.Role(AdminRole.READER, granted = false))
+        writes.last().second.complete(ApiResult.Failure(ApiFailure.Malformed))
+        assertEquals(3, loads.size)
+        loads.last().complete(ApiResult.Success(user(Roles.USER, Roles.EDITOR, Roles.ADMIN)))
+
+        controller.request(UserChange.Role(AdminRole.WRITER, granted = false))
+        writes.last().second.complete(ApiResult.Failure(ApiFailure.Http(409, "x")))
+        assertEquals(3, loads.size)
+    }
 }
