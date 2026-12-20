@@ -66,16 +66,24 @@ interface NovelsApi {
         @Tag session: SessionScope? = null,
     ): Response<ResponseBody>
 
+    /** `{items: [{novel, favoritedAt, progress, latestChapter, unreadChapterCount}]}`. */
+    @GET("library")
+    suspend fun library(
+        @Tag session: SessionScope? = null,
+    ): Response<ResponseBody>
+
     /** Idempotent `200`. */
     @PUT("library/{novelId}/favorite")
     suspend fun addToLibrary(
         @Path("novelId") novelId: String,
+        @Tag session: SessionScope? = null,
     ): Response<ResponseBody>
 
     /** Idempotent `204`. */
     @DELETE("library/{novelId}/favorite")
     suspend fun removeFromLibrary(
         @Path("novelId") novelId: String,
+        @Tag session: SessionScope? = null,
     ): Response<ResponseBody>
 }
 

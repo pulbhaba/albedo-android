@@ -2,6 +2,8 @@ package org.akbo.albedo.novels
 
 import org.akbo.albedo.novels.data.novels.ChapterContentDto
 import org.akbo.albedo.novels.data.novels.GenreDto
+import org.akbo.albedo.novels.data.novels.LatestChapterDto
+import org.akbo.albedo.novels.data.novels.LibraryItemDto
 import org.akbo.albedo.novels.data.novels.NovelDto
 import org.akbo.albedo.novels.data.novels.PublishedChapterDto
 import org.akbo.albedo.novels.data.novels.ReadingProgressDto
@@ -9,6 +11,8 @@ import org.akbo.albedo.novels.domain.novels.CatalogFeedState
 import org.akbo.albedo.novels.domain.novels.CatalogFilters
 import org.akbo.albedo.novels.domain.novels.ContentError
 import org.akbo.albedo.novels.domain.novels.GenreChoices
+import org.akbo.albedo.novels.domain.novels.LibraryState
+import org.akbo.albedo.novels.domain.novels.ListStatus
 import org.akbo.albedo.novels.domain.novels.Reader
 import org.akbo.albedo.novels.domain.novels.ReaderSettings
 import org.akbo.albedo.novels.domain.novels.ReaderTheme
@@ -200,4 +204,49 @@ object NovelFixtures {
         )
 
     val readerNotFound = ReaderState(chapterId = "gone", loading = false, error = ContentError.NotFound)
+
+    val libraryItems =
+        listOf(
+            LibraryItemDto(
+                novel = lanternRoad,
+                favoritedAt = ago(20, ChronoUnit.DAYS),
+                progress =
+                    ReadingProgressDto(
+                        "c2",
+                        chapterNumber = 2,
+                        position = 0.42,
+                        updatedAt = ago(5, ChronoUnit.DAYS),
+                    ),
+                latestChapter = LatestChapterDto("c3", 3, "The Ferryman's Lamp", ago(2, ChronoUnit.DAYS)),
+                unreadChapterCount = 1,
+            ),
+            LibraryItemDto(
+                novel = catalogNovels[1],
+                progress =
+                    ReadingProgressDto(
+                        "m24",
+                        chapterNumber = 24,
+                        position = 1.0,
+                        updatedAt = ago(1, ChronoUnit.HOURS),
+                    ),
+                latestChapter = LatestChapterDto("m24", 24, "අවසන් සිත්තම", ago(3, ChronoUnit.HOURS)),
+                unreadChapterCount = 0,
+            ),
+            LibraryItemDto(
+                novel = catalogNovels[3],
+                progress = null,
+                latestChapter = LatestChapterDto("k12", 12, "The Bell Tolls Twice", ago(6, ChronoUnit.DAYS)),
+                unreadChapterCount = 12,
+            ),
+        )
+
+    val library = LibraryState(status = ListStatus.READY, items = libraryItems)
+
+    val libraryLoading = LibraryState()
+
+    val libraryEmpty = LibraryState(status = ListStatus.EMPTY)
+
+    val libraryError = LibraryState(status = ListStatus.ERROR, error = ContentError.Unreachable)
+
+    val libraryRefreshFailed = library.copy(refreshError = ContentError.Unreachable)
 }

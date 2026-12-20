@@ -44,6 +44,23 @@ class AuthorizationFlowTest {
     }
 
     @Test
+    fun `asks for the login form only when forced`() {
+        val normal = AuthorizationRequests.authorizationUrl(config, pending)
+        val forced = AuthorizationRequests.authorizationUrl(config, pending, forceLogin = true)
+
+        assertNull(normal.queryParameter("prompt"))
+        assertEquals("login", forced.queryParameter("prompt"))
+        assertEquals(listOf("login"), forced.queryParameterValues("prompt"))
+        assertTrue(forced.toString().endsWith("&prompt=login"))
+        // Everything else stays the same.
+        assertEquals(
+            normal.queryParameterNames,
+            forced.queryParameterNames - "prompt",
+        )
+        normal.queryParameterNames.forEach { assertEquals(normal.queryParameter(it), forced.queryParameter(it)) }
+    }
+
+    @Test
     fun `endpoints keep a path prefix of the base URL`() {
         val prefixed =
             OAuthConfig("https://example.org/auth/", "albedo-mobile", "org.akbo.albedo.novels:/oauth2redirect")

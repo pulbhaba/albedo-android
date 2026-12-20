@@ -20,7 +20,10 @@ import org.akbo.albedo.novels.domain.RegistrationField
 import org.akbo.albedo.novels.domain.RegistrationForm
 import org.akbo.albedo.novels.domain.ResetOutcome
 import org.akbo.albedo.novels.domain.asForm
+import org.akbo.albedo.novels.domain.novels.LibraryState
+import org.akbo.albedo.novels.domain.novels.RemovedNovel
 import org.akbo.albedo.novels.ui.account.AccountScreen
+import org.akbo.albedo.novels.ui.library.LibraryScreen
 import org.akbo.albedo.novels.ui.novels.CatalogScreen
 import org.akbo.albedo.novels.ui.novels.CatalogState
 import org.akbo.albedo.novels.ui.novels.ContentsPanel
@@ -175,6 +178,56 @@ class ScreenshotCapture {
         }
         composeRule.runOnIdle { navController.openArea(AppArea.ADMIN) }
         save("forbidden")
+    }
+
+    @Composable
+    private fun LibraryShell(state: LibraryState) =
+        SignedInShell(roles = Fixtures.reader, startArea = AppArea.LIBRARY) { _, _ ->
+            LibraryScreen(
+                state = state,
+                onRetry = {},
+                onRefresh = {},
+                onOpenNovel = {},
+                onContinue = { _, _ -> },
+                onStart = {},
+                onRemove = {},
+                onUndo = {},
+                onUndoDismissed = {},
+                onMessageShown = {},
+                onDismissRefreshError = {},
+                onBrowseNovels = {},
+            )
+        }
+
+    @Test
+    fun library() = capture("library") { LibraryShell(NovelFixtures.library) }
+
+    @Test
+    fun libraryEmpty() = capture("library-empty") { LibraryShell(NovelFixtures.libraryEmpty) }
+
+    @Test
+    fun libraryError() = capture("library-error") { LibraryShell(NovelFixtures.libraryError) }
+
+    @Test
+    fun libraryRefreshFailed() = capture("library-refresh-failed") { LibraryShell(NovelFixtures.libraryRefreshFailed) }
+
+    @Test
+    fun libraryUndo() {
+        // The snackbar would time out if the clock ran freely.
+        composeRule.mainClock.autoAdvance = false
+        val removed = NovelFixtures.libraryItems.first()
+        composeRule.setContent {
+            AlbedoTheme {
+                LibraryShell(
+                    NovelFixtures.library.copy(
+                        items = NovelFixtures.libraryItems.drop(1),
+                        undo = RemovedNovel(removed, 0),
+                    ),
+                )
+            }
+        }
+        composeRule.mainClock.advanceTimeBy(1_000)
+        save("library-undo")
     }
 
     @Composable

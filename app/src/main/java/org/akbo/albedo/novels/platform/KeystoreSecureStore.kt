@@ -73,6 +73,9 @@ class KeystoreSecureFile(
         file.delete()
     }
 
+    /** Whether a value is stored, readable or not. */
+    fun exists(): Boolean = file.baseFile.exists()
+
     private fun key(): SecretKey {
         val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
         (keyStore.getEntry(KEY_ALIAS, null) as? KeyStore.SecretKeyEntry)?.let { return it.secretKey }
@@ -135,9 +138,18 @@ private class EncryptedJson<T>(
 class KeystoreTokenStore(
     context: Context,
 ) : TokenStore {
-    private val stored = EncryptedJson(KeystoreSecureFile(context, "session.bin"), StoredTokens.serializer())
+    private val file = KeystoreSecureFile(context, "session.bin")
+    private val stored = EncryptedJson(file, StoredTokens.serializer())
 
-    override fun load(): StoredTokens? = stored.load()
+    /**
+     * The stored session, or null when there is none. A session that is stored but cannot be read
+     * (a removed Keystore key, a damaged file) throws, so [org.akbo.albedo.novels.data.auth.SessionManager]
+     * treats it as an ended session and the next sign-in asks for the login form.
+     */
+    override fun load(): StoredTokens? {
+        val present = runCatching { file.exists() }.getOrDefault(false)
+        return stored.load() ?: if (present) error("The stored session cannot be read") else null
+    }
 
     override fun save(tokens: StoredTokens) = stored.save(tokens)
 

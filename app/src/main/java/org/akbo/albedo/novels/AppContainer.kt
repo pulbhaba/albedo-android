@@ -21,6 +21,7 @@ import org.akbo.albedo.novels.data.novels.NovelsRepository
 import org.akbo.albedo.novels.data.novels.ProgressSync
 import org.akbo.albedo.novels.platform.KeystorePendingAuthorizationStore
 import org.akbo.albedo.novels.platform.KeystoreTokenStore
+import org.akbo.albedo.novels.platform.LoginPromptPreferences
 import org.akbo.albedo.novels.platform.ReaderSettingsStore
 
 /** Manual dependency container: builds shared clients once and hands them to screens. */
@@ -46,8 +47,17 @@ class AppContainer(
 
     private val authService by lazy { AuthService(oauthConfig, plainClient, ApiClients.json) }
 
+    /** Set when a session ends, so the next sign-in shows the login form (`prompt=login`). */
+    private val loginPrompt by lazy { LoginPromptPreferences(appContext) }
+
     // Reads the small encrypted session file once, on first use.
-    val session: SessionManager by lazy { SessionManager(KeystoreTokenStore(appContext), authService) }
+    val session: SessionManager by lazy {
+        SessionManager(
+            KeystoreTokenStore(appContext),
+            authService,
+            onSessionEnded = { loginPrompt.setLoginRequired(true) },
+        )
+    }
 
     val signIn: SignInCoordinator by lazy {
         SignInCoordinator(
@@ -56,6 +66,7 @@ class AppContainer(
             authService,
             session,
             applicationScope,
+            loginPrompt = loginPrompt,
         )
     }
 

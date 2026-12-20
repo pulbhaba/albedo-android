@@ -244,4 +244,38 @@
     <string name="spacing_normal">සාමාන්‍ය</string>
     <string name="spacing_relaxed">ලිහිල්</string>
     <string name="action_close">වසන්න</string>
+    <!-- Library -->
+    <string name="library_title">ඔබගේ පුස්තකාලය</string>
+    <string name="library_description">ඔබ පුස්තකාලයට එක් කළ නවකතා, එක් එක් නවකතාවේ ඔබ සිටින තැන සහ අලුතින් පළ වූ දේ.</string>
+    <string name="library_loading">ඔබගේ පුස්තකාලය පූරණය වෙමින්…</string>
+    <string name="library_error_title">ඔබගේ පුස්තකාලය පූරණය කළ නොහැකි විය</string>
+    <string name="library_refresh_failed_title">ඔබගේ පුස්තකාලය යාවත්කාලීන කළ නොහැකි විය</string>
+    <string name="library_refresh_failed_body">කලින් පූරණය වූ ලැයිස්තුව පෙන්වයි. %1$s</string>
+    <string name="library_empty_title">ඔබගේ පුස්තකාලය හිස්ය</string>
+    <string name="library_empty_body">නවකතාවක් මෙහි තබා ගැනීමට, එය විවෘත කර “පුස්තකාලයට එක් කරන්න” තෝරන්න.</string>
+    <string name="library_browse_novels">නවකතා පිරික්සන්න</string>
+    <string name="library_new_chapter">නව පරිච්ඡේදයක්</string>
+    <string name="library_read_up_to">පරිච්ඡේද %2$d න් %1$d වන පරිච්ඡේදය දක්වා කියවා ඇත</string>
+    <string name="library_read_up_to_no_total">%1$d වන පරිච්ඡේදය දක්වා කියවා ඇත</string>
+    <string name="library_reading">කියවමින් පවතී</string>
+    <string name="library_not_started">තවම කියවීම අරඹා නැත</string>
+    <string name="library_caught_up">සියල්ල කියවා ඇත</string>
+    <plurals name="library_unread">
+        <item quantity="one">නොකියවූ පරිච්ඡේද %d</item>
+        <item quantity="other">නොකියවූ පරිච්ඡේද %d</item>
+    </plurals>
+    <string name="library_latest">නවතම: පරිච්ඡේදය %1$d · %2$s</string>
+    <string name="library_latest_with_time">නවතම: පරිච්ඡේදය %1$d · %2$s · %3$s</string>
+    <string name="library_continue">දිගටම කියවන්න</string>
+    <string name="library_remove">ඉවත් කරන්න</string>
+    <string name="library_remove_description">“%1$s” ඔබගේ පුස්තකාලයෙන් ඉවත් කරන්න</string>
+    <string name="library_removed">“%1$s” ඔබගේ පුස්තකාලයෙන් ඉවත් කළා.</string>
+    <string name="action_undo">අහෝසි කරන්න</string>
+    <string name="library_remove_failed_named">“%1$s” ඔබගේ පුස්තකාලයෙන් ඉවත් කළ නොහැකි වූ බැවින් එය නැවත ලැයිස්තුවේ ඇත. %2$s</string>
+    <string name="library_undo_failed">“%1$s” නැවත ඔබගේ පුස්තකාලයට එක් කළ නොහැකි විය. %2$s</string>
+    <string name="library_start_failed">පළමු පරිච්ඡේදය විවෘත කළ නොහැකි විය. %1$s</string>
+    <string name="library_opening">පළමු පරිච්ඡේදය විවෘත කරමින්…</string>
+    <string name="library_open_novel">නවකතා පිටුව විවෘත කරන්න</string>
+    <string name="library_continue_description">“%1$s” දිගටම කියවන්න</string>
+    <string name="library_start_description">“%1$s” කියවීම අරඹන්න</string>
 </resources>

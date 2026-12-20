@@ -54,6 +54,11 @@ class SessionManager(
     private val store: TokenStore,
     private val authService: AuthService,
     private val nowSeconds: () -> Long = { System.currentTimeMillis() / MILLIS_PER_SECOND },
+    /**
+     * Told when a session ends (sign-out, a refused refresh, unusable stored tokens), so the next
+     * sign-in can ask for the login form. Called while the session lock is held.
+     */
+    private val onSessionEnded: () -> Unit = {},
 ) {
     private val lock = ReentrantLock()
 
@@ -187,6 +192,8 @@ class SessionManager(
     }
 
     private fun end(reason: SignOutReason) {
+        // Flag first: if the process dies in between, the next sign-in still asks for the form.
+        runCatching(onSessionEnded)
         store.clear()
         generation++
         tokens = null
@@ -195,10 +202,18 @@ class SessionManager(
 
     /** An expired access token without a refresh token cannot be renewed: drop it at startup. */
     private fun loadUsable(): StoredTokens? {
-        val stored = runCatching { store.load() }.getOrNull() ?: return null
+        val loaded = runCatching { store.load() }
+        val stored =
+            loaded.getOrElse {
+                // A stored session that cannot be read (for example after a Keystore reset) has ended.
+                runCatching(onSessionEnded)
+                runCatching { store.clear() }
+                return null
+            } ?: return null
         val usable =
             TokenClaims.decode(stored.accessToken) != null && (stored.refreshToken != null || !stored.isExpired())
         if (!usable) {
+            runCatching(onSessionEnded)
             store.clear()
             return null
         }

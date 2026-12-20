@@ -8,6 +8,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -58,52 +60,64 @@ fun NovelsArea(
                     onOpenNovel = { navController.navigate(NovelRoute(it.id)) },
                 )
             }
-            composable<NovelRoute> { entry ->
-                val route = entry.toRoute<NovelRoute>()
-                val viewModel =
-                    viewModel {
-                        NovelViewModel(
-                            route.novelId,
-                            container.novels,
-                            container.genres,
-                            container.progressSync,
-                        )
-                    }
-                val state by viewModel.state.collectAsStateWithLifecycle()
-                // Back from the reader, "Continue reading" follows the place just read.
-                LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshProgress() }
-                NovelScreen(
-                    state = state,
-                    onBack = { navController.popBackStack() },
-                    onRetry = viewModel::load,
-                    onOpenChapter = { navController.navigate(ReaderRoute(route.novelId, it)) },
-                    onToggleLibrary = viewModel::toggleLibrary,
-                )
-            }
-            composable<ReaderRoute> { entry ->
-                val route = entry.toRoute<ReaderRoute>()
-                val viewModel =
-                    viewModel {
-                        ReaderViewModel(
-                            route.novelId,
-                            route.chapterId,
-                            container.novels,
-                            container.progressSync,
-                            container.readerSettings,
-                        )
-                    }
-                val state by viewModel.state.collectAsStateWithLifecycle()
-                ReaderScreen(
-                    state = state,
-                    onBack = { navController.popBackStack() },
-                    onOpenChapter = viewModel::open,
-                    onRetry = viewModel::retry,
-                    onRetryContents = viewModel::loadContents,
-                    onUserScrolled = viewModel::onUserScrolled,
-                    onBackground = viewModel::onBackground,
-                    onSettingsChange = viewModel::updateSettings,
-                )
-            }
+            novelPageAndReader(container, navController)
         }
+    }
+}
+
+/**
+ * The novel page and the reader, shared by the Novels and Library areas so each keeps its own back
+ * stack.
+ */
+fun NavGraphBuilder.novelPageAndReader(
+    container: AppContainer,
+    navController: NavHostController,
+) {
+    composable<NovelRoute> { entry ->
+        val route = entry.toRoute<NovelRoute>()
+        val viewModel =
+            viewModel {
+                NovelViewModel(
+                    route.novelId,
+                    container.novels,
+                    container.genres,
+                    container.progressSync,
+                    container.session.currentGeneration(),
+                )
+            }
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        // Back from the reader, "Continue reading" follows the place just read.
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshProgress() }
+        NovelScreen(
+            state = state,
+            onBack = { navController.popBackStack() },
+            onRetry = viewModel::load,
+            onOpenChapter = { navController.navigate(ReaderRoute(route.novelId, it)) },
+            onToggleLibrary = viewModel::toggleLibrary,
+        )
+    }
+    composable<ReaderRoute> { entry ->
+        val route = entry.toRoute<ReaderRoute>()
+        val viewModel =
+            viewModel {
+                ReaderViewModel(
+                    route.novelId,
+                    route.chapterId,
+                    container.novels,
+                    container.progressSync,
+                    container.readerSettings,
+                )
+            }
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        ReaderScreen(
+            state = state,
+            onBack = { navController.popBackStack() },
+            onOpenChapter = viewModel::open,
+            onRetry = viewModel::retry,
+            onRetryContents = viewModel::loadContents,
+            onUserScrolled = viewModel::onUserScrolled,
+            onBackground = viewModel::onBackground,
+            onSettingsChange = viewModel::updateSettings,
+        )
     }
 }
