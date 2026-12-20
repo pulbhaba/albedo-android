@@ -22,15 +22,13 @@ object CoverResize {
     /** The long edge the novels service keeps; larger covers are downscaled to it. */
     const val MAX_LONG_EDGE = 1600
 
-    /** The most a picked file may weigh to be read for downscaling; larger ones are refused unread. */
-    const val MAX_SOURCE_BYTES = 40L * 1024 * 1024
-
     /** JPEG qualities tried in order until the result fits. */
     val QUALITIES = listOf(90, 85, 80, 75, 70, 60, 50, 40)
 
     /**
      * Whether a picked image of a supported type should be downscaled: it is over the byte limit or
-     * over the per-side limit, and large enough that scaling keeps it at least the minimum size.
+     * over the per-side limit, at least the minimum size on its short edge, and no longer than 20:1
+     * (so the result fits 200–4000 px on both edges).
      */
     fun needed(
         bytes: Long,
@@ -38,6 +36,8 @@ object CoverResize {
     ): Boolean {
         if (size.width <= 0 || size.height <= 0) return false
         if (size.shortEdge < CoverRules.MIN_SIDE) return false
+        // Longer than 20:1, no size fits both 200 and 4000 px: refused as it is, without decoding it.
+        if (size.longEdge.toLong() * CoverRules.MIN_SIDE > size.shortEdge.toLong() * CoverRules.MAX_SIDE) return false
         return bytes > CoverRules.MAX_BYTES || size.longEdge > CoverRules.MAX_SIDE
     }
 
@@ -83,4 +83,41 @@ object CoverResize {
         }
         return null
     }
+
+    /**
+     * How to turn the decoded pixels upright for an EXIF `Orientation` tag: rotate clockwise by
+     * [Upright.degrees], then mirror horizontally when [Upright.mirror]. `BitmapFactory` ignores the
+     * tag and a re-encoded JPEG carries no EXIF, so the rotation has to be applied to the pixels.
+     */
+    fun upright(orientation: Int): Upright =
+        when (orientation) {
+            ORIENTATION_FLIP_HORIZONTAL -> Upright(0, mirror = true)
+            ORIENTATION_ROTATE_180 -> Upright(180, mirror = false)
+            ORIENTATION_FLIP_VERTICAL -> Upright(180, mirror = true)
+            ORIENTATION_TRANSPOSE -> Upright(90, mirror = true)
+            ORIENTATION_ROTATE_90 -> Upright(90, mirror = false)
+            ORIENTATION_TRANSVERSE -> Upright(270, mirror = true)
+            ORIENTATION_ROTATE_270 -> Upright(270, mirror = false)
+            else -> Upright(0, mirror = false)
+        }
+
+    /** The upright size: width and height swap for a quarter turn. */
+    fun uprightSize(
+        size: PixelSize,
+        orientation: Int,
+    ): PixelSize = if (upright(orientation).degrees % 180 == 0) size else PixelSize(size.height, size.width)
+
+    private const val ORIENTATION_FLIP_HORIZONTAL = 2
+    private const val ORIENTATION_ROTATE_180 = 3
+    private const val ORIENTATION_FLIP_VERTICAL = 4
+    private const val ORIENTATION_TRANSPOSE = 5
+    private const val ORIENTATION_ROTATE_90 = 6
+    private const val ORIENTATION_TRANSVERSE = 7
+    private const val ORIENTATION_ROTATE_270 = 8
 }
+
+/** A clockwise rotation, then an optional horizontal mirror. */
+data class Upright(
+    val degrees: Int,
+    val mirror: Boolean,
+)

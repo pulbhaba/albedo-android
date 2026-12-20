@@ -43,8 +43,9 @@ class CoverResizeTest {
         val target = CoverResize.target(PixelSize(6000, 400))
         assertEquals(200, target.height)
         assertEquals(3000, target.width)
-        val extreme = CoverResize.target(PixelSize(30000, 1000))
-        assertTrue(extreme.longEdge <= CoverRules.MAX_SIDE)
+        // Exactly 20:1 still fits both limits.
+        val limit = CoverResize.target(PixelSize(8000, 400))
+        assertEquals(PixelSize(4000, 200), limit)
     }
 
     @Test
@@ -71,5 +72,54 @@ class CoverResizeTest {
     fun `an image that never fits gives nothing`() {
         assertNull(CoverResize.encodeUnderLimit { ByteArray(3 * mib.toInt()) })
         assertNull(CoverResize.encodeUnderLimit { ByteArray(0) })
+    }
+
+    @Test
+    fun `images longer than 20 to 1 are not decoded for resizing`() {
+        assertFalse(CoverResize.needed(3 * mib, PixelSize(30000, 1000)))
+        assertFalse(CoverResize.needed(3 * mib, PixelSize(1000, 20001)))
+        assertTrue(CoverResize.needed(3 * mib, PixelSize(8000, 400)))
+    }
+
+    @Test
+    fun `every image that is resized keeps both edges within 200 to 4000`() {
+        val sizes =
+            listOf(
+                PixelSize(4032, 3024),
+                PixelSize(3024, 4032),
+                PixelSize(8000, 400),
+                PixelSize(400, 8000),
+                PixelSize(6000, 400),
+                PixelSize(12000, 9000),
+                PixelSize(4000, 200),
+                PixelSize(250, 5000),
+            )
+        for (size in sizes) {
+            assertTrue(size.toString(), CoverResize.needed(3 * mib, size))
+            val target = CoverResize.target(size)
+            assertTrue("$size -> $target", target.shortEdge >= CoverRules.MIN_SIDE)
+            assertTrue("$size -> $target", target.longEdge <= CoverRules.MAX_SIDE)
+        }
+    }
+
+    @Test
+    fun `EXIF orientations turn the pixels upright`() {
+        assertEquals(Upright(0, mirror = false), CoverResize.upright(1))
+        assertEquals(Upright(0, mirror = false), CoverResize.upright(0))
+        assertEquals(Upright(0, mirror = true), CoverResize.upright(2))
+        assertEquals(Upright(180, mirror = false), CoverResize.upright(3))
+        assertEquals(Upright(180, mirror = true), CoverResize.upright(4))
+        assertEquals(Upright(90, mirror = true), CoverResize.upright(5))
+        assertEquals(Upright(90, mirror = false), CoverResize.upright(6))
+        assertEquals(Upright(270, mirror = true), CoverResize.upright(7))
+        assertEquals(Upright(270, mirror = false), CoverResize.upright(8))
+    }
+
+    @Test
+    fun `a quarter turn swaps width and height`() {
+        assertEquals(PixelSize(3024, 4032), CoverResize.uprightSize(photo, 6))
+        assertEquals(PixelSize(3024, 4032), CoverResize.uprightSize(photo, 8))
+        assertEquals(photo, CoverResize.uprightSize(photo, 3))
+        assertEquals(photo, CoverResize.uprightSize(photo, 1))
     }
 }

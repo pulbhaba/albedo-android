@@ -1,10 +1,13 @@
 package org.akbo.albedo.novels.platform
 
+import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
+import android.media.ExifInterface
 import android.net.Uri
 import android.provider.OpenableColumns
 import kotlinx.coroutines.Dispatchers
@@ -18,9 +21,14 @@ import java.io.IOException
 
 /**
  * Reads an image the photo picker returned: its media type, size and dimensions (decoding only the
- * bounds). A JPEG, PNG or WebP over the 2 MiB or 4000 px limits, such as a phone photo, is scaled to
- * 1600 px on the long edge and re-encoded as JPEG under 2 MiB (see [CoverResize]). Everything runs
- * off the main thread. Other types over the limit are not read in full.
+ * bounds). Everything runs off the main thread.
+ *
+ * A JPEG, PNG or WebP over the 2 MiB or 4000 px limits, such as a phone photo, is downscaled to
+ * 1600 px on the long edge and re-encoded as JPEG under 2 MiB (see [CoverResize]). It is decoded
+ * straight from the picked file with `inSampleSize`, so the full file is never held in memory, and
+ * its EXIF orientation is applied to the pixels (the re-encoded JPEG carries no EXIF), so portrait
+ * photos stay upright. If memory runs out the image is refused as too large instead of crashing.
+ * Images within the limits are uploaded as picked, at most 2 MiB read.
  */
 object CoverImageReader {
     private const val BUFFER = 64 * 1024
@@ -31,101 +39,173 @@ object CoverImageReader {
     ): PickedImage =
         withContext(Dispatchers.IO) {
             val resolver = context.contentResolver
-            val type = resolver.getType(uri)
-            val supported = CoverRules.mediaType(type) != null
-            // Supported images may be read past the upload limit, to be downscaled; others may not.
-            val readLimit = if (supported) CoverResize.MAX_SOURCE_BYTES else CoverRules.MAX_BYTES
             val declaredSize =
                 runCatching {
                     resolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
                         if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null
                     }
                 }.getOrNull()
-            if (declaredSize != null && declaredSize > readLimit) {
+            val bounds = bounds(resolver, uri) ?: return@withContext PickedImage.Unreadable
+            // The decoder knows the real format; it wins over a name-based type.
+            val type = bounds.outMimeType ?: resolver.getType(uri)
+            val size = PixelSize(bounds.outWidth, bounds.outHeight)
+            val supported = CoverRules.mediaType(type) != null
+            if (declaredSize != null && supported && CoverResize.needed(declaredSize, size)) {
+                return@withContext downscale(resolver, uri, size, type, declaredSize)
+            }
+            if (declaredSize != null && declaredSize > CoverRules.MAX_BYTES) {
                 return@withContext PickedImage.TooLarge(declaredSize, type)
             }
             val bytes =
-                try {
-                    resolver.openInputStream(uri)?.use { input ->
-                        val output = ByteArrayOutputStream()
-                        val buffer = ByteArray(BUFFER)
-                        while (true) {
-                            val count = input.read(buffer)
-                            if (count < 0) break
-                            output.write(buffer, 0, count)
-                            // Stop reading once past the limit: the size is all that matters then.
-                            if (output.size() > readLimit) {
-                                return@withContext PickedImage.TooLarge(output.size().toLong(), type)
-                            }
+                when (val read = readAtMost(resolver, uri, declaredSize)) {
+                    Read.Failed -> return@withContext PickedImage.Unreadable
+                    Read.Over -> {
+                        // The size was not known up front: past the limit, it is downscaled or refused.
+                        val over = CoverRules.MAX_BYTES + 1
+                        return@withContext if (supported && CoverResize.needed(over, size)) {
+                            downscale(resolver, uri, size, type, over)
+                        } else {
+                            PickedImage.TooLarge(over, type)
                         }
-                        output.toByteArray()
                     }
-                } catch (_: IOException) {
-                    null
-                } catch (_: SecurityException) {
-                    null
-                } ?: return@withContext PickedImage.Unreadable
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-                return@withContext PickedImage.Unreadable
+                    is Read.Bytes -> read.bytes
+                }
+            if (supported && CoverResize.needed(bytes.size.toLong(), size)) {
+                // Within 2 MiB but over 4000 px on a side.
+                return@withContext downscale(resolver, uri, size, type, bytes.size.toLong())
             }
-            // The decoder knows the real format; it wins over a name-based type.
-            val actualType = bounds.outMimeType ?: type
-            val size = PixelSize(bounds.outWidth, bounds.outHeight)
-            if (CoverRules.mediaType(actualType) != null && CoverResize.needed(bytes.size.toLong(), size)) {
-                return@withContext downscale(bytes, size) ?: PickedImage.TooLarge(bytes.size.toLong(), actualType)
-            }
-            if (bytes.size > CoverRules.MAX_BYTES) {
-                return@withContext PickedImage.TooLarge(bytes.size.toLong(), actualType)
-            }
-            PickedImage.Ready(bytes, actualType, size.width, size.height)
+            PickedImage.Ready(bytes, type, size.width, size.height)
         }
 
-    /** Decodes near the target with `inSampleSize`, scales exactly, and re-encodes as JPEG under the limit. */
-    private fun downscale(
-        bytes: ByteArray,
-        source: PixelSize,
-    ): PickedImage.Ready? {
-        val target = CoverResize.target(source)
-        val options = BitmapFactory.Options().apply { inSampleSize = CoverResize.sampleSize(source, target) }
-        val decoded =
-            try {
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-            } catch (_: OutOfMemoryError) {
-                null
-            } ?: return null
-        val resized =
-            if (decoded.width == target.width && decoded.height == target.height) {
-                decoded
-            } else {
-                Bitmap.createScaledBitmap(decoded, target.width, target.height, true)
-            }
-        // JPEG has no transparency: transparent areas are painted white rather than black.
-        val scaled =
-            if (resized.hasAlpha()) {
-                Bitmap.createBitmap(resized.width, resized.height, Bitmap.Config.ARGB_8888).also { opaque ->
-                    Canvas(opaque).apply {
-                        drawColor(Color.WHITE)
-                        drawBitmap(resized, 0f, 0f, null)
-                    }
-                    if (resized !== decoded) resized.recycle()
-                }
-            } else {
-                resized
-            }
+    private sealed interface Read {
+        class Bytes(
+            val bytes: ByteArray,
+        ) : Read
+
+        /** Past the 2 MiB limit; it was not read further. */
+        data object Over : Read
+
+        data object Failed : Read
+    }
+
+    /** The image's dimensions and type, decoding only its header; null when it is not an image. */
+    private fun bounds(
+        resolver: ContentResolver,
+        uri: Uri,
+    ): BitmapFactory.Options? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         try {
+            val stream = resolver.openInputStream(uri) ?: return null
+            stream.use { BitmapFactory.decodeStream(it, null, bounds) }
+        } catch (_: IOException) {
+            return null
+        } catch (_: SecurityException) {
+            return null
+        }
+        return bounds.takeIf { it.outWidth > 0 && it.outHeight > 0 }
+    }
+
+    /** The file's bytes, [Read.Over] once more than 2 MiB arrived, or [Read.Failed]. */
+    private fun readAtMost(
+        resolver: ContentResolver,
+        uri: Uri,
+        declaredSize: Long?,
+    ): Read =
+        try {
+            resolver.openInputStream(uri)?.use { input ->
+                // Sized from the declared size, so the buffer does not grow by copying.
+                val initial = (declaredSize ?: BUFFER.toLong()).coerceIn(1, CoverRules.MAX_BYTES + 1).toInt()
+                val output = ByteArrayOutputStream(initial)
+                val buffer = ByteArray(BUFFER)
+                var over = false
+                while (!over) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    output.write(buffer, 0, count)
+                    over = output.size() > CoverRules.MAX_BYTES
+                }
+                if (over) Read.Over else Read.Bytes(output.toByteArray())
+            } ?: Read.Failed
+        } catch (_: IOException) {
+            Read.Failed
+        } catch (_: SecurityException) {
+            Read.Failed
+        }
+
+    /** The EXIF orientation tag, or 1 (upright) when there is none or it cannot be read. */
+    private fun orientation(
+        resolver: ContentResolver,
+        uri: Uri,
+    ): Int =
+        try {
+            resolver.openInputStream(uri)?.use {
+                ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+            } ?: ExifInterface.ORIENTATION_NORMAL
+        } catch (_: IOException) {
+            ExifInterface.ORIENTATION_NORMAL
+        } catch (_: RuntimeException) {
+            ExifInterface.ORIENTATION_NORMAL
+        }
+
+    /**
+     * Decodes near the target with `inSampleSize` from the file, scales and turns it upright in one
+     * step, paints transparency white and re-encodes as JPEG under the limit. Running out of memory
+     * anywhere on the way refuses the image as too large ([sourceBytes]).
+     */
+    private fun downscale(
+        resolver: ContentResolver,
+        uri: Uri,
+        source: PixelSize,
+        type: String?,
+        sourceBytes: Long,
+    ): PickedImage {
+        val tooLarge = PickedImage.TooLarge(sourceBytes, type)
+        val bitmaps = mutableListOf<Bitmap>()
+        return try {
+            val upright = CoverResize.upright(orientation(resolver, uri))
+            val target = CoverResize.target(source)
+            val options = BitmapFactory.Options().apply { inSampleSize = CoverResize.sampleSize(source, target) }
+            val decoded =
+                resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+                    ?: return PickedImage.Unreadable
+            bitmaps += decoded
+            val matrix =
+                Matrix().apply {
+                    postScale(target.width.toFloat() / decoded.width, target.height.toFloat() / decoded.height)
+                    postRotate(upright.degrees.toFloat())
+                    if (upright.mirror) postScale(-1f, 1f)
+                }
+            val turned = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
+            bitmaps += turned
+            // JPEG has no transparency: transparent areas are painted white rather than black.
+            val opaque =
+                if (turned.hasAlpha()) {
+                    Bitmap.createBitmap(turned.width, turned.height, Bitmap.Config.ARGB_8888).also { white ->
+                        bitmaps += white
+                        Canvas(white).apply {
+                            drawColor(Color.WHITE)
+                            drawBitmap(turned, 0f, 0f, null)
+                        }
+                    }
+                } else {
+                    turned
+                }
             val jpeg =
                 CoverResize.encodeUnderLimit { quality ->
                     ByteArrayOutputStream().use { output ->
-                        scaled.compress(Bitmap.CompressFormat.JPEG, quality, output)
+                        opaque.compress(Bitmap.CompressFormat.JPEG, quality, output)
                         output.toByteArray()
                     }
-                } ?: return null
-            return PickedImage.Ready(jpeg, "image/jpeg", scaled.width, scaled.height)
+                } ?: return tooLarge
+            PickedImage.Ready(jpeg, "image/jpeg", opaque.width, opaque.height)
+        } catch (_: OutOfMemoryError) {
+            tooLarge
+        } catch (_: IOException) {
+            PickedImage.Unreadable
+        } catch (_: SecurityException) {
+            PickedImage.Unreadable
         } finally {
-            if (scaled !== decoded) scaled.recycle()
-            decoded.recycle()
+            bitmaps.distinct().forEach { it.recycle() }
         }
     }
 }
