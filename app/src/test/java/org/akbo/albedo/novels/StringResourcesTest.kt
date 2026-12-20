@@ -93,6 +93,7 @@ class StringResourcesTest {
             }
         assertEquals(emptyList<String>(), found)
         assertTrue(sinhala.strings.getValue("sign_in").contains("ඇතුළු වන්න"))
+        assertEquals("පෙන්වන නාමය", sinhala.strings.getValue("label_display_name"))
     }
 
     @Test
@@ -305,6 +306,11 @@ class StringResourcesTest {
                 "ඇතුළු කළ" to "ඇතුළත් කළ",
                 // The web app's spelling of "sign in"; the app uses ළ.
                 "ඇතුලු" to "ඇතුළු",
+                // "Sign in" is ඇතුළු වන්න, the noun ඇතුළු වීම.
+                "පුරනය" to "ඇතුළු වීම",
+                // "Display name" is පෙන්වන නාමය.
+                "ප්‍රදර්ශන නාම" to "පෙන්වන නාමය",
+                "දර්ශන නාම" to "පෙන්වන නාමය",
                 "සෙවුම් පෙළ" to "සෙවුම් පාඨ",
                 "ලේඛකයන්" to "ලේඛකයින්",
                 "පාඨකයින්" to "පාඨකයන්",
