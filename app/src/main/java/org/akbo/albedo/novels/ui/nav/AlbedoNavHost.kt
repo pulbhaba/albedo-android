@@ -1,27 +1,167 @@
 package org.akbo.albedo.novels.ui.nav
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
+import org.akbo.albedo.novels.AppContainer
+import org.akbo.albedo.novels.data.auth.SessionState
+import org.akbo.albedo.novels.domain.AppArea
+import org.akbo.albedo.novels.ui.account.AccountScreen
+import org.akbo.albedo.novels.ui.account.AccountViewModel
+import org.akbo.albedo.novels.ui.signedin.PlaceholderScreen
+import org.akbo.albedo.novels.ui.signedin.SignedInShell
+import org.akbo.albedo.novels.ui.signedout.CreateAccountScreen
+import org.akbo.albedo.novels.ui.signedout.CreateAccountViewModel
+import org.akbo.albedo.novels.ui.signedout.ForgotPasswordScreen
+import org.akbo.albedo.novels.ui.signedout.ForgotPasswordViewModel
+import org.akbo.albedo.novels.ui.signedout.SignedOutNotice
 import org.akbo.albedo.novels.ui.signedout.SignedOutScreen
+import org.akbo.albedo.novels.ui.writer.BecomeWriterScreen
+import org.akbo.albedo.novels.ui.writer.BecomeWriterViewModel
 
-/** Destinations; each feature adds its own. */
 @Serializable
 object SignedOutRoute
 
+@Serializable
+object CreateAccountRoute
+
+@Serializable
+object ForgotPasswordRoute
+
+/** Signed out: the start screen, sign-up and password reset. Signed in: the role-based areas. */
 @Composable
-fun AlbedoNavHost(modifier: Modifier = Modifier) {
+fun AlbedoNavHost(
+    container: AppContainer,
+    onSignIn: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val session by container.session.state.collectAsStateWithLifecycle()
+    when (val current = session) {
+        is SessionState.SignedOut -> SignedOutNavHost(container, current, onSignIn, modifier)
+        // A new account or new roles get a fresh navigation graph.
+        is SessionState.SignedIn ->
+            key(current.claims.username) {
+                SignedInApp(container, current.claims.roles, modifier)
+            }
+    }
+}
+
+@Composable
+private fun SignedOutNavHost(
+    container: AppContainer,
+    session: SessionState.SignedOut,
+    onSignIn: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val navController = rememberNavController()
-    NavHost(
-        navController = navController,
-        startDestination = SignedOutRoute,
-        modifier = modifier,
-    ) {
+    val signInState by container.signIn.state.collectAsStateWithLifecycle()
+    var accountCreated by rememberSaveable { mutableStateOf(false) }
+    val notice =
+        when {
+            accountCreated -> SignedOutNotice.AccountCreated
+            else -> session.reason?.let { SignedOutNotice.Ended(it) }
+        }
+    NavHost(navController = navController, startDestination = SignedOutRoute, modifier = modifier) {
         composable<SignedOutRoute> {
-            SignedOutScreen()
+            SignedOutScreen(
+                signInState = signInState,
+                notice = notice,
+                onSignIn = {
+                    container.signIn.dismissError()
+                    onSignIn()
+                },
+                onCreateAccount = { navController.navigate(CreateAccountRoute) },
+                onForgotPassword = { navController.navigate(ForgotPasswordRoute) },
+            )
+        }
+        composable<CreateAccountRoute> {
+            val viewModel = viewModel { CreateAccountViewModel(container.publicAccountApi) }
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            LaunchedEffect(state.registered) {
+                if (state.registered) {
+                    viewModel.registrationHandled()
+                    accountCreated = true
+                    navController.popBackStack(SignedOutRoute, inclusive = false)
+                    onSignIn()
+                }
+            }
+            CreateAccountScreen(
+                state = state,
+                onChange = viewModel::update,
+                onSubmit = viewModel::submit,
+                onBack = { navController.popBackStack() },
+                onSignIn = {
+                    navController.popBackStack(SignedOutRoute, inclusive = false)
+                    onSignIn()
+                },
+            )
+        }
+        composable<ForgotPasswordRoute> {
+            val viewModel = viewModel { ForgotPasswordViewModel(container.publicAccountApi) }
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            ForgotPasswordScreen(
+                state = state,
+                onChange = viewModel::update,
+                onSubmit = viewModel::submit,
+                onBack = { navController.popBackStack() },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SignedInApp(
+    container: AppContainer,
+    roles: Set<String>,
+    modifier: Modifier = Modifier,
+) {
+    // Set when a screen asks for another area that the next roles will allow (an approved writer).
+    var requestedArea by rememberSaveable { mutableStateOf<AppArea?>(null) }
+    key(roles) {
+        val start = requestedArea?.takeIf { it.isAllowed(roles) } ?: AppArea.start(roles)
+        SignedInShell(roles = roles, startArea = start, modifier = modifier) { area, openArea ->
+            when (area) {
+                AppArea.ACCOUNT -> {
+                    val viewModel = viewModel { AccountViewModel(container.accountApi, container.session) }
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    AccountScreen(
+                        state = state,
+                        onRetry = viewModel::load,
+                        onProfileChange = viewModel::updateProfile,
+                        onSaveProfile = viewModel::saveProfile,
+                        onPasswordChange = viewModel::updatePassword,
+                        onChangePassword = viewModel::changePassword,
+                        onSignOut = viewModel::signOut,
+                    )
+                }
+                AppArea.BECOME_WRITER -> {
+                    val viewModel = viewModel { BecomeWriterViewModel(container.accountApi, container.session) }
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    BecomeWriterScreen(
+                        state = state,
+                        onRetry = viewModel::load,
+                        onRequest = viewModel::requestWriterAccess,
+                        onRefreshAccess = {
+                            viewModel.refreshAccess {
+                                requestedArea = AppArea.MY_NOVELS
+                                openArea(AppArea.MY_NOVELS)
+                            }
+                        },
+                    )
+                }
+                else -> PlaceholderScreen(area)
+            }
         }
     }
 }

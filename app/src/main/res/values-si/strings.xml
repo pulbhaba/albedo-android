@@ -1,6 +1,142 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">සිත්තරා</string>
+
+    <!-- Common -->
+    <string name="action_try_again">නැවත උත්සාහ කරන්න</string>
+    <string name="action_back">ආපසු</string>
+    <string name="field_optional">%1$s (අත්‍යවශ්‍ය නොවේ)</string>
+    <string name="show_password">මුරපදය පෙන්වන්න</string>
+    <string name="hide_password">මුරපදය සඟවන්න</string>
+    <string name="loading">පූරණය වෙමින්…</string>
+
+    <!-- Signed out -->
     <string name="signed_out_body">අඛණ්ඩ නවකතා කියවන්න, නව පරිච්ඡේද පළ වූ වහාම ඒවා අනුගමනය කරන්න.</string>
     <string name="sign_in">ඇතුලු වන්න</string>
+    <string name="signing_in">ඇතුලු වෙමින්…</string>
+    <string name="create_account">ගිණුමක් සාදන්න</string>
+    <string name="forgot_password">මුරපදය අමතකද?</string>
+    <string name="notice_signed_out">ඔබ ගිණුමෙන් ඉවත් විය.</string>
+    <string name="notice_session_expired">ඔබේ සැසිය අවසන් විය. දිගටම කරගෙන යාමට නැවත ඇතුලු වන්න.</string>
+    <string name="notice_password_changed">මුරපදය වෙනස් විය — නව මුරපදයෙන් ඇතුලු වන්න</string>
+    <string name="notice_account_created">ගිණුම සෑදිණි. දිගටම කරගෙන යාමට ඇතුලු වන්න.</string>
+    <string name="sign_in_error_no_browser">ඇතුලු වීමේ පිටුව විවෘත කිරීමට බ්‍රවුසරයක් නැත. බ්‍රවුසරයක් ස්ථාපනය කර හෝ සක්‍රිය කර නැවත උත්සාහ කරන්න.</string>
+    <string name="sign_in_error_denied">ඇතුලු වීම අවලංගු කෙරිණි හෝ ප්‍රතික්ෂේප විය. නැවත උත්සාහ කරන්න.</string>
+    <string name="sign_in_error_failed">ඇතුලු වීම සම්පූර්ණ කළ නොහැකි විය. නැවත උත්සාහ කරන්න.</string>
+    <string name="sign_in_error_network">ඇතුලු වීමේ සේවාවට සම්බන්ධ විය නොහැකි විය. ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
+
+    <!-- Create account -->
+    <string name="create_account_title">ඔබේ ගිණුම සාදන්න</string>
+    <string name="create_account_body">සිත්තරා හි නවකතා කියවන්න. ලියාපදිංචි වූ පසු ලේඛකයෙකු වීමට ඉල්ලිය හැක.</string>
+    <string name="label_username">පරිශීලක නාමය</string>
+    <string name="hint_username">ඇතුලු වීමට භාවිත වේ. අකුරු (A–Z), ඉලක්කම්, \'_\', \'-\' හෝ \'.\' අක්ෂර 3–32 ක්, අකුරකින් හෝ ඉලක්කමකින් ආරම්භ වේ.</string>
+    <string name="label_display_name">පෙන්වන නාමය</string>
+    <string name="hint_display_name">ඔබේ පරිශීලක නාමය වෙනුවට අනෙක් පාඨකයින්ට පෙන්වේ. අක්ෂර 50 ක් දක්වා.</string>
+    <string name="label_email">ඊමේල් ලිපිනය</string>
+    <string name="label_password">මුරපදය</string>
+    <string name="label_confirm_password">මුරපදය තහවුරු කරන්න</string>
+    <string name="creating_account">ගිණුම සාදමින්…</string>
+    <string name="have_account">දැනටමත් ගිණුමක් තිබේද? ඇතුලු වන්න</string>
+
+    <!-- Forgot password -->
+    <string name="forgot_password_title">ඔබේ මුරපදය යළි සකසන්න</string>
+    <string name="forgot_password_body">ඔබේ පරිශීලක නාමය ඇතුලු කරන්න. ගිණුමක් ගැළපේ නම්, මුරපදය යළි සැකසීමේ උපදෙස් එහි ඊමේල් ලිපිනයට යවමු.</string>
+    <string name="send_reset">යළි සැකසීමේ උපදෙස් යවන්න</string>
+    <string name="sending_reset">යවමින්…</string>
+    <string name="reset_sent">එම පරිශීලක නාමයෙන් ගිණුමක් ඇත්නම්, මුරපදය යළි සැකසීමේ උපදෙස් එහි ඊමේල් ලිපිනයට යැවෙමින් පවතී.</string>
+    <string name="back_to_sign_in">ඇතුලු වීමට ආපසු</string>
+
+    <!-- Validation and service messages -->
+    <string name="error_username_required">පරිශීලක නාමයක් තෝරන්න.</string>
+    <string name="error_username_rule">පරිශීලක නාමය ASCII අකුරු, ඉලක්කම්, \'_\', \'-\' හෝ \'.\' අක්ෂර 3 සිට 32 දක්වා විය යුතු අතර, අකුරකින් හෝ ඉලක්කමකින් ආරම්භ විය යුතුය; \'..\' අඩංගු නොවිය යුතු අතර \'.\' න් අවසන් නොවිය යුතුය.</string>
+    <string name="error_username_not_available">මෙම පරිශීලක නාමය ලබා ගත නොහැක.</string>
+    <string name="error_reset_username_required">ඔබේ පරිශීලක නාමය ඇතුලු කරන්න.</string>
+    <string name="error_too_long">උපරිම අක්ෂර %1$d ක් භාවිත කරන්න.</string>
+    <string name="error_single_line">එක් පේළියක පෙළ භාවිත කරන්න.</string>
+    <string name="error_invisible_characters">පේළි බිඳීම් සහ නොපෙනෙන හැඩසවි අක්ෂර (දිශා සලකුණු හෝ ශුන්‍ය-පළල හිස්තැන් වැනි) ඉවත් කරන්න.</string>
+    <string name="error_email_required">ඔබේ ඊමේල් ලිපිනය ඇතුලු කරන්න.</string>
+    <string name="error_email_required_profile">ඔබේ ඊමේල් ලිපිනය ඇතුලු කරන්න. එය ඉවත් කළ නොහැක.</string>
+    <string name="error_email_invalid">වලංගු ඊමේල් ලිපිනයක් ඇතුලු කරන්න.</string>
+    <string name="error_email_in_use">මෙම ඊමේල් ලිපිනය වෙනත් ගිණුමක් දැනටමත් භාවිත කරයි.</string>
+    <string name="error_password_rule">ලොකු අකුරක්, කුඩා අකුරක්, ඉලක්කමක් සහ සංකේතයක් සහිතව අවම වශයෙන් අක්ෂර 12 ක් භාවිත කරන්න.</string>
+    <string name="error_confirm_password_required">ඔබේ මුරපදය නැවත ඇතුලු කරන්න.</string>
+    <string name="error_confirm_new_password_required">නව මුරපදය නැවත ඇතුලු කරන්න.</string>
+    <string name="error_passwords_do_not_match">මුරපද නොගැළපේ.</string>
+    <string name="error_current_password_required">ඔබේ වත්මන් මුරපදය ඇතුලු කරන්න.</string>
+    <string name="error_wrong_current_password">වත්මන් මුරපදය වැරදියි. නැවත නැවත අසාර්ථක උත්සාහ ඔබේ ගිණුම අගුළු දැමිය හැක.</string>
+    <string name="error_password_change_blocked">ඔබේ ගිණුමට දැන් මුරපදය වෙනස් කළ නොහැක. බොහෝ අසාර්ථක උත්සාහ නිසා එය අගුළු වී තිබිය හැක; පසුව නැවත උත්සාහ කරන්න හෝ පරිපාලකයෙකුගෙන් විමසන්න.</string>
+    <string name="error_account_conflict">මෙම පරිශීලක නාමය හෝ ඊමේල් ලිපිනය සහිත ගිණුමක් දැනටමත් පවතී.</string>
+    <string name="error_rate_limited">මෙම උපාංගයෙන් උත්සාහ බොහෝ ගණනක් සිදු විය. විනාඩියක් රැඳී නැවත උත්සාහ කරන්න.</string>
+    <string name="error_sign_up_unreachable">ලියාපදිංචි වීමේ සේවාවට සම්බන්ධ විය නොහැකි විය. ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
+    <string name="error_sign_up_failed">ඔබේ ගිණුම සෑදිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+    <string name="error_account_unreachable">ගිණුම් සේවාවට සම්බන්ධ විය නොහැකි විය. ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
+    <string name="error_profile_save_failed">ඔබේ පැතිකඩ සුරැකිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+    <string name="error_password_change_failed">ඔබේ මුරපදය වෙනස් කළ නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+    <string name="error_unexpected_response">සේවාව අනපේක්ෂිත පිළිතුරක් එවීය. මොහොතකින් නැවත උත්සාහ කරන්න.</string>
+    <string name="error_reset_failed">යළි සැකසීමේ උපදෙස් යැවිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+
+    <!-- Areas -->
+    <string name="area_novels">නවකතා</string>
+    <string name="area_library">පුස්තකාලය</string>
+    <string name="area_become_writer">ලේඛකයෙකු වන්න</string>
+    <string name="area_my_novels">මගේ නවකතා</string>
+    <string name="area_admin">පරිපාලනය</string>
+    <string name="area_account">ගිණුම</string>
+    <string name="placeholder_body">මෙම කොටස ඉදිරි යාවත්කාලීනයකින් ලැබේ.</string>
+    <string name="forbidden_title">ඔබට මෙම කොටස විවෘත කළ නොහැක</string>
+    <string name="forbidden_body">මෙම කොටසට අවශ්‍ය භූමිකාව ඔබේ ගිණුමට නැත.</string>
+    <string name="forbidden_action">ආරම්භයට යන්න</string>
+
+    <!-- Account -->
+    <string name="account_title">ඔබේ ගිණුම</string>
+    <string name="account_load_failed">ඔබේ ගිණුම පූරණය කළ නොහැකි විය</string>
+    <string name="account_username_fixed">ඇතුලු වීමට භාවිත වේ; වෙනස් කළ නොහැක.</string>
+    <string name="account_roles">භූමිකා</string>
+    <string name="account_no_roles">භූමිකා නැත</string>
+    <string name="account_member_since">සාමාජිකත්වය ලැබූ දිනය</string>
+    <string name="role_user">පාඨක</string>
+    <string name="role_editor">ලේඛක</string>
+    <string name="role_admin">පරිපාලක</string>
+    <string name="profile_title">පැතිකඩ</string>
+    <string name="label_pen_name">පෑන් නාමය</string>
+    <string name="hint_pen_name">ඔබේ නවකතාවල කතෘ නාමය ලෙස පෙන්වේ. අක්ෂර 50 ක් දක්වා; ඔබේ පරිශීලක නාමය භාවිත කිරීමට හිස්ව තබන්න.</string>
+    <string name="label_first_name">මුල් නම</string>
+    <string name="label_last_name">වාසගම</string>
+    <string name="save_profile">පැතිකඩ සුරකින්න</string>
+    <string name="saving">සුරකිමින්…</string>
+    <string name="profile_saved">පැතිකඩ සුරැකිණි.</string>
+    <string name="profile_unchanged">සුරැකීමට කිසිවක් නැත; ඔබේ පැතිකඩේ වෙනසක් නැත.</string>
+    <string name="password_title">මුරපදය</string>
+    <string name="password_body">වෙනස් කිරීමෙන් පසු මෙම උපාංගය ඇතුළුව සියලු උපාංග ගිණුමෙන් ඉවත් වේ.</string>
+    <string name="label_current_password">වත්මන් මුරපදය</string>
+    <string name="label_new_password">නව මුරපදය</string>
+    <string name="label_confirm_new_password">නව මුරපදය තහවුරු කරන්න</string>
+    <string name="change_password">මුරපදය වෙනස් කරන්න</string>
+    <string name="changing_password">මුරපදය වෙනස් කරමින්…</string>
+    <string name="sign_out">ඉවත් වන්න</string>
+    <string name="signing_out">ඉවත් වෙමින්…</string>
+
+    <!-- Become a writer -->
+    <string name="writer_title">ලේඛකයෙකු වන්න</string>
+    <string name="writer_body">ලේඛකයින් නවකතා සාදා පරිච්ඡේදයෙන් පරිච්ඡේදය පළ කරති. සෑම ඉල්ලීමක්ම පරිපාලකයෙකු සමාලෝචනය කරයි.</string>
+    <string name="writer_checking">ඔබේ ඉල්ලීම පරීක්ෂා කරමින්…</string>
+    <string name="writer_status_error_title">ඔබේ ලේඛක ඉල්ලීම පරීක්ෂා කළ නොහැකි විය</string>
+    <string name="writer_status_error_body">ඔබේ ඉල්ලීමේ තත්ත්වය පූරණය කළ නොහැකි වූ බැවින් තවම නව ඉල්ලීමක් යැවිය නොහැක. මොහොතකින් නැවත උත්සාහ කරන්න.</string>
+    <string name="writer_request_title">ලේඛක ප්‍රවේශය ඉල්ලන්න</string>
+    <string name="writer_request_body">අනුමත වූ පසු, ඔබේ ප්‍රවේශය යාවත්කාලීන කළ විට මෙනුවේ මගේ නවකතා දිස් වේ.</string>
+    <string name="writer_pending_title">ඉල්ලීම පොරොත්තුවෙන්</string>
+    <string name="writer_pending_body">පරිපාලකයෙකු ඔබේ ඉල්ලීම සමාලෝචනය කරනු ඇත.</string>
+    <string name="writer_approved_title">ඔබේ ඉල්ලීම අනුමත විය</string>
+    <string name="writer_approved_body">ලිවීම ආරම්භ කිරීමට ඔබේ ප්‍රවේශය යාවත්කාලීන කරන්න.</string>
+    <string name="writer_rejected_title">ඔබේ අවසන් ඉල්ලීම ප්‍රතික්ෂේප විය</string>
+    <string name="writer_rejected_body">ඔබට නව ඉල්ලීමක් යැවිය හැක.</string>
+    <string name="writer_rejected_reason">හේතුව: %1$s</string>
+    <string name="writer_request_action">ලේඛක ප්‍රවේශය ඉල්ලන්න</string>
+    <string name="writer_sending">ඉල්ලීම යවමින්…</string>
+    <string name="writer_sent">ඉල්ලීම යැවිණි. පරිපාලකයෙකු එය සමාලෝචනය කරනු ඇත.</string>
+    <string name="writer_send_failed">ලේඛක ප්‍රවේශය ඉල්ලිය නොහැකි විය.</string>
+    <string name="writer_refresh_action">ප්‍රවේශය යාවත්කාලීන කරන්න</string>
+    <string name="writer_refreshing">ප්‍රවේශය යාවත්කාලීන කරමින්…</string>
+    <string name="writer_not_active">ලේඛක ප්‍රවේශය තවම සක්‍රිය නැත. පසුව නැවත උත්සාහ කරන්න, නැතහොත් ඉවත් වී නැවත ඇතුලු වන්න.</string>
+    <string name="writer_refresh_failed">ඔබේ ප්‍රවේශය යාවත්කාලීන කළ නොහැකි විය. ඉවත් වී නැවත ඇතුලු වන්න.</string>
 </resources>

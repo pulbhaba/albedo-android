@@ -1,6 +1,142 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Siththara</string>
+
+    <!-- Common -->
+    <string name="action_try_again">Try again</string>
+    <string name="action_back">Back</string>
+    <string name="field_optional">%1$s (optional)</string>
+    <string name="show_password">Show password</string>
+    <string name="hide_password">Hide password</string>
+    <string name="loading">Loading…</string>
+
+    <!-- Signed out -->
     <string name="signed_out_body">Read serial novels and follow new chapters as soon as they are published.</string>
     <string name="sign_in">Sign in</string>
+    <string name="signing_in">Signing in…</string>
+    <string name="create_account">Create account</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="notice_signed_out">You have signed out.</string>
+    <string name="notice_session_expired">Your session has ended. Sign in again to continue.</string>
+    <string name="notice_password_changed">Password changed — sign in with your new password</string>
+    <string name="notice_account_created">Account created. Sign in to continue.</string>
+    <string name="sign_in_error_no_browser">No browser is available to open the sign-in page. Install or enable a browser and try again.</string>
+    <string name="sign_in_error_denied">Sign-in was cancelled or refused. Try again.</string>
+    <string name="sign_in_error_failed">Sign-in could not be completed. Try again.</string>
+    <string name="sign_in_error_network">Could not reach the sign-in service. Check your connection and try again.</string>
+
+    <!-- Create account -->
+    <string name="create_account_title">Create your account</string>
+    <string name="create_account_body">Read novels on Siththara. You can ask to become a writer after signing up.</string>
+    <string name="label_username">Username</string>
+    <string name="hint_username">Used to sign in. 3–32 letters (A–Z), digits, \'_\', \'-\' or \'.\', starting with a letter or digit.</string>
+    <string name="label_display_name">Display name</string>
+    <string name="hint_display_name">Shown to other readers instead of your username. Up to 50 characters.</string>
+    <string name="label_email">Email address</string>
+    <string name="label_password">Password</string>
+    <string name="label_confirm_password">Confirm password</string>
+    <string name="creating_account">Creating account…</string>
+    <string name="have_account">Already have an account? Sign in</string>
+
+    <!-- Forgot password -->
+    <string name="forgot_password_title">Reset your password</string>
+    <string name="forgot_password_body">Enter your username. If an account matches, we send password reset instructions to its email address.</string>
+    <string name="send_reset">Send reset instructions</string>
+    <string name="sending_reset">Sending…</string>
+    <string name="reset_sent">If an account with that username exists, password reset instructions are on their way to its email address.</string>
+    <string name="back_to_sign_in">Back to sign in</string>
+
+    <!-- Validation and service messages -->
+    <string name="error_username_required">Choose a username.</string>
+    <string name="error_username_rule">Username must be 3 to 32 characters of ASCII letters, digits, \'_\', \'-\' or \'.\', start with a letter or digit, and not contain \'..\' or end with \'.\'.</string>
+    <string name="error_username_not_available">This username is not available.</string>
+    <string name="error_reset_username_required">Enter your username.</string>
+    <string name="error_too_long">Use at most %1$d characters.</string>
+    <string name="error_single_line">Use a single line of text.</string>
+    <string name="error_invisible_characters">Remove line breaks and invisible formatting characters (such as direction marks or zero-width spaces).</string>
+    <string name="error_email_required">Enter your email address.</string>
+    <string name="error_email_required_profile">Enter your email address. It cannot be removed.</string>
+    <string name="error_email_invalid">Enter a valid email address.</string>
+    <string name="error_email_in_use">This email address is already used by another account.</string>
+    <string name="error_password_rule">Use at least 12 characters with an uppercase letter, a lowercase letter, a digit, and a symbol.</string>
+    <string name="error_confirm_password_required">Enter your password again.</string>
+    <string name="error_confirm_new_password_required">Enter the new password again.</string>
+    <string name="error_passwords_do_not_match">The passwords do not match.</string>
+    <string name="error_current_password_required">Enter your current password.</string>
+    <string name="error_wrong_current_password">Current password is incorrect. Repeated failed attempts can lock your account.</string>
+    <string name="error_password_change_blocked">Your account cannot change its password right now. It may be locked after too many failed attempts; try again later or ask an administrator.</string>
+    <string name="error_account_conflict">An account with this username or email address already exists.</string>
+    <string name="error_rate_limited">Too many attempts from this device. Wait a minute and try again.</string>
+    <string name="error_sign_up_unreachable">Could not reach the sign-up service. Check your connection and try again.</string>
+    <string name="error_sign_up_failed">Could not create your account. Please try again.</string>
+    <string name="error_account_unreachable">Could not reach the account service. Check your connection and try again.</string>
+    <string name="error_profile_save_failed">Could not save your profile. Please try again.</string>
+    <string name="error_password_change_failed">Could not change your password. Please try again.</string>
+    <string name="error_unexpected_response">The service sent an unexpected answer. Try again in a moment.</string>
+    <string name="error_reset_failed">Could not send reset instructions. Please try again.</string>
+
+    <!-- Areas -->
+    <string name="area_novels">Novels</string>
+    <string name="area_library">Library</string>
+    <string name="area_become_writer">Become a writer</string>
+    <string name="area_my_novels">My novels</string>
+    <string name="area_admin">Admin</string>
+    <string name="area_account">Account</string>
+    <string name="placeholder_body">This area arrives in a coming update.</string>
+    <string name="forbidden_title">You can\'t open this area</string>
+    <string name="forbidden_body">Your account doesn\'t have the role this area needs.</string>
+    <string name="forbidden_action">Go to start</string>
+
+    <!-- Account -->
+    <string name="account_title">Your account</string>
+    <string name="account_load_failed">Could not load your account</string>
+    <string name="account_username_fixed">Used to sign in; cannot be changed.</string>
+    <string name="account_roles">Roles</string>
+    <string name="account_no_roles">No roles</string>
+    <string name="account_member_since">Member since</string>
+    <string name="role_user">Reader</string>
+    <string name="role_editor">Writer</string>
+    <string name="role_admin">Administrator</string>
+    <string name="profile_title">Profile</string>
+    <string name="label_pen_name">Pen name</string>
+    <string name="hint_pen_name">Shown as the author name on your novels. Up to 50 characters; leave empty to use your username.</string>
+    <string name="label_first_name">First name</string>
+    <string name="label_last_name">Last name</string>
+    <string name="save_profile">Save profile</string>
+    <string name="saving">Saving…</string>
+    <string name="profile_saved">Profile saved.</string>
+    <string name="profile_unchanged">Nothing to save; your profile has no changes.</string>
+    <string name="password_title">Password</string>
+    <string name="password_body">After the change every device is signed out, including this one.</string>
+    <string name="label_current_password">Current password</string>
+    <string name="label_new_password">New password</string>
+    <string name="label_confirm_new_password">Confirm new password</string>
+    <string name="change_password">Change password</string>
+    <string name="changing_password">Changing password…</string>
+    <string name="sign_out">Sign out</string>
+    <string name="signing_out">Signing out…</string>
+
+    <!-- Become a writer -->
+    <string name="writer_title">Become a writer</string>
+    <string name="writer_body">Writers create novels and publish them chapter by chapter. An administrator reviews each request.</string>
+    <string name="writer_checking">Checking your request…</string>
+    <string name="writer_status_error_title">Could not check your writer request</string>
+    <string name="writer_status_error_body">The status of your request could not be loaded, so a new request cannot be sent yet. Try again in a moment.</string>
+    <string name="writer_request_title">Request writer access</string>
+    <string name="writer_request_body">Once approved, refresh your access and My novels appears in the menu.</string>
+    <string name="writer_pending_title">Request pending</string>
+    <string name="writer_pending_body">An administrator will review your request.</string>
+    <string name="writer_approved_title">Your request was approved</string>
+    <string name="writer_approved_body">Refresh your access to start writing.</string>
+    <string name="writer_rejected_title">Your last request was declined</string>
+    <string name="writer_rejected_body">You can send a new request.</string>
+    <string name="writer_rejected_reason">Reason: %1$s</string>
+    <string name="writer_request_action">Request writer access</string>
+    <string name="writer_sending">Sending request…</string>
+    <string name="writer_sent">Request sent. An administrator will review it.</string>
+    <string name="writer_send_failed">Could not request writer access.</string>
+    <string name="writer_refresh_action">Refresh access</string>
+    <string name="writer_refreshing">Refreshing access…</string>
+    <string name="writer_not_active">Writer access is not active yet. Try again later, or sign out and sign in again.</string>
+    <string name="writer_refresh_failed">Could not refresh your access. Sign out and sign in again.</string>
 </resources>
