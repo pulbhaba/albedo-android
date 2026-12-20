@@ -5,9 +5,9 @@ feature parity with the web frontend (`albedo-fe`): browsing and reading
 novels, the personal library and reading progress, writing novels and
 chapters, and administration.
 
-> Status: sign-in, session, account, role-based navigation, and browsing and
-> reading novels with server-side reading progress. Library, writer and admin
-> screens arrive through the open issues.
+> Status: sign-in, session, account, role-based navigation, browsing and
+> reading novels with server-side reading progress, and the reader's library.
+> Writer and admin screens arrive through the open issues.
 
 ## Stack
 
@@ -89,14 +89,20 @@ client secret.
 - **Sign-out:** `POST /user/logout` with the bearer token and the refresh
   token revokes both; with an expired access token the app revokes the
   refresh token at `/oauth2/revoke`. Local tokens are cleared either way.
-- **Browser session cookie:** the hosted login page keeps its own session
-  cookie, and the auth service ignores `prompt=login` and `max_age`. The app
-  opens an ephemeral Custom Tab when the browser supports it (recent Chrome
-  releases), so the cookie is discarded and every sign-in shows the form. With
-  other browsers the Custom Tab shares the browser's cookies: after signing
-  out, the next sign-in may complete without the form as the same user. To
-  switch accounts there, sign out of the auth site in the browser (or clear
-  its cookies for the auth host) first.
+- **Switching accounts:** the hosted login page keeps its own session cookie
+  in the browser, and `POST /user/logout` (a bearer API call) cannot end it.
+  The app opens an ephemeral Custom Tab when the browser supports it (recent
+  Chrome releases), so the cookie is discarded. With other browsers the Custom
+  Tab shares the browser's cookies, so after a sign-out, an expired session or
+  a password change the app adds `prompt=login` to the next authorization
+  request: the auth service then
+  ends its browser session and shows the login form, and another account can
+  sign in. The "show the login form" flag is kept in private app preferences
+  (`platform/LoginPromptPreferences.kt`; it is not a secret), survives the app
+  being killed and is cleared by the next successful sign-in, so a normal
+  sign-in after a cancelled one still asks for the form. Auth services without
+  `prompt=login` support ignore it; there, sign out of the auth site in the
+  browser (or clear its cookies for the auth host) to switch accounts.
 
 ## Browse and read
 
@@ -144,6 +150,39 @@ editor-only or admin-only account never reaches them.
   device that the server has not accepted yet wins over it.
 
 ![Catalog](docs/screenshots/catalog.png)
+
+## Library
+
+Readers also get the Library tab (`GET /library`), with its own back stack for
+the novel page and the reader. The UI says "Library"; the API calls the
+relation a favorite.
+
+- **Rows:** cover, title, author, status and chapter count; "Read up to
+  chapter N of M" (`progress.chapterNumber` and `novel.publishedChapterCount`,
+  else the latest chapter's number) with the unread count or "Caught up", or
+  "Not started"; the latest chapter's number, title and time; and a "New
+  chapter" badge when a chapter is unread and the latest chapter was published
+  after the progress was saved (unknown times never show it).
+- **Actions:** "Continue reading" opens the progress chapter, and the reader
+  restores the saved position (a place this device saved that has not reached
+  the server yet wins); "Start reading" looks up chapter 1
+  (`GET /novels/{id}/chapters`) and opens it, or the novel page when there are
+  no chapters; tapping a row opens the novel page.
+- **Remove and Undo:** the novel leaves the list at once and
+  `DELETE /library/{id}/favorite` is sent; a failure puts it back at its place
+  with a message. Undo is offered once the removal succeeded, works once, sends
+  `PUT /library/{id}/favorite` and puts the novel back at its place (a failed
+  Undo removes it again with a message). Leaving the screen ends the offer, so
+  a removed novel never comes back on its own.
+- **States and refresh:** loading, empty ("Your library is empty" with "Browse
+  novels") and error (with Try again) are separate; only a `204` or
+  `{"items": []}` is empty. Pull to refresh, and every return to the screen,
+  loads the list again, so a change on the novel page shows. A failed refresh
+  keeps the list with a notice. Older answers are dropped, an answer that
+  started before a removal or Undo finished is loaded again, and library
+  requests carry the session generation like progress saves.
+
+![Library](docs/screenshots/library.png)
 
 ## Roles and areas
 
@@ -217,14 +256,16 @@ app/src/main/java/org/akbo/albedo/novels/
   data/account/ account, role request, registration and reset endpoints
   data/novels/  reader models, NovelsRepository (strict lists), progress queue
   domain/       roles, areas, account validation and error messages
-  domain/novels/ catalog paging, covers, reader rules, progress saver
-  platform/     Keystore-encrypted storage, Custom Tabs launcher, reader settings
+  domain/novels/ catalog paging, covers, reader rules, progress saver, library
+  platform/     Keystore-encrypted storage, Custom Tabs launcher, reader settings,
+                login prompt flag
   ui/nav/       top-level navigation (signed out / signed in)
   ui/signedout/ start, create account and forgot password screens
   ui/signedin/  area tabs, forbidden state, placeholders
   ui/account/   Account screen
   ui/writer/    Become a writer screen
   ui/novels/    catalog, novel page, reader and their view models
+  ui/library/   Library screen, its area and view model
   ui/components/ form fields, notices, loading/empty/error states
   ui/theme/     colours ported from albedo-fe tailwind.config.js
 app/src/debug/res/xml/  debug-only network security config
