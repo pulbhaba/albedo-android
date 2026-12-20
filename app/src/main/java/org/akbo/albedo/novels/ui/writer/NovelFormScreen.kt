@@ -156,6 +156,13 @@ fun NovelFormScreen(
                         )
                     }
                     FormFields(state, onEdit, onRetryGenres)
+                    if (state.isNew) {
+                        Text(
+                            stringResource(R.string.novel_form_cover_later),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     coverSection?.invoke()
                     state.submitError?.let {
                         val failed =

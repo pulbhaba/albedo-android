@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -20,7 +21,9 @@ import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 import org.akbo.albedo.novels.AppContainer
 import org.akbo.albedo.novels.R
+import org.akbo.albedo.novels.domain.writer.LeaveState
 import org.akbo.albedo.novels.domain.writer.NovelFormDone
+import org.akbo.albedo.novels.platform.CoverImageReader
 import org.akbo.albedo.novels.ui.novels.LocalNovelsBaseUrl
 
 @Serializable
@@ -39,9 +42,15 @@ data class ManuscriptSettingsRoute(
     val novelId: String,
 )
 
+@Serializable
+data class ChapterEditorRoute(
+    val novelId: String,
+    val chapterId: String,
+)
+
 /**
  * The My novels area (`ROLE_EDITOR`): the writer's novels, the new novel form, each novel's page and
- * its settings, on the area's own back stack. It lives inside the area the shell guards, so reader-
+ * its settings, and the chapter editor, on the area's own back stack. It lives inside the area the shell guards, so reader-
  * and admin-only accounts never reach it. Every request carries the session the screen was opened in.
  */
 @Composable
@@ -71,10 +80,13 @@ fun WriterArea(
                 val novelId = entry.toRoute<ManuscriptRoute>().novelId
                 val viewModel = viewModel { NovelDashboardViewModel(novelId, container.manuscripts()) }
                 val state by viewModel.state.collectAsStateWithLifecycle()
+                val cover by viewModel.cover.collectAsStateWithLifecycle()
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
                 LaunchedEffect(state.openChapter) {
-                    // The chapter editor arrives with the next change; the new chapter shows in the list.
-                    if (state.openChapter != null) viewModel.chapterOpened()
+                    // A new chapter opens in the editor once.
+                    val chapterId = state.openChapter ?: return@LaunchedEffect
+                    viewModel.chapterOpened()
+                    navController.navigate(ChapterEditorRoute(novelId, chapterId))
                 }
                 NovelDashboardScreen(
                     state = state,
@@ -87,10 +99,52 @@ fun WriterArea(
                     onAction = viewModel::act,
                     onMessageShown = viewModel::dismissMessage,
                     onDismissRefreshError = viewModel::dismissRefreshError,
+                    onOpenChapter = { navController.navigate(ChapterEditorRoute(novelId, it)) },
+                    ownerCover = cover.ownerImage,
                 )
             }
             composable<ManuscriptSettingsRoute> { entry ->
                 NovelForm(container, navController, novelId = entry.toRoute<ManuscriptSettingsRoute>().novelId)
+            }
+            composable<ChapterEditorRoute> { entry ->
+                val route = entry.toRoute<ChapterEditorRoute>()
+                val viewModel =
+                    viewModel {
+                        ChapterEditorViewModel(
+                            novelId = route.novelId,
+                            chapterId = route.chapterId,
+                            manuscripts = container.manuscripts(),
+                            copies = container.draftCopies,
+                            // Signed in to get here; an empty name only keys copies nobody else reads.
+                            username = container.username().orEmpty(),
+                        )
+                    }
+                val state by viewModel.state.collectAsStateWithLifecycle()
+                // Backgrounding keeps a copy on the device and saves.
+                LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onBackground() }
+                LaunchedEffect(state.leave) {
+                    if (state.leave == LeaveState.LEFT) navController.popBackStack()
+                }
+                ChapterEditorScreen(
+                    state = state,
+                    onBack = viewModel::leave,
+                    onRetryLoad = viewModel::retryLoad,
+                    onTitle = viewModel::editTitle,
+                    onTitleFocus = viewModel::titleFocus,
+                    onBody = viewModel::editBody,
+                    onRetrySave = viewModel::retrySave,
+                    onRestore = viewModel::restore,
+                    onDiscardCopy = viewModel::discardCopy,
+                    onKeepMine = viewModel::keepMine,
+                    onLoadSaved = viewModel::loadSaved,
+                    onPublish = viewModel::publish,
+                    onUnpublish = viewModel::unpublish,
+                    onConfirm = viewModel::confirm,
+                    onDismissConfirm = viewModel::dismissConfirm,
+                    onLeaveAnyway = viewModel::leaveAnyway,
+                    onStay = viewModel::stay,
+                    onMessageShown = viewModel::dismissMessage,
+                )
             }
         }
     }
@@ -102,10 +156,28 @@ private fun NovelForm(
     navController: NavHostController,
     novelId: String?,
 ) {
-    val viewModel = viewModel { NovelFormViewModel(novelId, container.manuscripts(), container.genres) }
+    val context = LocalContext.current.applicationContext
+    val viewModel =
+        viewModel {
+            NovelFormViewModel(
+                novelId,
+                container.manuscripts(),
+                container.genres,
+            ) { uri -> CoverImageReader.read(context, uri) }
+        }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val cover by viewModel.cover.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val savedText = stringResource(R.string.novel_form_saved)
+    val coverText = cover.message?.text()
+    LaunchedEffect(cover.message) {
+        if (coverText == null) return@LaunchedEffect
+        try {
+            snackbar.showSnackbar(coverText, withDismissAction = true)
+        } finally {
+            viewModel.coverMessageShown()
+        }
+    }
     LaunchedEffect(state.done) {
         when (val done = state.done) {
             null -> Unit
@@ -120,6 +192,7 @@ private fun NovelForm(
             }
         }
     }
+    val novel = state.novel
     NovelFormScreen(
         state = state,
         onBack = { navController.popBackStack() },
@@ -131,5 +204,19 @@ private fun NovelForm(
         onDelete = viewModel::delete,
         onDismissDeleteError = viewModel::dismissDeleteError,
         snackbarHostState = snackbar,
+        coverSection =
+            if (novel != null) {
+                {
+                    CoverSection(
+                        novel = novel,
+                        state = cover,
+                        onPick = viewModel::pickCover,
+                        onCancel = viewModel::cancelCover,
+                        onRemove = viewModel::removeCover,
+                    )
+                }
+            } else {
+                null
+            },
     )
 }
