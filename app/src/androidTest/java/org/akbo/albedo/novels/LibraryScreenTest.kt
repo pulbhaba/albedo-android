@@ -81,7 +81,9 @@ class LibraryScreenTest {
             .onNodeWithText("Chapter 3 · The Ferryman's Lamp", substring = true)
             .assertIsDisplayed()
         // Only the novel with a chapter published after the last save has the badge.
-        assertEquals(1, composeRule.onAllNodesWithTag(LibraryTags.NEW_CHAPTER).fetchSemanticsNodes().size)
+        // The badge's tag lives inside the row's merged semantics.
+        val badges = composeRule.onAllNodesWithTag(LibraryTags.NEW_CHAPTER, useUnmergedTree = true)
+        assertEquals(1, badges.fetchSemanticsNodes().size)
         composeRule
             .onNodeWithText("${string(R.string.library_read_up_to, 24, 24)} · ${string(R.string.library_caught_up)}")
             .assertIsDisplayed()
