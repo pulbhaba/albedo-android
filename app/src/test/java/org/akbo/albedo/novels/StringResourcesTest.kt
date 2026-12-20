@@ -104,7 +104,12 @@ class StringResourcesTest {
 
         companion object {
             fun read(file: File): Resources {
-                val root = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).documentElement
+                val root =
+                    DocumentBuilderFactory
+                        .newInstance()
+                        .newDocumentBuilder()
+                        .parse(file)
+                        .documentElement
                 val elements = children(root).filter { it.getAttribute("translatable") != "false" }
                 return Resources(
                     strings =
@@ -141,6 +146,11 @@ class StringResourcesTest {
                 Regex("\\b(text|label|title|contentDescription|placeholder|stateDescription)\\s*=\\s*\"[^\"]*\\p{L}"),
             )
 
-        fun placeholders(text: String): List<String> = PLACEHOLDER.findAll(text).map { it.value }.sorted().toList()
+        fun placeholders(text: String): List<String> =
+            PLACEHOLDER
+                .findAll(text)
+                .map { it.value }
+                .sorted()
+                .toList()
     }
 }
