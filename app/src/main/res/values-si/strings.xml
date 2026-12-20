@@ -557,7 +557,7 @@
     <string name="admin_user_not_found_body">%1$s නමින් ගිණුමක් නැත.</string>
     <string name="admin_own_account_title">මෙය ඔබගේ ගිණුමයි</string>
     <string name="admin_own_account_body">ඔබගේ පරිපාලක භූමිකාව ඉවත් කිරීම හෝ ගිණුම අක්‍රිය කිරීම, ඔබගේ සැසිය යාවත්කාලීන වූ පසු ඔබව පරිපාලනයෙන් ඉවත් කරයි. අවසන් සක්‍රිය පරිපාලකට මේ දෙකම කළ නොහැක.</string>
-    <string name="admin_changes_apply_later">මෙම පුද්ගලයා ඊළඟට පුරනය වූ විට හෝ ඔවුන්ගේ සැසිය යාවත්කාලීන වූ විට වෙනස්කම් ක්‍රියාත්මක වේ. එතෙක් ඔවුන්ගේ වත්මන් සැසිය පැරණි භූමිකා සහ ප්‍රවේශය තබා ගනී.</string>
+    <string name="admin_changes_apply_later">මෙම පුද්ගලයා ඊළඟට ඇතුළු වූ විට හෝ ඔවුන්ගේ සැසිය යාවත්කාලීන වූ විට වෙනස්කම් ක්‍රියාත්මක වේ. එතෙක් ඔවුන්ගේ වත්මන් සැසිය පැරණි භූමිකා සහ ප්‍රවේශය තබා ගනී.</string>
     <string name="admin_roles_title">භූමිකා</string>
     <string name="admin_roles_subtitle">සෑම භූමිකාවක්ම වෙනම ය; කිසිවක් තවත් එකක් ඇතුළු නොකරයි.</string>
     <string name="admin_role_reader_grants">නාමාවලිය පිරික්සීම, පළ කළ පරිච්ඡේද කියවීම සහ පුස්තකාලයක් තබා ගැනීම.</string>
@@ -565,13 +565,13 @@
     <string name="admin_role_admin_grants">ගිණුම්, භූමිකා, ලේඛක ඉල්ලීම්, නවකතා සහ ප්‍රභේද කළමනාකරණය. කියවීම හෝ ලිවීම ඇතුළු නොවේ.</string>
     <string name="admin_role_switch">%2$s සඳහා %1$s භූමිකාව</string>
     <string name="admin_enabled_title">ගිණුම සක්‍රියයි</string>
-    <string name="admin_enabled_subtitle">අක්‍රිය ගිණුමකට පුරනය වීමට හෝ සැසිය යාවත්කාලීන කිරීමට නොහැක.</string>
-    <string name="admin_locked_note">නැවත නැවත අසාර්ථක උත්සාහයන්ගෙන් පසු පුරනය තාවකාලිකව අගුළු දමා ඇත.</string>
+    <string name="admin_enabled_subtitle">අක්‍රිය ගිණුමකට ඇතුළු වීමට හෝ සැසිය යාවත්කාලීන කිරීමට නොහැක.</string>
+    <string name="admin_locked_note">නැවත නැවත අසාර්ථක උත්සාහයන්ගෙන් පසු ඇතුළු වීම තාවකාලිකව අගුළු දමා ඇත.</string>
     <string name="admin_enabled_switch">%1$s සඳහා ගිණුම සක්‍රියයි</string>
     <string name="admin_saving">සුරකිමින්…</string>
     <string name="admin_change_failed">වෙනස සුරැකිය නොහැකි විය.</string>
     <string name="admin_error_account_gone">මෙය තවදුරටත් නොපවතී. ආපසු ගොස් ලැයිස්තුව නැවත පූරණය කරන්න.</string>
-    <string name="admin_error_forbidden">ඔබගේ ගිණුමට තවදුරටත් පරිපාලක ප්‍රවේශය නැත. ඔබගේ භූමිකා වෙනස් වී ඇත්නම් නැවත පුරනය වන්න.</string>
+    <string name="admin_error_forbidden">ඔබගේ ගිණුමට තවදුරටත් පරිපාලක ප්‍රවේශය නැත. ඔබගේ භූමිකා වෙනස් වී ඇත්නම් නැවත ඇතුළු වන්න.</string>
     <string name="admin_details_title">විස්තර</string>
     <string name="admin_detail_email">ඊමේල්</string>
     <string name="admin_detail_name">නම</string>
@@ -581,10 +581,10 @@
     <string name="admin_confirm_remove_admin_body">සැසිය යාවත්කාලීන වූ පසු %1$s ට තවදුරටත් ගිණුම් හෝ ලේඛක ඉල්ලීම් කළමනාකරණය කළ නොහැක.</string>
     <string name="admin_confirm_remove_admin_action">පරිපාලක ඉවත් කරන්න</string>
     <string name="admin_confirm_disable_title">මෙම ගිණුම අක්‍රිය කරන්නද?</string>
-    <string name="admin_confirm_disable_body">%1$s ට පුරනය විය නොහැක. ඔවුන්ගේ වත්මන් සැසිය ඊළඟ යාවත්කාලීනයේදී අවසන් වේ.</string>
+    <string name="admin_confirm_disable_body">%1$s ට ඇතුළු වීමට නොහැකි වේ. ඔවුන්ගේ වත්මන් සැසිය ඊළඟ යාවත්කාලීනයේදී අවසන් වේ.</string>
     <string name="admin_confirm_disable_action">ගිණුම අක්‍රිය කරන්න</string>
     <string name="admin_requests_title">ලේඛක ඉල්ලීම්</string>
-    <string name="admin_requests_intro">පාඨකයාට ලේඛක ප්‍රවේශය දීමට ඉල්ලීමක් අනුමත කරන්න. ඔවුන්ගේ අනෙක් භූමිකා තබා ගන්නා අතර, නව භූමිකාව ඊළඟ පුරනයේදී හෝ සැසි යාවත්කාලීනයේදී ක්‍රියාත්මක වේ.</string>
+    <string name="admin_requests_intro">පාඨකයාට ලේඛක ප්‍රවේශය දීමට ඉල්ලීමක් අනුමත කරන්න. ඔවුන්ගේ අනෙක් භූමිකා තබා ගන්නා අතර, නව භූමිකාව ඊළඟට ඇතුළු වූ විට හෝ සැසිය යාවත්කාලීන වූ විට ක්‍රියාත්මක වේ.</string>
     <string name="admin_requests_loading">ලේඛක ඉල්ලීම් පූරණය වෙමින්…</string>
     <string name="admin_requests_error">ලේඛක ඉල්ලීම් පූරණය කළ නොහැකි විය</string>
     <string name="admin_requests_refresh_failed">ලේඛක ඉල්ලීම් යාවත්කාලීන කළ නොහැකි විය</string>
@@ -602,7 +602,7 @@
     <string name="admin_request_reject_for">%1$s ගේ ලේඛක ඉල්ලීම ප්‍රතික්ෂේප කරන්න</string>
     <string name="admin_request_approve_title">%1$s ලේඛකයෙකු ලෙස අනුමත කරන්නද?</string>
     <string name="admin_request_reject_title">%1$s ගේ ඉල්ලීම ප්‍රතික්ෂේප කරන්නද?</string>
-    <string name="admin_request_approve_body">ඔවුන්ට ලේඛක භූමිකාව ලැබෙන අතර අනෙක් භූමිකා තබා ගනී. එය ඊළඟ පුරනයේදී හෝ සැසි යාවත්කාලීනයේදී ක්‍රියාත්මක වේ.</string>
+    <string name="admin_request_approve_body">ඔවුන්ට ලේඛක භූමිකාව ලැබෙන අතර අනෙක් භූමිකා තබා ගනී. එය ඊළඟට ඇතුළු වූ විට හෝ සැසිය යාවත්කාලීන වූ විට ක්‍රියාත්මක වේ.</string>
     <string name="admin_request_reject_body">ඔවුන්ගේ භූමිකා එලෙසම පවතී. ලේඛකයෙකු වන්න පිටුවේ ඔවුන්ට හේතුව දැකිය හැක.</string>
     <string name="admin_request_reason_optional">හේතුව (විකල්ප)</string>
     <string name="admin_request_reason">හේතුව</string>
@@ -610,7 +610,7 @@
     <string name="admin_request_sent">යවන ලද්දේ %1$s</string>
     <string name="admin_request_resolved">විසඳුවේ %1$s</string>
     <string name="admin_request_resolved_by">%1$s විසින්</string>
-    <string name="admin_request_approved_done">%1$s දැන් ලේඛකයෙකි. භූමිකාව ඊළඟ පුරනයේදී හෝ සැසි යාවත්කාලීනයේදී ක්‍රියාත්මක වේ.</string>
+    <string name="admin_request_approved_done">%1$s දැන් ලේඛකයෙකි. භූමිකාව ඊළඟට ඇතුළු වූ විට හෝ සැසිය යාවත්කාලීන වූ විට ක්‍රියාත්මක වේ.</string>
     <string name="admin_request_rejected_done">%1$s ගේ ඉල්ලීම ප්‍රතික්ෂේප කළා.</string>
     <string name="admin_request_failed_for">%1$s ගේ ඉල්ලීම විසඳුණේ නැත.</string>
     <string name="admin_request_failed">මෙම ඉල්ලීම විසඳිය නොහැකි විය.</string>
