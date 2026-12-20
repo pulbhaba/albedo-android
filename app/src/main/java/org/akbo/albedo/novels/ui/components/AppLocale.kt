@@ -44,10 +44,12 @@ fun formatRelativeTime(
 ): String {
     val locale = appLocale()
     val formatter = remember(locale) { RelativeDateTimeFormatter.getInstance(ULocale.forLocale(locale)) }
+
     fun ago(
         count: Int,
         unit: RelativeDateTimeFormatter.RelativeUnit,
     ) = formatter.format(count.toDouble(), RelativeDateTimeFormatter.Direction.LAST, unit)
+
     return when (val elapsed = LocalFormats.elapsed(instant, now)) {
         Elapsed.Now ->
             formatter.format(RelativeDateTimeFormatter.Direction.PLAIN, RelativeDateTimeFormatter.AbsoluteUnit.NOW)
