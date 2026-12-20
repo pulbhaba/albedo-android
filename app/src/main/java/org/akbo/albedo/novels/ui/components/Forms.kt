@@ -34,6 +34,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import org.akbo.albedo.novels.R
+import org.akbo.albedo.novels.domain.FieldName
 import org.akbo.albedo.novels.domain.FormMessage
 import org.akbo.albedo.novels.domain.Message
 import org.akbo.albedo.novels.ui.theme.Amber1
@@ -98,9 +99,26 @@ fun FormMessage.text(): String =
             when (val resource = message.resource()) {
                 is MessageResource.Single ->
                     if (limit == null) stringResource(resource.id) else stringResource(resource.id, limit)
-                is MessageResource.Plural -> pluralStringResource(resource.id, limit ?: 0, limit ?: 0)
+                is MessageResource.Plural -> {
+                    val count = requireNotNull(limit) { "$message needs a limit" }
+                    pluralStringResource(resource.id, count, count)
+                }
             }
+        is FormMessage.ServerField -> stringResource(R.string.field_server_error, field.label(), text)
     }
+
+/** The translated label of a field named in a service message. */
+@Composable
+fun FieldName.label(): String =
+    stringResource(
+        when (this) {
+            FieldName.DISPLAY_NAME -> R.string.label_display_name
+            FieldName.PEN_NAME -> R.string.label_pen_name
+            FieldName.FIRST_NAME -> R.string.label_first_name
+            FieldName.LAST_NAME -> R.string.label_last_name
+            FieldName.EMAIL -> R.string.label_email
+        },
+    )
 
 /** A labelled single-line field with a hint, or its error in place of the hint. */
 @Composable

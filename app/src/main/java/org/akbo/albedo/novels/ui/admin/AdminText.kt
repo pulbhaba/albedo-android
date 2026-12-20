@@ -18,24 +18,21 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.akbo.albedo.novels.R
+import org.akbo.albedo.novels.domain.LocalFormats
 import org.akbo.albedo.novels.domain.admin.AdminError
 import org.akbo.albedo.novels.domain.admin.AdminRole
 import org.akbo.albedo.novels.domain.admin.AdminRules
 import org.akbo.albedo.novels.domain.admin.UserChange
 import org.akbo.albedo.novels.domain.admin.UserChangeError
 import org.akbo.albedo.novels.domain.novels.ContentError
+import org.akbo.albedo.novels.ui.components.appLocale
 import org.akbo.albedo.novels.ui.novels.message
 import org.akbo.albedo.novels.ui.theme.Amber1
 import org.akbo.albedo.novels.ui.theme.Blue3
 import org.akbo.albedo.novels.ui.theme.Green1
 import org.akbo.albedo.novels.ui.theme.Red1
 import org.akbo.albedo.novels.ui.writer.Badge
-import java.time.LocalDateTime
-import java.time.OffsetDateTime
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
-import java.time.format.FormatStyle
 
 @Composable
 fun AdminRole.label(): String =
@@ -95,22 +92,11 @@ private const val BAD_REQUEST = 400
 private const val CONFLICT = 409
 
 /**
- * A date and time such as "Dec 20, 2026, 10:15 AM" in the device language. Auth times have no zone
+ * A date and time such as "Dec 20, 2026, 10:15 AM" in the app language. Auth times have no zone
  * and are shown as sent; times with an offset are shown in the device's zone. Null when unknown.
  */
-fun adminDateTime(value: String?): String? {
-    val text = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-    val formatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
-    return try {
-        formatter.format(OffsetDateTime.parse(text).atZoneSameInstant(ZoneId.systemDefault()))
-    } catch (_: DateTimeParseException) {
-        try {
-            formatter.format(LocalDateTime.parse(text))
-        } catch (_: DateTimeParseException) {
-            null
-        }
-    }
-}
+@Composable
+fun adminDateTime(value: String?): String? = LocalFormats.dateTime(value, ZoneId.systemDefault(), appLocale())
 
 enum class BadgeTone { NEUTRAL, GOOD, WARNING, BAD }
 

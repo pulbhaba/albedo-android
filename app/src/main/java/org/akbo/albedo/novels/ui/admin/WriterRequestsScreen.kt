@@ -100,7 +100,8 @@ fun WriterRequestsSection(
                     RequestFilter.entries.forEach { filter ->
                         val label = filter.label()
                         val count = pendingCount.takeIf { filter == RequestFilter.PENDING }
-                        val text = if (count != null) "$label ($count)" else label
+                        val text =
+                            if (count != null) stringResource(R.string.filter_with_count, label, count) else label
                         FilterChip(
                             selected = state.filter == filter,
                             onClick = { onFilter(filter) },

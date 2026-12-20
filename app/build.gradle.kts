@@ -85,6 +85,10 @@ android {
         // Lists English and Sinhala under the system's per-app language setting (Android 13+). The app
         // otherwise follows the device language, falling back to English (`res/resources.properties`).
         generateLocaleConfig = true
+        // Only the app's languages are packaged, so library strings (Material dialogs, sheets and
+        // accessibility labels) fall back to English with the app's own instead of following a device
+        // language the app does not have. The debug pseudo-locales stay for layout checks.
+        localeFilters += setOf("en", "si", "en-rXA", "ar-rXB")
     }
 
     compileOptions {

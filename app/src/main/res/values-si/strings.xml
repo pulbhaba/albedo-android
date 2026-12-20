@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">සිත්තරා</string>
+    <string name="locale_tag">si</string>
 
     <!-- Common -->
     <string name="action_try_again">නැවත උත්සාහ කරන්න</string>
@@ -31,7 +32,7 @@
     <string name="label_username">පරිශීලක නාමය</string>
     <string name="hint_username">ඇතුළු වීමට භාවිත වේ. අකුරු (A–Z), ඉලක්කම්, \'_\', \'-\' හෝ \'.\' අක්ෂර 3–32 ක්, අකුරකින් හෝ ඉලක්කමකින් ආරම්භ වේ.</string>
     <string name="label_display_name">පෙන්වන නාමය</string>
-    <string name="hint_display_name">ඔබේ පරිශීලක නාමය වෙනුවට අනෙක් පාඨකයින්ට පෙන්වේ. අක්ෂර 50 ක් දක්වා.</string>
+    <string name="hint_display_name">ඔබේ පරිශීලක නාමය වෙනුවට අනෙක් පාඨකයන්ට පෙන්වේ. අක්ෂර 50 ක් දක්වා.</string>
     <string name="label_email">ඊමේල් ලිපිනය</string>
     <string name="label_password">මුරපදය</string>
     <string name="label_confirm_password">මුරපදය තහවුරු කරන්න</string>
@@ -40,7 +41,7 @@
 
     <!-- Forgot password -->
     <string name="forgot_password_title">ඔබේ මුරපදය යළි සකසන්න</string>
-    <string name="forgot_password_body">ඔබේ පරිශීලක නාමය ඇතුළු කරන්න. ගිණුමක් ගැළපේ නම්, මුරපදය යළි සැකසීමේ උපදෙස් එහි ඊමේල් ලිපිනයට යවමු.</string>
+    <string name="forgot_password_body">ඔබේ පරිශීලක නාමය ඇතුළත් කරන්න. ගිණුමක් ගැළපේ නම්, මුරපදය යළි සැකසීමේ උපදෙස් එහි ඊමේල් ලිපිනයට යවමු.</string>
     <string name="send_reset">යළි සැකසීමේ උපදෙස් යවන්න</string>
     <string name="sending_reset">යවමින්…</string>
     <string name="reset_sent">එම පරිශීලක නාමයෙන් ගිණුමක් ඇත්නම්, මුරපදය යළි සැකසීමේ උපදෙස් එහි ඊමේල් ලිපිනයට යැවෙමින් පවතී.</string>
@@ -50,22 +51,22 @@
     <string name="error_username_required">පරිශීලක නාමයක් තෝරන්න.</string>
     <string name="error_username_rule">පරිශීලක නාමය ASCII අකුරු, ඉලක්කම්, \'_\', \'-\' හෝ \'.\' අක්ෂර 3 සිට 32 දක්වා විය යුතු අතර, අකුරකින් හෝ ඉලක්කමකින් ආරම්භ විය යුතුය; \'..\' අඩංගු නොවිය යුතු අතර \'.\' න් අවසන් නොවිය යුතුය.</string>
     <string name="error_username_not_available">මෙම පරිශීලක නාමය ලබා ගත නොහැක.</string>
-    <string name="error_reset_username_required">ඔබේ පරිශීලක නාමය ඇතුළු කරන්න.</string>
+    <string name="error_reset_username_required">ඔබේ පරිශීලක නාමය ඇතුළත් කරන්න.</string>
     <plurals name="error_too_long">
         <item quantity="one">උපරිම අක්ෂර %1$,d ක් භාවිත කරන්න.</item>
         <item quantity="other">උපරිම අක්ෂර %1$,d ක් භාවිත කරන්න.</item>
     </plurals>
     <string name="error_single_line">එක් පේළියක පෙළ භාවිත කරන්න.</string>
     <string name="error_invisible_characters">පේළි බිඳීම් සහ නොපෙනෙන හැඩසවි අක්ෂර (දිශා සලකුණු හෝ ශුන්‍ය-පළල හිස්තැන් වැනි) ඉවත් කරන්න.</string>
-    <string name="error_email_required">ඔබේ ඊමේල් ලිපිනය ඇතුළු කරන්න.</string>
-    <string name="error_email_required_profile">ඔබේ ඊමේල් ලිපිනය ඇතුළු කරන්න. එය ඉවත් කළ නොහැක.</string>
-    <string name="error_email_invalid">වලංගු ඊමේල් ලිපිනයක් ඇතුළු කරන්න.</string>
+    <string name="error_email_required">ඔබේ ඊමේල් ලිපිනය ඇතුළත් කරන්න.</string>
+    <string name="error_email_required_profile">ඔබේ ඊමේල් ලිපිනය ඇතුළත් කරන්න. එය ඉවත් කළ නොහැක.</string>
+    <string name="error_email_invalid">වලංගු ඊමේල් ලිපිනයක් ඇතුළත් කරන්න.</string>
     <string name="error_email_in_use">මෙම ඊමේල් ලිපිනය වෙනත් ගිණුමක් දැනටමත් භාවිත කරයි.</string>
     <string name="error_password_rule">ලොකු අකුරක්, කුඩා අකුරක්, ඉලක්කමක් සහ සංකේතයක් සහිතව අවම වශයෙන් අක්ෂර 12 ක් භාවිත කරන්න.</string>
-    <string name="error_confirm_password_required">ඔබේ මුරපදය නැවත ඇතුළු කරන්න.</string>
-    <string name="error_confirm_new_password_required">නව මුරපදය නැවත ඇතුළු කරන්න.</string>
+    <string name="error_confirm_password_required">ඔබේ මුරපදය නැවත ඇතුළත් කරන්න.</string>
+    <string name="error_confirm_new_password_required">නව මුරපදය නැවත ඇතුළත් කරන්න.</string>
     <string name="error_passwords_do_not_match">මුරපද නොගැළපේ.</string>
-    <string name="error_current_password_required">ඔබේ වත්මන් මුරපදය ඇතුළු කරන්න.</string>
+    <string name="error_current_password_required">ඔබේ වත්මන් මුරපදය ඇතුළත් කරන්න.</string>
     <string name="error_wrong_current_password">වත්මන් මුරපදය වැරදියි. නැවත නැවත අසාර්ථක උත්සාහ ඔබේ ගිණුම අගුළු දැමිය හැක.</string>
     <string name="error_password_change_blocked">ඔබේ ගිණුමට දැන් මුරපදය වෙනස් කළ නොහැක. බොහෝ අසාර්ථක උත්සාහ නිසා එය අගුළු වී තිබිය හැක; පසුව නැවත උත්සාහ කරන්න හෝ පරිපාලකයෙකුගෙන් විමසන්න.</string>
     <string name="error_account_conflict">මෙම පරිශීලක නාමය හෝ ඊමේල් ලිපිනය සහිත ගිණුමක් දැනටමත් පවතී.</string>
@@ -145,13 +146,16 @@
     <string name="writer_not_active">ලේඛක ප්‍රවේශය තවම සක්‍රිය නැත. පසුව නැවත උත්සාහ කරන්න, නැතහොත් ඉවත් වී නැවත ඇතුළු වන්න.</string>
     <string name="writer_refresh_failed">ඔබේ ප්‍රවේශය යාවත්කාලීන කළ නොහැකි විය. ඉවත් වී නැවත ඇතුළු වන්න.</string>
     <!-- Catalog -->
-    <string name="catalog_search_label">මාතෘකා, කතුවරුන් සහ ටැග් සොයන්න</string>
+    <string name="catalog_search_label">මාතෘකා, කතෘවරුන් සහ ටැග් සොයන්න</string>
     <string name="filter_genre">ප්‍රභේදය</string>
     <string name="filter_all_genres">සියලු ප්‍රභේද</string>
     <string name="filter_status">තත්ත්වය</string>
     <string name="filter_any_status">ඕනෑම තත්ත්වයක්</string>
     <string name="filter_sort">පිළිවෙළ</string>
     <string name="filter_chip_label">%1$s: %2$s</string>
+    <string name="filter_with_count">%1$s (%2$,d)</string>
+    <string name="field_server_error">%1$s: %2$s</string>
+    <string name="tag_label">#%1$s</string>
     <string name="sort_updated">මෑතකදී යාවත්කාලීන වූ</string>
     <string name="sort_popular">වඩාත් ජනප්‍රිය</string>
     <string name="sort_new">නවතම</string>
@@ -170,7 +174,7 @@
     <string name="catalog_empty_title">තවම නවකතා නැත</string>
     <string name="catalog_empty_body">ලේඛකයින් පළමු පරිච්ඡේදය පළ කළ වහාම නවකතා මෙහි දිස් වේ.</string>
     <string name="catalog_no_match_title">ගැළපෙන නවකතා නැත</string>
-    <string name="catalog_no_match_body">වෙනත් සෙවුම් පෙළක්, වෙනත් ප්‍රභේදයක් හෝ තත්ත්වයක් උත්සාහ කරන්න, නැතහොත් පෙරහන් ඉවත් කරන්න.</string>
+    <string name="catalog_no_match_body">වෙනත් සෙවුම් පාඨයක්, වෙනත් ප්‍රභේදයක් හෝ තත්ත්වයක් උත්සාහ කරන්න, නැතහොත් පෙරහන් ඉවත් කරන්න.</string>
     <string name="load_more">තවත් පෙන්වන්න</string>
     <string name="catalog_end">ලැයිස්තුවේ අවසානයට ඔබ පැමිණ ඇත.</string>
     <string name="catalog_load_more_failed">තවත් නවකතා පූරණය කළ නොහැකි විය.</string>
@@ -179,7 +183,7 @@
         <item quantity="other">පරිච්ඡේද %1$,d</item>
     </plurals>
     <string name="novel_updated">%1$s යාවත්කාලීන විය</string>
-    <string name="unknown_author">නොදන්නා කතුවරයා</string>
+    <string name="unknown_author">නොදන්නා කතෘ</string>
     <string name="by_author">%1$s විසින්</string>
     <string name="cover_description">%1$s හි කවරය</string>
 
@@ -192,7 +196,7 @@
     <!-- Novel page -->
     <string name="novel_loading">නවකතාව පූරණය වෙමින්…</string>
     <string name="novel_not_found_title">නවකතාව හමු නොවීය</string>
-    <string name="novel_not_found_body">මෙම නවකතාව නොපවතී, නැතහොත් තවම පළ කර නැත. එහි කතුවරයා එහි පළ කිරීම ඉවත් කර තිබිය හැක.</string>
+    <string name="novel_not_found_body">මෙම නවකතාව නොපවතී, නැතහොත් තවම පළ කර නැත. එහි කතෘ එහි පළ කිරීම ඉවත් කර තිබිය හැක.</string>
     <string name="browse_novels">නවකතා පිරික්සන්න</string>
     <string name="novel_error_title">මෙම නවකතාව විවෘත කළ නොහැකි විය</string>
     <string name="novel_stat_chapters">පරිච්ඡේද</string>
@@ -206,7 +210,7 @@
     <string name="library_add_failed">මෙම නවකතාව ඔබගේ පුස්තකාලයට එක් කළ නොහැකි විය.</string>
     <string name="library_remove_failed">මෙම නවකතාව ඔබගේ පුස්තකාලයෙන් ඉවත් කළ නොහැකි විය.</string>
     <string name="synopsis_title">සාරාංශය</string>
-    <string name="synopsis_empty">කතුවරයා තවම සාරාංශයක් ලියා නැත.</string>
+    <string name="synopsis_empty">කතෘ තවම සාරාංශයක් ලියා නැත.</string>
     <string name="tags_title">ටැග්</string>
     <string name="toc_title">පටුන</string>
     <string name="toc_empty_title">තවම පරිච්ඡේද පළ කර නැත</string>
@@ -217,7 +221,7 @@
     <!-- Reader -->
     <string name="chapter_loading">පරිච්ඡේදය පූරණය වෙමින්…</string>
     <string name="chapter_not_found_title">පරිච්ඡේදය ලබා ගත නොහැක</string>
-    <string name="chapter_not_found_body">මෙම පරිච්ඡේදය නොපවතී, නැතහොත් පළ කර නැත. එහි කතුවරයා එහි පළ කිරීම ඉවත් කර තිබිය හැක.</string>
+    <string name="chapter_not_found_body">මෙම පරිච්ඡේදය නොපවතී, නැතහොත් පළ කර නැත. එහි කතෘ එහි පළ කිරීම ඉවත් කර තිබිය හැක.</string>
     <string name="open_toc">පටුන විවෘත කරන්න</string>
     <string name="chapter_error_title">මෙම පරිච්ඡේදය පූරණය කළ නොහැකි විය</string>
     <string name="chapter_of">පරිච්ඡේද %2$d න් %1$d වන පරිච්ඡේදය</string>
@@ -324,7 +328,7 @@
     <string name="dashboard_settings">සැකසුම්</string>
     <string name="dashboard_loading">නවකතාව පූරණය කරමින්…</string>
     <string name="dashboard_error_title">මෙම නවකතාව විවෘත කළ නොහැකි විය</string>
-    <string name="dashboard_not_found_body">එය මකා දමා තිබිය හැක. ලේඛකයන්ට සංස්කරණය කළ හැක්කේ තමන් සෑදූ නවකතා පමණි.</string>
+    <string name="dashboard_not_found_body">එය මකා දමා තිබිය හැක. ලේඛකයින්ට සංස්කරණය කළ හැක්කේ තමන් සෑදූ නවකතා පමණි.</string>
     <string name="dashboard_refresh_failed_title">මෙම නවකතාව යාවත්කාලීන කළ නොහැකි විය. කලින් පූරණය වූ දේ පෙන්වයි.</string>
     <string name="dashboard_draft_hint">ඔබ පළමු පරිච්ඡේදය පළ කළ පසු පාඨකයන්ට නවකතාව පෙනේ.</string>
     <string name="dashboard_chapters">පරිච්ඡේද</string>
@@ -371,7 +375,7 @@
     <string name="novel_form_cover_url_hint">වෙනත් තැනක ඇති රූපයක සම්පූර්ණ http:// හෝ https:// ලිපිනය.</string>
     <string name="novel_form_cover_url_hidden">උඩුගත කළ රූපයක් ඇති විට මෙය නොපෙන්වයි.</string>
     <string name="novel_form_genres">ප්‍රභේද</string>
-    <string name="novel_form_genres_hint">%1$d ක් දක්වා තෝරන්න.</string>
+    <string name="novel_form_genres_hint">%1$,d ක් දක්වා තෝරන්න.</string>
     <string name="novel_form_genres_loading">ප්‍රභේද පූරණය කරමින්…</string>
     <string name="novel_form_genres_failed">ප්‍රභේද පූරණය කළ නොහැකි විය. ඔබට ඒවා පසුව නවකතා සැකසුම්වල එක් කළ හැක.</string>
     <string name="novel_form_tags">ටැග්</string>
@@ -380,7 +384,7 @@
         <item quantity="one">ටැගයක් ටයිප් කර Done ඔබන්න. ටැග් %1$,d ක් දක්වා; කිහිපයක් කොමා වලින් වෙන් කරන්න.</item>
         <item quantity="other">ටැගයක් ටයිප් කර Done ඔබන්න. ටැග් %1$,d ක් දක්වා; කිහිපයක් කොමා වලින් වෙන් කරන්න.</item>
     </plurals>
-    <string name="novel_form_tags_full">ටැග් සීමාවට ළඟා විය (%1$d).</string>
+    <string name="novel_form_tags_full">ටැග් සීමාවට ළඟා විය (%1$,d).</string>
     <string name="novel_form_remove_tag">%1$s ටැගය ඉවත් කරන්න</string>
     <string name="novel_form_completion">සම්පූර්ණ වීමේ තත්ත්වය</string>
     <string name="novel_form_more">තවත්</string>
@@ -396,7 +400,7 @@
     <string name="novel_form_leave_title">නවකතා විස්තර නොසුරකා ඉවත් වන්නද?</string>
     <string name="novel_form_leave_body">මෙම පෝරමයේ ඔබ කළ වෙනස්කම් අහිමි වේ.</string>
     <string name="novel_form_leave_new_title">මෙම නවකතාව නොසාදා ඉවත් වන්නද?</string>
-    <string name="novel_form_leave_new_body">ඔබ ඇතුළු කළ දේ අහිමි වේ.</string>
+    <string name="novel_form_leave_new_body">ඔබ ඇතුළත් කළ දේ අහිමි වේ.</string>
     <string name="novel_form_danger_zone">අවදානම් කලාපය</string>
     <string name="novel_form_delete">නවකතාව මකන්න</string>
     <string name="novel_form_deleting">මකමින්…</string>
@@ -404,7 +408,7 @@
     <string name="novel_form_delete_body">මෙයින් නවකතාව, එහි සියලු පරිච්ඡේද, ඒවායේ සුරැකි අනුවාද සහ සෑම පාඨකයෙකුගේම පුස්තකාල ඇතුළත් කිරීම මැකේ. මෙය අහෝසි කළ නොහැක.</string>
     <string name="novel_form_delete_type_title">තහවුරු කිරීමට නවකතාවේ මාතෘකාව ටයිප් කරන්න</string>
     <string name="novel_form_delete_failed">මෙම නවකතාව මැකිය නොහැකි විය.</string>
-    <string name="error_novel_title_required">මාතෘකාවක් ඇතුළු කරන්න.</string>
+    <string name="error_novel_title_required">මාතෘකාවක් ඇතුළත් කරන්න.</string>
     <string name="error_cover_url_invalid">http:// හෝ https:// වලින් ආරම්භ වන සම්පූර්ණ රූප ලිපිනයක් භාවිත කරන්න.</string>
     <plurals name="error_genres_limit">
         <item quantity="one">ප්‍රභේද %1$,d ක් දක්වා තෝරන්න.</item>
@@ -476,7 +480,7 @@
     <string name="editor_error_title">මෙම පරිච්ඡේදය විවෘත කළ නොහැකි විය</string>
     <string name="editor_title_label">පරිච්ඡේදයේ මාතෘකාව</string>
     <string name="editor_title_hint">ඔබ පළ කිරීමට පෙර වුවද, මාතෘකා වෙනස්කම් පාඨකයන්ට වහාම පෙනේ.</string>
-    <string name="editor_title_blank">මාතෘකාවක් ඇතුළු කරන්න. ඔබ එසේ කරන තුරු පෙර මාතෘකාව තබා ගනී.</string>
+    <string name="editor_title_blank">මාතෘකාවක් ඇතුළත් කරන්න. ඔබ එසේ කරන තුරු පෙර මාතෘකාව තබා ගනී.</string>
     <string name="editor_body_label">පරිච්ඡේදයේ පාඨය</string>
     <string name="editor_body_placeholder">ලිවීම අරඹන්න…</string>
     <string name="editor_saving">සුරකිමින්…</string>

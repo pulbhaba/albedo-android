@@ -73,9 +73,8 @@ import org.akbo.albedo.novels.ui.components.ErrorState
 import org.akbo.albedo.novels.ui.components.LoadingState
 import org.akbo.albedo.novels.ui.components.Notice
 import org.akbo.albedo.novels.ui.components.NoticeTone
+import org.akbo.albedo.novels.ui.components.formatTime
 import org.akbo.albedo.novels.ui.theme.Amber1
-import java.text.DateFormat
-import java.util.Date
 
 object EditorTags {
     const val TITLE = "editor-title"
@@ -378,7 +377,8 @@ private fun saveLabel(save: SaveState): String =
             }
     }
 
-private fun clock(millis: Long): String = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(millis))
+@Composable
+private fun clock(millis: Long): String = formatTime(millis)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

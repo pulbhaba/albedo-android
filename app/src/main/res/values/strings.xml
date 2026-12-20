@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Siththara</string>
+    <string name="locale_tag">en</string>
 
     <!-- Common -->
     <string name="action_try_again">Try again</string>
@@ -152,6 +153,9 @@
     <string name="filter_any_status">Any status</string>
     <string name="filter_sort">Sort</string>
     <string name="filter_chip_label">%1$s: %2$s</string>
+    <string name="filter_with_count">%1$s (%2$,d)</string>
+    <string name="field_server_error">%1$s %2$s</string>
+    <string name="tag_label">#%1$s</string>
     <string name="sort_updated">Recently updated</string>
     <string name="sort_popular">Most popular</string>
     <string name="sort_new">Newest</string>
@@ -371,7 +375,7 @@
     <string name="novel_form_cover_url_hint">A full http:// or https:// address of an image hosted elsewhere.</string>
     <string name="novel_form_cover_url_hidden">Not shown while an uploaded image is set.</string>
     <string name="novel_form_genres">Genres</string>
-    <string name="novel_form_genres_hint">Choose up to %1$d.</string>
+    <string name="novel_form_genres_hint">Choose up to %1$,d.</string>
     <string name="novel_form_genres_loading">Loading genres…</string>
     <string name="novel_form_genres_failed">Genres could not be loaded. You can add them later in the novel settings.</string>
     <string name="novel_form_tags">Tags</string>
@@ -380,7 +384,7 @@
         <item quantity="one">Type a tag and press Done. Up to %1$,d tag; separate several with commas.</item>
         <item quantity="other">Type a tag and press Done. Up to %1$,d tags; separate several with commas.</item>
     </plurals>
-    <string name="novel_form_tags_full">Tag limit reached (%1$d).</string>
+    <string name="novel_form_tags_full">Tag limit reached (%1$,d).</string>
     <string name="novel_form_remove_tag">Remove tag %1$s</string>
     <string name="novel_form_completion">Completion status</string>
     <string name="novel_form_more">More</string>

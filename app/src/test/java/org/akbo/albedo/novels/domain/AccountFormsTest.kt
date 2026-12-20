@@ -94,7 +94,7 @@ class AccountFormsTest {
             map(400, "emailAddress must be a valid email address")[RegistrationField.EMAIL],
         )
         assertEquals(
-            FormMessage.Server("Display name is too long"),
+            FormMessage.ServerField(FieldName.DISPLAY_NAME, "is too long"),
             map(400, "displayName is too long")[RegistrationField.DISPLAY_NAME],
         )
         assertEquals(Message.SIGN_UP_FAILED.asForm(), map(500, "boom").form)
@@ -184,11 +184,16 @@ class AccountFormsTest {
                 ApiFailure.Http(400, "displayName must not contain control or invisible formatting characters"),
             )[ProfileField.DISPLAY_NAME],
         )
+        // Field names are shown with the translated label; a length limit in the app's own words.
         assertEquals(
-            FormMessage.Server("Pen name must be at most 50 characters"),
+            Message.TOO_LONG.asForm(50),
             ProfileValidation.fromFailure(
                 ApiFailure.Http(400, "displayName must be at most 50 characters"),
             )[ProfileField.DISPLAY_NAME],
+        )
+        assertEquals(
+            FormMessage.ServerField(FieldName.FIRST_NAME, "must not be blank"),
+            ProfileValidation.fromFailure(ApiFailure.Http(400, "firstName must not be blank"))[ProfileField.FIRST_NAME],
         )
         assertEquals(
             Message.EMAIL_INVALID.asForm(),

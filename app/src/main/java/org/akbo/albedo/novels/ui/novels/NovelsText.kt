@@ -1,6 +1,5 @@
 package org.akbo.albedo.novels.ui.novels
 
-import android.text.format.DateUtils
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import org.akbo.albedo.novels.R
@@ -9,10 +8,9 @@ import org.akbo.albedo.novels.data.novels.NovelDto
 import org.akbo.albedo.novels.domain.novels.CatalogSort
 import org.akbo.albedo.novels.domain.novels.ContentError
 import org.akbo.albedo.novels.domain.novels.NovelFormat
+import org.akbo.albedo.novels.ui.components.formatRelativeTime
+import org.akbo.albedo.novels.ui.components.formatShortDate
 import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /** The message for a content error: the app's own text, or the service's when it sent one. */
 @Composable
@@ -49,22 +47,14 @@ fun CatalogSort.label(): String =
 @Composable
 fun NovelDto.authorLabel(): String = author ?: stringResource(R.string.unknown_author)
 
-/** "3 days ago" in the device language; null when the time is unknown. */
-fun relativeTime(
-    instant: Instant?,
-    now: Long = System.currentTimeMillis(),
-): String? =
-    instant?.let {
-        DateUtils
-            .getRelativeTimeSpanString(it.toEpochMilli(), now, DateUtils.MINUTE_IN_MILLIS)
-            .toString()
-    }
+/** "3 days ago" in the app language; null when the time is unknown. */
+@Composable
+fun relativeTime(instant: Instant?): String? = instant?.let { formatRelativeTime(it) }
 
 /** When the novel last changed for readers, as relative time. */
+@Composable
 fun NovelDto.updatedLabel(): String? = relativeTime(NovelFormat.lastUpdated(latestChapterPublishedAt, updatedAt))
 
-/** A calendar date such as "Dec 20, 2026" in the device language; null when unknown. */
-fun shortDate(value: String?): String? =
-    NovelFormat.parseInstant(value)?.let {
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(it.atZone(ZoneId.systemDefault()))
-    }
+/** A calendar date such as "Dec 20, 2026" in the app language; null when unknown. */
+@Composable
+fun shortDate(value: String?): String? = NovelFormat.parseInstant(value)?.let { formatShortDate(it) }

@@ -25,6 +25,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.akbo.albedo.novels.R
+import org.akbo.albedo.novels.domain.LocalFormats
 import org.akbo.albedo.novels.domain.PasswordField
 import org.akbo.albedo.novels.domain.PasswordForm
 import org.akbo.albedo.novels.domain.ProfileField
@@ -35,9 +36,8 @@ import org.akbo.albedo.novels.ui.components.BusyButton
 import org.akbo.albedo.novels.ui.components.FormTextField
 import org.akbo.albedo.novels.ui.components.Notice
 import org.akbo.albedo.novels.ui.components.NoticeTone
+import org.akbo.albedo.novels.ui.components.appLocale
 import org.akbo.albedo.novels.ui.components.text
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /** The account of any signed-in user: profile, password and sign-out. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -101,7 +101,7 @@ fun AccountScreen(
                     memberSinceDate(account.createdTime)?.let { date ->
                         LabeledValue(
                             stringResource(R.string.account_member_since),
-                            date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)),
+                            LocalFormats.longDate(date, appLocale()),
                         )
                     }
                     HorizontalDivider()
