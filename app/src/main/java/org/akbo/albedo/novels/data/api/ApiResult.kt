@@ -13,10 +13,14 @@ sealed interface ApiFailure {
     /** The service could not be reached. */
     data object Network : ApiFailure
 
-    /** The service answered with an error status; [message] is its explanation, possibly empty. */
+    /**
+     * The service answered with an error status; [message] is its explanation, possibly empty, and
+     * [field] the request field a novels `400 validation_error` names.
+     */
     data class Http(
         val status: Int,
         val message: String,
+        val field: String? = null,
     ) : ApiFailure
 
     /**
@@ -45,7 +49,8 @@ suspend fun <T> apiCall(block: suspend () -> T): ApiResult<T> =
         ApiResult.Success(block())
     } catch (error: HttpException) {
         val body = error.response()?.errorBody()?.use { runCatching { it.string() }.getOrNull() }
-        ApiResult.Failure(ApiFailure.Http(error.code(), ErrorMessages.fromBody(body)))
+        val failure = ApiFailure.Http(error.code(), ErrorMessages.fromBody(body), ErrorMessages.fieldFromBody(body))
+        ApiResult.Failure(failure)
     } catch (_: IOException) {
         ApiResult.Failure(ApiFailure.Network)
     } catch (_: SerializationException) {
@@ -84,6 +89,16 @@ object ErrorMessages {
             return json.content.trim()
         }
         return if (json == null && !text.startsWith("<") && text.length <= MAX_TEXT_LENGTH) text else ""
+    }
+
+    /** The `field` of a novels `400 validation_error` body, or null. */
+    fun fieldFromBody(body: String?): String? {
+        val text = body?.trim().orEmpty()
+        if (!text.startsWith("{")) {
+            return null
+        }
+        val json = runCatching { ApiClients.json.parseToJsonElement(text) }.getOrNull() as? JsonObject
+        return json?.string("field")
     }
 
     private fun JsonObject.string(name: String): String? =
