@@ -204,6 +204,8 @@ class ScreenshotCapture {
             onRetryGenres = {},
             onEdit = {},
             onSubmit = {},
+            onTagInput = {},
+            onCommitTags = {},
             confirmsDelete = { false },
             onDelete = {},
             onDismissDeleteError = {},

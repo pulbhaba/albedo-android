@@ -112,6 +112,9 @@ class NovelDashboardController(
     private var loadJob: Job? = null
     private var sequence = 0L
 
+    /** Counts novel-only reloads; an older answer never replaces a newer one. */
+    private var novelReloads = 0L
+
     /** Bumped when a write finishes, so loads that overlapped it are sent again. */
     private var writes = 0L
 
@@ -191,9 +194,11 @@ class NovelDashboardController(
     /** Loads only the novel again (counts and status change with chapter actions). */
     private fun reloadNovel() {
         val current = sequence
+        // Several actions can reload the novel at once; only the latest answer counts.
+        val reload = ++novelReloads
         scope.launch {
             val result = loadNovel(novelId)
-            if (current != sequence || result !is ApiResult.Success) return@launch
+            if (current != sequence || reload != novelReloads || result !is ApiResult.Success) return@launch
             mutableState.update { it.copy(novel = result.value) }
         }
     }
@@ -212,7 +217,8 @@ class NovelDashboardController(
 
     /** Appends a new chapter and asks the screen to open it. */
     fun newChapter() {
-        if (mutableState.value.creating) return
+        // Waits for a reorder: the saved order must list every chapter, so none may appear meanwhile.
+        if (mutableState.value.creating || mutableState.value.reordering) return
         mutableState.update { it.copy(creating = true, message = null) }
         scope.launch {
             val result =
@@ -250,7 +256,8 @@ class NovelDashboardController(
         delta: Int,
     ) {
         val state = mutableState.value
-        if (state.reordering || state.status != PageStatus.READY) return
+        // A reorder lists every chapter, so it waits for creates and chapter actions on their way.
+        if (state.reordering || state.creating || state.busy.isNotEmpty() || state.status != PageStatus.READY) return
         val from = state.chapters.indexOfFirst { it.chapterId == chapterId }
         val to = from + delta
         if (from < 0 || to !in state.chapters.indices) return
@@ -272,6 +279,7 @@ class NovelDashboardController(
                 when (result) {
                     is ApiResult.Success ->
                         current.copy(
+                            // Only the order comes from the answer; each chapter keeps its newest state.
                             chapters = Chapters.afterReorder(result.value, current.chapters),
                         )
                     is ApiResult.Failure ->
@@ -291,7 +299,8 @@ class NovelDashboardController(
     ) {
         val state = mutableState.value
         val chapter = state.chapters.firstOrNull { it.chapterId == chapterId } ?: return
-        if (chapterId in state.busy) return
+        // Chapter actions wait while a new order is being saved (the screen disables them).
+        if (chapterId in state.busy || state.reordering) return
         if (action == ChapterAction.PUBLISH && state.takenDown) {
             mutableState.update { it.copy(message = DashboardMessage.PublishBlocked) }
             return

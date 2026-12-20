@@ -246,6 +246,7 @@ private fun DashboardList(
                         label = stringResource(R.string.dashboard_new_chapter),
                         busyLabel = stringResource(R.string.dashboard_creating_chapter),
                         busy = state.creating,
+                        enabled = !state.reordering,
                         onClick = onNewChapter,
                         modifier = Modifier.testTag(DashboardTags.NEW_CHAPTER),
                     )
@@ -262,6 +263,7 @@ private fun DashboardList(
                         label = stringResource(R.string.dashboard_first_chapter),
                         busyLabel = stringResource(R.string.dashboard_creating_chapter),
                         busy = state.creating,
+                        enabled = !state.reordering,
                         onClick = onNewChapter,
                         modifier = Modifier.testTag(DashboardTags.NEW_CHAPTER),
                     )
@@ -274,8 +276,9 @@ private fun DashboardList(
                 number = index + 1,
                 isFirst = index == 0,
                 isLast = index == state.chapters.lastIndex,
-                busy = chapter.chapterId in state.busy,
-                reordering = state.reordering,
+                busy = chapter.chapterId in state.busy || state.reordering,
+                // The saved order lists every chapter, so moving waits for actions and new chapters.
+                reordering = state.reordering || state.busy.isNotEmpty() || state.creating,
                 takenDown = novel.isTakenDown,
                 onMove = { delta -> onMove(chapter.chapterId, delta) },
                 onOpen = onOpenChapter?.let { open -> { open(chapter.chapterId) } },

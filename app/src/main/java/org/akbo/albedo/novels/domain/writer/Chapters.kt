@@ -69,14 +69,17 @@ object Chapters {
     ): Boolean = ids.size == reference.size && ids.toSet().size == ids.size && ids.toSet() == reference.toSet()
 
     /**
-     * The list after a reorder was saved: the service's answer when it holds exactly the chapters
-     * that were sent, otherwise the order that was sent, so an odd answer never empties the list.
+     * The list after a reorder was saved: the order of the service's answer applied to [current],
+     * so a chapter that changed while the reorder was on its way (published, renamed) keeps its
+     * newer state. An answer that does not hold exactly the current chapters leaves [current] as is.
      */
     fun afterReorder(
         reply: List<ManuscriptChapterDto>,
-        sent: List<ManuscriptChapterDto>,
-    ): List<ManuscriptChapterDto> =
-        if (isPermutation(reply.map { it.chapterId }, sent.map { it.chapterId })) sorted(reply) else sent
+        current: List<ManuscriptChapterDto>,
+    ): List<ManuscriptChapterDto> {
+        val order = sorted(reply).map { it.chapterId }
+        return if (isPermutation(order, current.map { it.chapterId })) inOrder(current, order) else current
+    }
 
     /**
      * [chapters] arranged in [order] (chapter IDs), for rolling back a refused reorder without losing

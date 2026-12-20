@@ -127,6 +127,8 @@ private fun NovelForm(
         onRetryGenres = viewModel::retryGenres,
         onEdit = viewModel::edit,
         onSubmit = viewModel::submit,
+        onTagInput = viewModel::editTagInput,
+        onCommitTags = viewModel::commitTags,
         confirmsDelete = viewModel::confirmsDelete,
         onDelete = viewModel::delete,
         onDismissDeleteError = viewModel::dismissDeleteError,

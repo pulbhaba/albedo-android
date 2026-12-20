@@ -92,6 +92,8 @@ class WriterScreensTest {
         onRetryGenres = {},
         onEdit = {},
         onSubmit = { events += "submit" },
+        onTagInput = {},
+        onCommitTags = {},
         confirmsDelete = { it.trim() == title },
         onDelete = { events += "delete:$it" },
         onDismissDeleteError = {},

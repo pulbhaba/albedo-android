@@ -270,4 +270,47 @@ class NovelDashboardControllerTest {
         scope.cancel()
         assertNull(state.message)
     }
+
+    @Test
+    fun `chapter actions and new chapters wait while a reorder is saving, and moves wait for them`() {
+        loaded()
+        controller.move("c", -1)
+        controller.act("a", ChapterAction.DELETE)
+        controller.act("b", ChapterAction.PUBLISH)
+        controller.newChapter()
+        assertTrue(deleteAnswers.isEmpty())
+        assertTrue(publishAnswers.isEmpty())
+        assertTrue(createAnswers.isEmpty())
+        reorders.single().second.complete(ApiResult.Success(listOf(chapter("a", 1), chapter("c", 2), chapter("b", 3))))
+        assertEquals(listOf("a", "c", "b"), ids)
+
+        // While a publish is on its way, moving waits, so the order always lists every chapter.
+        controller.act("b", ChapterAction.PUBLISH)
+        controller.move("a", 1)
+        assertEquals(1, reorders.size)
+        publishAnswers.single().complete(ApiResult.Success(chapter("b", 3, ManuscriptChapterDto.PUBLISHED)))
+        controller.move("a", 1)
+        assertEquals(2, reorders.size)
+        // The reorder answer carries the old status; the newer published state stays.
+        reorders.last().second.complete(
+            ApiResult.Success(listOf(chapter("c", 1), chapter("a", 2), chapter("b", 3))),
+        )
+        assertEquals(listOf("c", "a", "b"), ids)
+        assertTrue(state.chapters.last().isPublished)
+        assertNull(state.message as? DashboardMessage.ReorderFailed)
+    }
+
+    @Test
+    fun `an older novel reload never replaces a newer one`() {
+        loaded()
+        controller.act("a", ChapterAction.PUBLISH)
+        publishAnswers.last().complete(ApiResult.Success(a.copy(status = ManuscriptChapterDto.PUBLISHED)))
+        val first = novelAnswers.last()
+        controller.act("b", ChapterAction.PUBLISH)
+        publishAnswers.last().complete(ApiResult.Success(b.copy(status = ManuscriptChapterDto.PUBLISHED)))
+        val second = novelAnswers.last()
+        second.complete(ApiResult.Success(novel.copy(publishedChapterCount = 2)))
+        first.complete(ApiResult.Success(novel.copy(publishedChapterCount = 1)))
+        assertEquals(2, state.novel?.publishedChapterCount)
+    }
 }

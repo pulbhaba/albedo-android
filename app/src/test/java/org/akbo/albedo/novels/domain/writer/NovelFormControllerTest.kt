@@ -136,4 +136,36 @@ class NovelFormControllerTest {
         deletes.last().complete(ApiResult.Success(Unit))
         assertEquals(NovelFormDone.Deleted, form.state.value.done)
     }
+
+    @Test
+    fun `a typed tag that was never added is saved and counts for the leave guard`() {
+        val form = controller("n1")
+        form.start()
+        loads.single().complete(ApiResult.Success(novel.copy(tags = listOf("quest"))))
+        form.editTagInput("slow burn")
+        assertTrue("an unadded tag is unsaved work", form.state.value.dirty)
+
+        form.submit()
+        assertEquals("", form.state.value.tagInput)
+        val sent = updates.single().first
+        assertEquals(
+            kotlinx.serialization.json.JsonArray(
+                listOf(
+                    kotlinx.serialization.json.JsonPrimitive("quest"),
+                    kotlinx.serialization.json.JsonPrimitive("slow burn"),
+                ),
+            ),
+            sent["tags"],
+        )
+    }
+
+    @Test
+    fun `leaving the tag field adds the typed tags`() {
+        val form = controller(null)
+        form.edit { it.copy(title = "Story") }
+        form.editTagInput("a, b ,")
+        form.commitTags()
+        assertEquals(listOf("a", "b"), form.state.value.form.tags)
+        assertEquals("", form.state.value.tagInput)
+    }
 }
