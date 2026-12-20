@@ -69,6 +69,19 @@ class AccountFormsTest {
     }
 
     @Test
+    fun `registration refuses hidden characters in the email address, joiners included`() {
+        for (email in listOf("rea\u200Dder@example.org", "reader\u200B@example.org", "\u202Ereader@example.org")) {
+            assertEquals(
+                email,
+                Message.EMAIL_INVALID.asForm(),
+                RegistrationValidation.validate(validRegistration.copy(emailAddress = email))[RegistrationField.EMAIL],
+            )
+        }
+        // A pen name may use a Sinhala conjunct joiner.
+        assertTrue(RegistrationValidation.validate(validRegistration.copy(displayName = "ශ්\u200Dරී")).isEmpty)
+    }
+
+    @Test
     fun `maps sign-up failures to fields`() {
         fun map(
             status: Int,

@@ -80,9 +80,18 @@ class TextRulesTest {
         refused("pen\u2028name")
         refused("pen\u2029name")
         refused("\uD800")
-        refused("pen\u0378name") // unassigned
         accepted("Plain name")
         accepted("සිංහල නම")
+    }
+
+    @Test
+    fun `unassigned code points are accepted and count as visible`() {
+        // The device's Unicode data may be older than the services'; the services judge new characters.
+        accepted("pen\u0378name")
+        accepted("a\u200D\u0378")
+        accepted("\u0378\u200Cb")
+        // A newer emoji ZWJ sequence: woman + ZWJ + red hair.
+        accepted("👩\u200D🦰")
     }
 
     @Test

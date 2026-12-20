@@ -46,8 +46,8 @@ object TextRules {
 
     /**
      * True when the text has a character that can hide or reorder text: control (Cc), format (Cf),
-     * surrogate (Cs), private-use (Co) or unassigned (Cn) code points, or line and paragraph
-     * separators; joiners included. For values that never need a joiner, such as email addresses.
+     * surrogate (Cs) or private-use (Co) code points, or line and paragraph separators; joiners
+     * included. For values that never need a joiner, such as email addresses.
      */
     fun hasHiddenCharacter(text: String): Boolean = text.codePoints().anyMatch { isHidden(it) }
 
@@ -102,14 +102,17 @@ object TextRules {
     fun isVariationSelector(point: Int): Boolean =
         point in 0xFE00..0xFE0F || point in 0xE0100..0xE01EF || point in 0x180B..0x180D || point == 0x180F
 
-    /** Cc, Cf, Cs, Co, Cn, Zl and Zp: the categories validated text refuses. */
+    /**
+     * Cc, Cf, Cs, Co, Zl and Zp: the categories validated text refuses. Unassigned code points (Cn)
+     * are not refused, as in albedo-auth: the device's Unicode data can be older than the services',
+     * so a newer character it does not know is treated as visible and left to the services to judge.
+     */
     private fun isHidden(point: Int): Boolean =
         when (Character.getType(point).toByte()) {
             Character.CONTROL,
             Character.FORMAT,
             Character.SURROGATE,
             Character.PRIVATE_USE,
-            Character.UNASSIGNED,
             Character.LINE_SEPARATOR,
             Character.PARAGRAPH_SEPARATOR,
             -> true

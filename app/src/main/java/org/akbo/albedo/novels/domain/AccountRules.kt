@@ -62,10 +62,11 @@ object AccountRules {
         }
 
     /**
-     * True when the text has a character the services refuse in a one-line name: control
-     * characters, line or paragraph separators, surrogates, private-use or unassigned code points, or
-     * format characters (bidi controls, zero-width spaces, BOM). Zero-width joiners and non-joiners
-     * follow the shared joiner rule ([TextRules]), so Sinhala conjuncts and emoji sequences work.
+     * True when the text has a character the auth service refuses in a one-line name: control
+     * characters, line or paragraph separators, surrogates, private-use code points, or format
+     * characters (bidi controls, zero-width spaces, BOM). Zero-width joiners and non-joiners follow
+     * the shared joiner rule ([TextRules]), so Sinhala conjuncts and emoji sequences work. Like auth,
+     * unassigned code points are accepted (the novels service refuses them in its own fields).
      */
     fun hasDisallowedCharacter(value: String): Boolean = TextRules.hasDisallowedCharacter(value)
 

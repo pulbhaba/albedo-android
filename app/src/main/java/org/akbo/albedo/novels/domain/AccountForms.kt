@@ -60,7 +60,8 @@ object RegistrationValidation {
 
         when {
             emailAddress.isEmpty() -> errors[RegistrationField.EMAIL] = Message.EMAIL_REQUIRED.asForm()
-            !AccountRules.isEmail(emailAddress) -> errors[RegistrationField.EMAIL] = Message.EMAIL_INVALID.asForm()
+            AccountRules.hasHiddenCharacter(emailAddress) || !AccountRules.isEmail(emailAddress) ->
+                errors[RegistrationField.EMAIL] = Message.EMAIL_INVALID.asForm()
         }
 
         AccountRules.validatePassword(form.password)?.let { errors[RegistrationField.PASSWORD] = it.asForm() }
