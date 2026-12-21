@@ -47,7 +47,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -67,6 +66,8 @@ import org.akbo.albedo.novels.domain.novels.ReaderSettings
 import org.akbo.albedo.novels.ui.components.EmptyState
 import org.akbo.albedo.novels.ui.components.ErrorState
 import org.akbo.albedo.novels.ui.components.LoadingState
+import org.akbo.albedo.novels.ui.theme.Inter
+import org.akbo.albedo.novels.ui.theme.Literata
 
 object ReaderTags {
     const val BODY = "reader-body"
@@ -230,7 +231,7 @@ private fun ChapterBody(
     }
 
     val settings = state.settings
-    val fontFamily = if (settings.font == ReaderFont.SERIF) FontFamily.Serif else FontFamily.SansSerif
+    val fontFamily = if (settings.font == ReaderFont.SERIF) Literata else Inter
     val bodyStyle =
         TextStyle(
             fontFamily = fontFamily,
