@@ -9,6 +9,7 @@ import org.junit.Before
 import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.Locale
 
@@ -39,11 +40,32 @@ class LocalFormatsTest {
     }
 
     @Test
-    fun `date and time reads zoned and zone-less service times`() {
+    fun `date and time shows zoned and zone-less service times in the given zone`() {
+        val sydney = ZoneId.of("Australia/Sydney")
+
         val zoned = LocalFormats.dateTime("2026-12-20T17:05:00+05:30", utc, english)
         assertTrue(zoned!!, zoned.contains("11:35"))
+        val zonedInSydney = LocalFormats.dateTime("2026-12-20T17:05:00+05:30", sydney, english)
+        assertTrue(
+            zonedInSydney!!,
+            zonedInSydney.contains("Dec 20") && zonedInSydney.contains("10:35") && zonedInSydney.contains("PM"),
+        )
+
+        // The auth service sends UTC without a zone: it is converted, not shown as sent.
         val plain = LocalFormats.dateTime("2026-12-20T17:05:00", utc, english)
         assertTrue(plain!!, plain.contains("5:05"))
+        val plainInSydney = LocalFormats.dateTime("2026-12-21T05:00:00", sydney, english)
+        assertTrue(
+            plainInSydney!!,
+            plainInSydney.contains("Dec 21") && plainInSydney.contains("4:00") && plainInSydney.contains("PM"),
+        )
+
+        val fractional = LocalFormats.dateTime("2026-12-21T05:00:00.123456", sydney, english)
+        assertEquals(plainInSydney, fractional)
+        val utcZ = LocalFormats.dateTime("2026-12-21T05:00:00Z", sydney, english)
+        assertEquals(plainInSydney, utcZ)
+
+        assertNull(LocalFormats.dateTime(null, utc, english))
         assertNull(LocalFormats.dateTime("  ", utc, english))
         assertNull(LocalFormats.dateTime("yesterday", utc, english))
     }
