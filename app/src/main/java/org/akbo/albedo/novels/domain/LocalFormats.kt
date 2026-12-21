@@ -7,6 +7,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.format.FormatStyle
@@ -45,8 +46,9 @@ object LocalFormats {
     ): String = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(instant.atZone(zone))
 
     /**
-     * A date and time such as "Dec 20, 2026, 10:15 AM". Times without a zone (auth) are shown as
-     * sent; times with an offset are shown in [zone]. Null when blank or unreadable.
+     * A date and time such as "Dec 20, 2026, 10:15 AM", shown in [zone]. Times with an offset or `Z`
+     * keep their instant; times without a zone (the auth service sends UTC without one) are read as
+     * UTC. Null when blank or unreadable.
      */
     fun dateTime(
         value: String?,
@@ -59,7 +61,7 @@ object LocalFormats {
             formatter.format(OffsetDateTime.parse(text).atZoneSameInstant(zone))
         } catch (_: DateTimeParseException) {
             try {
-                formatter.format(LocalDateTime.parse(text))
+                formatter.format(LocalDateTime.parse(text).atOffset(ZoneOffset.UTC).atZoneSameInstant(zone))
             } catch (_: DateTimeParseException) {
                 null
             }
