@@ -135,6 +135,13 @@ editor-only or admin-only account never reaches them.
   blank lines (never HTML), previous/next, a contents sheet, the end message on
   the latest chapter, and reader settings (theme dark/light/sepia, text size,
   serif/sans, line spacing) stored on the device only.
+- **Fonts:** bundled in `app/src/main/res/font/`, the same as the web app.
+  Literata (400, 400 italic, 500, 600, 700) is the reader's Serif option (the
+  default), the chapter heading and the chapter editor's body; Inter (400-700)
+  is the reader's Sans option and every other text (`ui/theme/Type.kt`).
+  Neither font has Sinhala glyphs, so Android draws Sinhala with the system
+  Sinhala font, glyph by glyph. Both fonts use the SIL Open Font Licence; the
+  licence texts ship in `app/src/main/assets/licenses/`.
 - **Reading progress:** the reader restores the saved scroll position when it
   opens the saved chapter (`GET /novels/{id}/progress`; `204` or `404` mean
   none) and saves `{"chapterId", "position"}` with `PUT`: position 0 when
@@ -395,7 +402,8 @@ app/src/main/java/org/akbo/albedo/novels/
   ui/novels/    catalog, novel page, reader and their view models
   ui/library/   Library screen, its area and view model
   ui/components/ form fields, notices, loading/empty/error states
-  ui/theme/     colours ported from albedo-fe tailwind.config.js
+  ui/theme/     colours ported from albedo-fe tailwind.config.js, bundled fonts
+                and the type scale
 app/src/debug/res/xml/  debug-only network security config
 ```
 

@@ -75,6 +75,7 @@ import org.akbo.albedo.novels.ui.components.Notice
 import org.akbo.albedo.novels.ui.components.NoticeTone
 import org.akbo.albedo.novels.ui.components.formatTime
 import org.akbo.albedo.novels.ui.theme.Amber1
+import org.akbo.albedo.novels.ui.theme.Literata
 
 object EditorTags {
     const val TITLE = "editor-title"
@@ -303,6 +304,8 @@ private fun EditorContent(
             label = { Text(stringResource(R.string.editor_body_label)) },
             placeholder = { Text(stringResource(R.string.editor_body_placeholder)) },
             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 12),
+            // Writers draft in the reader's default font, as on the web.
+            textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = Literata),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.fillMaxWidth().heightIn(min = 240.dp).testTag(EditorTags.BODY),
         )

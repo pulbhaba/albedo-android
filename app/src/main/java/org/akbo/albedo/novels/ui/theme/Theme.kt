@@ -42,6 +42,7 @@ internal val AlbedoColorScheme =
 fun AlbedoTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = AlbedoColorScheme,
+        typography = AlbedoTypography,
         content = content,
     )
 }
